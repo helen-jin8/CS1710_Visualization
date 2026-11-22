@@ -17,7 +17,6 @@
 .cover-page.v16::before{content:"";position:absolute;inset:0;top:0;left:0;right:0;height:auto;transform:none;clip-path:none;opacity:1;mix-blend-mode:normal;pointer-events:none;
   background:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px) 12px 12px/24px 24px}
 .cover-page.v16::after{display:none}
-.cover-page.v16 .cv-defs{position:absolute;width:0;height:0;overflow:hidden}
 
 /* pixel box: hard border + stepped corner + offset shadow */
 .scrap-paper{position:relative;background:var(--panel);border:var(--px) solid var(--ink);box-shadow:var(--px) var(--px) 0 var(--ink)}
@@ -99,13 +98,11 @@
 .cv-start:focus-visible{outline:var(--px) solid var(--ink);outline-offset:6px}
 .cv-start-note{position:absolute;right:6%;bottom:5%;z-index:9;font-family:var(--mono);font-size:20px;color:var(--ink-soft);transform:none}
 
-.cv-count{position:absolute;left:5.6%;bottom:6%;z-index:8;font-family:var(--pixel2);font-size:15px;color:var(--ink-soft)}
 
-/* ===== Page: What responsibility to land on? (paper fellows piles) ===== */
+/* ===== Page: What responsibility to land on? (fellows piles) ===== */
 .piles-layout{grid-template-columns:1.45fr .6fr}
 .piles-canvas{position:relative;overflow:hidden;background:#f7f6f2;box-shadow:var(--shadow);clip-path:polygon(1% 1%,99% 0,100% 97%,1% 100%,0 4%);
   background-image:radial-gradient(circle,rgba(42,36,51,.14) 1.1px,transparent 1.5px);background-size:26px 26px}
-.piles-sky{position:absolute;left:24px;top:18px;font-family:"Gloria Hallelujah","Chalkboard SE",cursive;font-size:15px;color:#6b6478;transform:rotate(-1.5deg)}
 .piles-ground{position:absolute;left:0;right:0;bottom:150px;height:3px;background:#2a2433;opacity:.9}
 .pile{position:absolute;bottom:150px;width:10%;height:calc(100% - 190px);border:0;background:transparent;padding:0;cursor:pointer;transform:translateX(-50%);display:block}
 .pile-stack{position:absolute;left:0;right:0;bottom:0;height:100%;display:block;transition:filter .2s}
@@ -127,51 +124,40 @@
 @keyframes pf3{0%,66%{opacity:0}67%,99%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.pile .fellow,.pile .fellow img,.pile .puff,.pile .puff img{animation:none}.pile .fellow .f1{opacity:0}.pile .fellow .f2{opacity:1}.pile .puff{display:none}}
 .piles-ground{position:absolute;left:0;right:0;bottom:0;height:150px;background:#f6ead9;border-top:4px solid #a89bb8;opacity:1}
-.pile-label{position:absolute;left:50%;bottom:-66px;transform:translateX(-50%) rotate(-2deg);width:112px;font-family:"Gloria Hallelujah","Chalkboard SE",cursive;font-size:12.5px;line-height:1.15;color:#2a2433;text-align:center;display:block}
+.pile-label{position:absolute;left:50%;bottom:-66px;transform:translateX(-50%) rotate(-2deg);width:112px;font-size:12.5px;line-height:1.15;color:#2a2433;text-align:center;display:block}
 .pile-label small{display:block;font-family:"Trebuchet MS",Arial,sans-serif;font-size:11px;color:#6b6478;margin-top:2px}
 .pile:nth-child(even) .pile-label{transform:translateX(-50%) rotate(1.5deg)}
 .pile:not(.active) .pile-stack{filter:saturate(.55) opacity(.72)}
+.piles-canvas.no-pick .pile .pile-stack{filter:none}   /* page 3 before the first pick: no pile is faded */
 .pile:hover .pile-stack{filter:none}
 .pile.active .pile-label{background:var(--yellow,#f2c84b);padding:2px 4px;clip-path:polygon(2% 8%,98% 0,100% 92%,3% 100%)}
 .pile:focus-visible{outline:2px dashed #2a2433;outline-offset:4px}
-.pile-legend{margin:2px 0 6px;font-size:12px;color:#6b6478;border-top:1px dashed #c7b8d1;padding-top:8px}
 
-/* ===== Global pixel UI: buttons, pager, badges (loaded after styles.css) ===== */
+/* ===== Global pixel UI: buttons and boxes (loaded after styles.css) ===== */
 :root{--px:4px;--pxink:#2b2140;--pxmark:#f2c84b;--pxpanel:#fff;--pxfont:"Press Start 2P","Silkscreen",monospace;--pxfont2:"Silkscreen","Press Start 2P",monospace;--pxmono:"VT323","Courier New",monospace}
-.pxbox,.nav-btn,.pager,.view-toggle button,.panel-tabs button,.family-switch button,.level-chips button,.career-vertical button,.compare-buttons button,[data-map-mode],[data-future-view],[data-remote-view],[data-waterfall],[data-compare],[data-tree-family],[data-level],[data-bench],.page-count,.guide-badge{
+.pxbox,.nav-btn,.family-switch button,[data-tree-family]{
   border:var(--px) solid var(--pxink)!important;border-radius:0!important;background:var(--pxpanel);color:var(--pxink);box-shadow:var(--px) var(--px) 0 var(--pxink)!important;filter:none!important;
   clip-path:polygon(var(--px) 0,calc(100% - var(--px)) 0,100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,0 calc(100% - var(--px)),0 var(--px))!important;
   transition:none!important;transform:none!important}
-.nav-btn,.pager{font-family:var(--pxfont)!important;font-size:12px!important;font-weight:400!important;padding:14px 18px!important;line-height:1!important}
+.nav-btn{font-family:var(--pxfont)!important;font-size:12px!important;font-weight:400!important;padding:14px 18px!important;line-height:1!important}
 .nav-btn.next{background:var(--pxmark)!important;color:var(--pxink)!important}
 .nav-btn:hover:not(:disabled){background:#ffd95e}
 .nav-btn:active:not(:disabled){transform:translate(var(--px),var(--px))!important;box-shadow:0 0 0 var(--pxink)!important}
 .nav-btn:disabled{opacity:.3}
-.pager i{width:8px;height:8px;border:2px solid var(--pxink);border-radius:0;display:block}
-.pager i.active{background:var(--pxink)}
-.page-count{font-family:var(--pxfont)!important;font-size:12px!important;padding:12px 14px!important;transform:none!important}
-.view-toggle button,.panel-tabs button,.family-switch button,.level-chips button,.career-vertical button,.compare-buttons button,[data-map-mode],[data-future-view],[data-remote-view],[data-waterfall],[data-compare],[data-tree-family],[data-level],[data-bench]{
+.family-switch button,[data-tree-family]{
   font-family:var(--pxfont2)!important;font-size:12px!important;font-weight:700!important;padding:8px 11px!important;cursor:pointer;line-height:1.1!important}
-.view-toggle button.active,.panel-tabs button.active,.family-switch button.active,.level-chips button.active,.career-vertical button.active,.compare-buttons button.active,[data-map-mode].active,[data-future-view].active,[data-remote-view].active,[data-waterfall].active,[data-compare].active,[data-tree-family].active,[data-level].active{
+.family-switch button.active,[data-tree-family].active{
   background:var(--pxmark)!important;color:var(--pxink)!important;outline:0!important}
-.view-toggle button:hover,.family-switch button:hover,.career-vertical button:hover,.compare-buttons button:hover,.panel-tabs button:hover{background:rgba(242,200,75,.35)}
+.family-switch button:hover{background:rgba(242,200,75,.35)}
 button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 /* pixel portraits wherever avatars appear */
-.fellow-card img,.guide-badge img,.intro-portrait img,.future-guide img,.cover-fellow img{image-rendering:pixelated;object-fit:contain!important;background:#f7f6f2!important}
-.guide-badge img{border:var(--px) solid var(--pxink)!important;width:72px!important;height:56px!important}
-.fellow-card{border:var(--px) solid var(--pxink)!important;box-shadow:var(--px) var(--px) 0 var(--pxink)!important;clip-path:none!important;transform:none!important;transition:none!important}
-.fellow-card:hover,.fellow-card.selected{box-shadow:calc(var(--px)*2) calc(var(--px)*2) 0 var(--pxink)!important;transform:translate(calc(var(--px)*-1),calc(var(--px)*-1))!important}
-.fellow-card::before{display:none!important}
-.fellow-card img{height:60%!important;filter:none!important;padding:6px}
 .piles-layout{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
 .piles-layout .piles-canvas{min-height:0}
-.piles-layout .tree-info{min-height:0;overflow:auto;padding-bottom:70px}
 .family-switch button{font-size:10px!important;padding:7px 8px!important}
 
 /* ===== piles page: stripped-down pixel layout ===== */
 .piles-page{padding:28px 44px 24px;background:#f7f6f2}
 .piles-page::before,.piles-page::after{display:none!important}
-.piles-page .content::before,.piles-page .content::after{display:none}
 .px-title{margin:0 0 14px;font-family:var(--pxfont);font-size:24px;line-height:1.5;color:var(--pxink);display:inline-block;padding:14px 18px;background:#fff;border:var(--px) solid var(--pxink);box-shadow:var(--px) var(--px) 0 var(--pxink)}
 .piles-page .piles-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;height:calc(100% - 150px);min-height:0}
 .piles-page .piles-canvas{box-shadow:none;clip-path:none;border:var(--px) solid var(--pxink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px}
@@ -199,7 +185,6 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .place-legend{position:absolute;left:18px;bottom:14px;display:flex;align-items:center;gap:5px;font-family:var(--pxmono);font-size:22px;color:#4a3f5c}
 .place-legend i{width:26px;height:17px;border:2px solid var(--pxink);display:block}
 .place-legend span{margin:0 6px}
-.place-note{position:absolute;right:18px;bottom:12px;max-width:46%;font-family:var(--pxmono);font-size:12.5px;line-height:1.25;color:#6b6478;text-align:right}
 .place-fellows{position:absolute;inset:28px 36px 56px;pointer-events:none}
 .place-fellows .fellow{position:absolute;width:32px;height:32px;transform:translate(-50%,-100%);animation:placeFall .8s cubic-bezier(.35,.8,.45,1.15) both;animation-delay:var(--d,0s)}
 .place-fellows .fellow img{position:absolute;left:0;top:0;width:32px;height:32px;display:block}
@@ -257,10 +242,8 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .game-presets button:hover{background:rgba(242,200,75,.4)}
 .game-go{align-self:flex-end;font-family:var(--pxfont);font-size:12px;background:var(--mark);border:var(--px) solid var(--ink);box-shadow:var(--px) var(--px) 0 var(--ink);padding:14px 18px;cursor:pointer}
 .game-go:active{transform:translate(var(--px),var(--px));box-shadow:none}
-.game-big{font-family:var(--pxfont);font-size:30px;line-height:1.2}
 .game-stat{font-family:var(--pxmono);font-size:20px;line-height:1.2}.game-stat.small{font-size:16px;color:#6b6478}
 .game-stat kbd{font:inherit;border:2px solid var(--ink);padding:0 .3em;box-shadow:2px 2px 0 var(--ink)}
-.px-btn{font-family:var(--pxfont2);font-size:10px;font-weight:700;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);padding:6px 8px;cursor:pointer;margin-top:6px}
 .game-modal[hidden],.game-spark[hidden],.game-coin[hidden]{display:none!important}
 .game-hero,.game-hero img{width:96px;height:96px}
 
@@ -270,12 +253,8 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .ridge-canvas text{font-family:var(--pxmono);font-size:18px;fill:var(--ink)}
 .ridge-canvas text.lbl{font-family:var(--pxfont2);font-size:11px;fill:#6b6478}
 .ridge-canvas text.lbl.ridge-axis{font-size:17px;fill:#4a3f5c}
-.ridge{fill:rgba(228,225,232,.55);stroke:#2b2140;stroke-width:2;transition:fill .3s steps(3);cursor:pointer}
-.ridge.hov{fill:color-mix(in srgb,var(--c) 55%,#fff)}
-.ridge.lit{fill:var(--c);stroke-width:3}
 .ridge-hero{image-rendering:auto}
 .ridge-tag{font-family:var(--pxfont)!important;font-size:14px!important}
-.ridge-canvas svg.all-lit .ridge{fill:color-mix(in srgb,var(--c) 70%,transparent)}
 
 .ridge-dragger{cursor:ew-resize}
 .ridge-knob{cursor:ew-resize}
@@ -287,7 +266,7 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .rb-line{font-family:var(--pxfont2);font-size:12px;letter-spacing:.06em;margin-top:8px}
 .rb-pct{font-family:var(--pxfont);font-size:40px;line-height:1.1;text-shadow:4px 4px 0 var(--ink);margin-top:4px}
 
-/* page 4: full-width game, controls float around the fellow */
+/* page 6: full-width game, controls float around the fellow */
 .game-page .piles-layout.game-layout{grid-template-columns:minmax(0,1fr)}
 .game-hints{position:absolute;left:0;top:0;width:96px;height:96px;pointer-events:none;z-index:3}
 .gh{position:absolute;font-family:var(--pxmono);font-size:22px;line-height:1;color:var(--pxink);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -300,7 +279,7 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .game-hints.show .gh-up{transition-delay:.15s}.game-hints.show .gh-right{transition-delay:.3s}.gh-coin.show{transition-delay:.45s}
 .game-hints.gone .gh,.gh-coin.gone{opacity:0;transition:opacity .25s ease;transition-delay:0s}
 
-/* ===== page 5: salary mountains in rows (ridgeline) ===== */
+/* ===== page 7: salary mountains in rows (ridgeline) ===== */
 .rrow{cursor:pointer}
 .rrow .rfill{fill:color-mix(in srgb,var(--c) 40%,#fff);stroke:none;transition:fill .5s}
 .rrow .rbase{stroke:#2b2140;stroke-width:2;opacity:.35}
@@ -317,15 +296,12 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .rrow.sel .rmedlbl{display:inline}
 .rrow.sel .rpct{fill:#2b2140}
 /* result box now lives in the side panel instead of covering the mountains */
-.ridge-side .ridge-result{background:#d9343b;color:#fff;border:var(--px) solid var(--pxink);box-shadow:calc(var(--px)*2) calc(var(--px)*2) 0 var(--pxink);padding:12px 14px 14px;text-align:center;animation:bannerIn .35s steps(5) both}
-.ridge-side .ridge-result[hidden]{display:none!important}
 .ridge-side .rb-sal{font-size:22px}
 .ridge-side .rb-pct{font-size:32px}
 .ridge-side .rb-line{font-size:11px}
-@media (prefers-reduced-motion:reduce){.ridge-side .ridge-result{animation:none}}
 
 
-/* page 5 mountains: lit left face, shadowed right face, snow caps, haze with distance */
+/* page 7 mountains: lit left face, shadowed right face, snow caps, haze with distance */
 .rrow .rline{fill:none;stroke:#2b2140;stroke-width:2.2;stroke-linejoin:miter;stroke-miterlimit:8}
 .rrow.sel .rline{stroke-width:3.2}
 .rrow .rshade{fill:#2b2140;opacity:.13}
@@ -344,7 +320,7 @@ button:focus-visible{outline:var(--px) solid var(--pxink);outline-offset:3px}
 .ridge-canvas .rb-fixed .rb-line{font-size:10px;letter-spacing:0;margin-top:6px}
 .ridge-canvas .rb-fixed .rb-top{margin-bottom:6px}
 
-/* ===== doors page: pay benchmark + alluvial ===== */
+/* ===== doors page: openings slope chart + alluvial ===== */
 .door-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px;height:calc(100% - 150px);min-height:0}
 .door-left,.door-right{position:relative;border:var(--px) solid var(--ink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px;overflow:hidden;min-height:0;display:grid;place-items:center;padding:10px}
 .door-svg{width:100%;height:100%;max-height:100%}
@@ -410,7 +386,6 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .px-side-title.gal-sub{font-size:11px;padding-bottom:6px;margin-top:4px}
 .gal-inds{max-height:none;overflow:visible}   /* all 10 industries at once, no scrolling */
 .gal-inds .gal-row{padding:4px 6px}
-.door-chip-lbl{font-family:var(--pxfont2);font-size:9px;color:#6b6478;align-self:center;margin:0 2px 0 6px}
 .door-chips{flex-wrap:wrap;max-width:70%}
 
 .gal-tip{position:absolute;z-index:6;pointer-events:none;width:300px;background:#fff;border:var(--px) solid var(--ink);box-shadow:var(--px) var(--px) 0 var(--ink);padding:10px 12px;font-family:var(--pxmono);font-size:17px;line-height:1.25;color:var(--pxink)}
@@ -467,19 +442,24 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .race-intro{display:flex;flex-direction:column;gap:8px}
 .race-sub{font-family:var(--pxmono);font-size:22px;line-height:1.05;color:#4a4060;max-width:1000px}
 .race-round{display:inline-block;margin-right:12px;padding:4px 8px;background:var(--pxink);color:#fff;font-size:10px;line-height:1.4;vertical-align:1px}
-.race-round.newjobs{background:#d9343b}
-.race-count.lose{text-shadow:6px 6px 0 #d9343b}
-/* door page: fixed view, note where the metric chips used to be */
-.door-note{position:absolute;left:14px;bottom:10px;max-width:47%;font-family:var(--pxmono);font-size:15px;line-height:1.05;color:#6b6478}
-/* page 2: scale note — every career is 100 fellows */
+.race-count.surprise{text-shadow:6px 6px 0 #a89bb8}
+/* PICK ME! bubbles beside the runners before a bet (see startNag in app.js) */
+.rl-say{position:absolute;left:84px;top:50%;margin-top:-34px;z-index:3;white-space:nowrap;pointer-events:none;font-family:var(--pxfont);font-size:11px;line-height:1;color:var(--pxink);background:#fff;border:3px solid var(--pxink);box-shadow:3px 3px 0 var(--pxink);padding:7px 9px 6px;opacity:0;transform-origin:left bottom}
+.rl-say::before,.rl-say::after{content:"";position:absolute;bottom:-3px;width:0;height:0;border-style:solid}
+.rl-say::before{left:-13px;border-width:0 13px 11px 0;border-color:transparent var(--pxink) transparent transparent}
+.rl-say::after{left:-7px;bottom:0;border-width:0 8px 6px 0;border-color:transparent #fff transparent transparent}
+.rl-say.on{animation:raceSay 2.6s steps(3) both}
+.rl-say.stay{opacity:1}
+@keyframes raceSay{0%{opacity:0;transform:scale(.4)}8%{opacity:1;transform:scale(1.12)}13%{transform:scale(1)}90%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.race-lane.locked .rl-say{display:none}
+/* page 3: scale note — every career is 100 fellows */
 .piles-note{position:absolute;right:16px;top:14px;z-index:3;pointer-events:none;text-align:right;font-family:var(--pxfont2);font-size:15px;line-height:1.6;color:#4a3f5c}
 /* door page entrance: boxes start empty; fellows run in (runDoorFellows), then labels → bars → ribbons → left chart fade in */
-.door-page .door-txt,.door-page .door-head,.door-page .door-bars,.door-page .door-ribbons,.door-page .door-left .door-svg,.door-page .door-note{transition:opacity .6s steps(6)}
+.door-page .door-txt,.door-page .door-head,.door-page .door-bars,.door-page .door-ribbons,.door-page .door-left .door-svg{transition:opacity .6s steps(6)}
 .door-page .door-bars{transition-delay:.15s}
 .door-page .door-ribbons{transition-delay:.35s}
 .door-page .door-left .door-svg{transition-delay:.55s}
-.door-page .door-note{transition-delay:.75s}
-.door-page.door-intro .door-txt,.door-page.door-intro .door-head,.door-page.door-intro .door-bars,.door-page.door-intro .door-ribbons,.door-page.door-intro .door-left .door-svg,.door-page.door-intro .door-note{opacity:0;transition:none}
+.door-page.door-intro .door-txt,.door-page.door-intro .door-head,.door-page.door-intro .door-bars,.door-page.door-intro .door-ribbons,.door-page.door-intro .door-left .door-svg{opacity:0;transition:none}
 .door-page.door-intro .door-fellow{visibility:hidden}
 /* no hover (and no native <title> tooltips) on either chart until the entrance has finished — removed by bindDoors */
 .door-page.door-locked .door-svg{pointer-events:none}
@@ -539,7 +519,7 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .page-story .ps-ask{font-family:var(--pxfont2);font-size:21px;line-height:1.5;text-transform:uppercase;color:#d9343b}
 @media (prefers-reduced-motion:reduce){.page-story *{animation:none!important}}
 
-/* ---------- Page 10: you made it! drag the key into the door, it opens onto your career summary (radar) ---------- */
+/* ---------- Page 14: you made it! drag the key into the door, it opens onto your career summary (radar) ---------- */
 .unlock-body{height:calc(100% - 150px);min-height:0}
 .key-scene{position:relative;height:100%;border:var(--px) solid var(--pxink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px;overflow:hidden}
 .key-ground{position:absolute;left:0;right:0;bottom:0;height:120px;background:#f6ead9;border-top:4px solid #a89bb8}
@@ -549,7 +529,6 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .kd-panel{position:absolute;left:16px;right:16px;top:16px;bottom:0;transform-origin:right center;transition:transform .7s steps(7,end)}
 .kd-panel svg{display:block;width:100%;height:100%}
 .kd-lock{position:absolute;left:7px;top:126px;width:51px;height:63px}   /* inside .kd-panel (188 x 284): the keyhole plate of doorPanelSvg, cells x 1-8, y 20-30 of 26 x 45 */
-.kd-sign{position:absolute;left:50%;top:-62px;transform:translateX(-50%);white-space:nowrap;font-family:var(--pxfont);font-size:16px;color:var(--pxink);background:var(--pxmark);border:var(--px) solid var(--pxink);box-shadow:var(--px) var(--px) 0 var(--pxink);padding:8px 14px}
 .key-door.near .kd-lock{outline:4px dashed #d9343b;outline-offset:4px;animation:kdPulse .5s steps(2) infinite}
 .key-door.turn .kd-panel{animation:kdShake .3s steps(3) 1}
 .key-door.open .kd-light{opacity:1}
@@ -623,7 +602,7 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .sum-note{margin:2px 0 0;font-family:var(--pxmono);font-size:15px;line-height:1.1;color:#6b6478}
 @media (prefers-reduced-motion:reduce){.key-key,.key-fellow img,.sum-grow,.key-door.near .kd-lock,.key-hint .kh-line,.kj-path li,.kj-path li.done .kj-ck,.kj-path li.lock.ready .wj-n{animation:none!important}}
 
-/* ---------- Page 10: Why do some careers open more doors? one fellow walks in and explains; pick another on the right ---------- */
+/* ---------- Page 13: Why do some careers open more doors? one fellow walks in and explains; pick another on the right ---------- */
 .wy-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;height:calc(100% - 150px);min-height:0}
 .wy-stage{position:relative;min-height:0;overflow:hidden;border:var(--px) solid var(--pxink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px}
 .wy-stage .ws-ground{position:absolute;left:0;right:0;bottom:0;height:110px;background:#f6ead9;border-top:4px solid #a89bb8}
@@ -637,24 +616,17 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .wy-bubble p{margin:0 0 12px;font-family:var(--pxmono);font-size:24px;line-height:1.13;color:#4a3f5c}
 .wy-bubble p:last-child{margin:0}
 .wy-bubble p b{color:var(--pxink)}
-.wy-bubble .wy-hi{font-family:var(--pxfont);font-size:16px;line-height:1.5;color:#d9343b}
 .wy-bubble .wy-why b{display:block;margin-bottom:4px;color:var(--pxink)}
 .wy-pick{gap:10px}
 .wy-src{margin:4px 0 0;font-family:var(--pxfont2);font-size:9px;line-height:1.5;color:#6b6478}
 @media (prefers-reduced-motion:reduce){.wy-fellow{transition:none!important}}
 .key-bubble b{color:#d9343b}
-/* page 10: the career's company building (street on its right) with people going in (new hires) and out (people who leave);
+/* page 13: the career's company building (street on its right) with people going in (new hires) and out (people who leave);
    our fellow stands on the left, about one and a half times the passers-by, under its speech bubble */
 .wy-bld{position:absolute;right:290px;bottom:106px;width:280px;height:324px;z-index:1}
 .wy-bld svg{display:block}
-.wb2-roof{fill:var(--pxink)}
-.wb2-wall{fill:color-mix(in srgb,var(--c) 40%,#fff);stroke:var(--pxink);stroke-width:3}
 .wb2-win{fill:#3b3150;stroke:var(--pxink);stroke-width:2;transition:fill .3s}
 .wb2-win.lit{fill:#ffe08a}
-.wb2-sign{fill:#fff;stroke:var(--pxink);stroke-width:2}
-.wb2-name{font-family:var(--pxfont2);font-size:11px;fill:var(--pxink)}
-.wb2-door{fill:#a8d8ea;stroke:var(--pxink);stroke-width:3}
-.wb2-doorline{stroke:var(--pxink);stroke-width:2}
 .wt{position:absolute;bottom:106px;width:60px;height:60px;pointer-events:none;z-index:3}
 .wt img{display:block;width:100%;height:100%;image-rendering:pixelated}
 .wt.in img{transform:scaleX(-1)}   /* new hires walk left, into the door; leavers walk right, away from it */
@@ -669,7 +641,7 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 /* the bubble above our fellow, its tail pointing down at it */
 .wy-stage .wy-bubble{left:40px;right:auto;top:auto;bottom:242px;z-index:6}   /* bottom-anchored: the tail always sits just above our fellow */
 .wy-stage .wy-bubble::before{left:70px;bottom:-30px;border:14px solid transparent;border-top:18px solid var(--pxink);border-right-color:transparent}
-/* page 10: the more detailed building (on the dotted canvas and cream ground, like the other pages) */
+/* page 13: the more detailed building (on the dotted canvas and cream ground, like the other pages) */
 .wy-bld{right:270px;width:300px;height:360px}
 .wb3-ink{fill:var(--pxink)}
 .wb3-board{fill:var(--c);stroke:var(--pxink);stroke-width:3}
@@ -689,7 +661,7 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .wy-stage .wy-bubble{padding:18px 22px}
 .wy-stage .wy-bubble p{font-size:20px;line-height:1.2}
 .wy-stage .wy-bubble .wy-why b .wy-q{color:#d9343b}
-/* ---------- Page 8: the level-up potion shop, drawn like the other pages (dotted canvas, cream ground, white boxes with ink borders) ---------- */
+/* ---------- Page 9: the level-up potion shop, drawn like the other pages (dotted canvas, cream ground, white boxes with ink borders) ---------- */
 .ps-shop{position:relative;height:calc(100% - 150px);overflow:hidden;border:var(--px) solid var(--pxink);user-select:none;
  background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px}
 .ps-floor{position:absolute;left:0;right:0;bottom:0;height:70px;background:#f6ead9;border-top:4px solid #a89bb8}
@@ -740,13 +712,13 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .ps-bubble p b:first-child{color:#d9343b}
 .ps-bubble button{font-family:var(--pxfont);font-size:12px;padding:8px 12px;background:#ffd84d;border:3px solid var(--pxink);box-shadow:3px 3px 0 var(--pxink);cursor:pointer}
 .wy-chips{flex-direction:column;align-items:flex-start}
-/* page 11: the building's colours glide when the career changes */
+/* page 13: the building's colours glide when the career changes */
 .wb3-board,.wb3-wall,.wb3-side,.wb3-stripe{transition:fill .9s ease}
 .wy-legend i.in{transition:background-color .9s ease}
-/* bigger, easier-to-read career chips on page 6 (Switch career) and page 11 (Pick a career) */
+/* bigger, easier-to-read career chips on page 7 (Switch career) and page 13 (Pick a career) */
 .ridge-side .family-switch button{width:100%;font-size:12px!important;line-height:1.7!important;padding:8px 12px!important;white-space:normal;text-align:left}
 .wy-chips button{font-size:14px!important;line-height:1.3;padding:10px 14px!important}
-/* ---------- Page 9: Where is the pay, and where are the people? (one ring: 100 people, each block reaching out to its pay) ---------- */
+/* ---------- Page 10: Where is the pay, and where are the people? (one ring: 100 people, each block reaching out to its level's median pay) ---------- */
 .lvm-page .piles-layout{grid-template-columns:minmax(0,1fr) 270px}
 .lvm-canvas{position:relative;border:var(--px) solid var(--pxink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px;overflow:hidden;min-height:0;display:grid;place-items:center;padding:6px 10px}
 .lvm-svg{width:100%;height:100%;max-height:100%}
@@ -780,7 +752,7 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .px-side.lvm-side .game-stat.small span{font-size:19px;line-height:1.2;margin:10px 0 0}
 .px-side.lvm-side .family-switch{display:flex;flex-direction:column;gap:8px}
 .px-side.lvm-side .family-switch button{width:100%;font-size:12px!important;line-height:1.6!important;padding:8px 12px!important;white-space:normal;text-align:left}
-/* ---------- Page 14: References, data and team ---------- */
+/* ---------- Page 15: References, data and team ---------- */
 .cr-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:26px;height:calc(100% - 150px);min-height:0}
 .cr-card{background:#fff;border:var(--px) solid var(--pxink);box-shadow:var(--px) var(--px) 0 var(--pxink);padding:16px 22px 18px;min-height:0;overflow:auto}
 .cr-card h2{margin:0 0 12px;padding-bottom:10px;font-family:var(--pxfont);font-size:13px;font-weight:400;color:var(--pxink);border-bottom:var(--px) dotted rgba(43,33,64,.3)}
@@ -800,3 +772,139 @@ button.gal-row.on{background:rgba(242,200,75,.6);font-weight:700}
 .cr-team li.cr-todo{color:#b0a8bd}
 .cr-notes li{position:relative;margin:0 0 10px;padding-left:18px;font-family:var(--pxmono);font-size:20px;line-height:1.15;color:#4a3f5c}
 .cr-notes li::before{content:'■';position:absolute;left:0;top:2px;font-size:11px;color:var(--pxink)}
+
+/* ===== Page 3 (job titles): only the fellows and the title under each pile are clickable, not the empty space above ===== */
+.piles-page .pile{pointer-events:none}
+.piles-page .pile .fellow,.piles-page .pile-label{pointer-events:auto}
+/* right column: the role panel fills the height, the career switch sits in its own small panel below (as on the map page) */
+.tree-right>.px-side{align-self:stretch}
+.tree-right #treeInfo{flex:1 1 0;min-height:0;overflow:auto;gap:8px}
+.tree-right .px-mini{flex-shrink:0}   /* the two boxes keep their size whatever the text: the role panel takes what is left, the career switch never shrinks */
+.tree-right .px-mini .family-switch{display:flex;flex-wrap:wrap}
+.px-side .role-duties{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.px-side .role-duties li{position:relative;padding-left:16px;font-family:var(--pxmono);font-size:17px;line-height:1.1;color:var(--pxink)}
+.px-side .role-duties li::before{content:'■';position:absolute;left:0;top:1px;font-size:10px;color:var(--pxink)}
+.tree-right .role-skills{margin:2px 0 0;gap:4px}
+.tree-right .place-hint{margin:6px 0 0}
+.tree-right .role-skills span{font-size:16px!important;padding:2px 6px!important}
+.tree-right .px-mini .family-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tree-right .px-mini .family-switch button{width:100%;white-space:normal;text-align:left;line-height:1.5!important}
+.tree-right #treeInfo{gap:5px}
+.tree-right .role-duties{gap:1px}
+.tree-right .role-duties li{font-size:16px}
+.tree-right .place-hint{margin:4px 0 0}
+/* page 3: bigger role text; the right column is a bit wider so it still fits */
+.tree-page .piles-layout{grid-template-columns:minmax(0,1fr) 360px}
+.tree-right .role-intro{font-size:25px;line-height:1}
+.tree-right .role-duties li{font-size:22px;line-height:1}
+.tree-right .role-name{font-size:15px}
+.tree-right #treeInfo h3{font-size:13px}
+.tree-right .role-duties li::before{top:3px}
+/* page 4: the info panel fills the column above the career switch (same size before and after a state is clicked) */
+.place-page .place-right #placeInfo{flex:1 1 auto;align-self:stretch;min-height:0}
+.place-page .place-right>.px-side{align-self:stretch}
+/* before a state is clicked: bigger text, centred in the panel */
+.place-page .place-prompt,.tree-page .place-prompt{margin:auto 0;display:flex;flex-direction:column}
+.place-page .place-prompt .place-stat,.tree-page .place-prompt .place-stat{font-size:25px;line-height:1.15}
+.place-page .place-prompt .place-hint,.tree-page .place-prompt .place-hint{font-size:14px;margin-top:28px}
+.place-page .place-prompt .place-arrow,.tree-page .place-prompt .place-arrow{width:60px;height:40px}
+/* bigger, easier-to-read career switches and key skills (pages 3, 4 and 7) */
+.tree-page .piles-layout{grid-template-columns:minmax(0,1fr) 420px}
+.tree-right .role-skills span{font-size:21px!important;padding:2px 7px!important}
+.tree-right .px-mini .family-switch button,.place-right .px-mini .family-switch button{font-size:12px!important;line-height:1.45!important;padding:5px 9px!important;width:100%;white-space:normal;text-align:left}
+.place-right .px-mini .family-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tree-right .px-mini h3,.place-right .px-mini h3{font-size:12px}
+.ridge-side #ridgeHover{font-size:21px;line-height:1.15}
+.ridge-side h3{font-size:12px}
+.ridge-side .family-switch button{font-size:14px!important;line-height:1.6!important;padding:9px 12px!important}
+.place-page .piles-layout{grid-template-columns:minmax(0,1fr) 380px}
+/* page 13: the fellow's speech bubble, bigger text */
+.wy-stage .wy-bubble p{font-size:25px;line-height:1.18}
+
+/* ===== Page 5: What kind of workday to land on? (a dashed line, yes on the left, bubbles rise to their side) ===== */
+.feel-page .piles-layout{grid-template-columns:minmax(0,1fr) 340px}
+.feel-canvas{position:relative;border:var(--px) solid var(--pxink);background:#fff;background-image:radial-gradient(circle,rgba(43,33,64,.13) 1px,transparent 1.2px);background-size:24px 24px;overflow:hidden;min-height:0;display:grid;place-items:center}
+.feel-svg{width:100%;height:100%;max-height:100%;display:block;overflow:visible}
+.feel-line{stroke:var(--pxink);stroke-width:4;stroke-dasharray:10 10}
+.feel-ground{fill:#f6ead9}.feel-ground-line{fill:#a89bb8}
+.feel-svg .feel-h{font-family:var(--pxfont2);font-size:22px;fill:var(--pxink)}
+.feel-svg .feel-n{font-family:var(--pxfont);font-size:40px;fill:var(--pxink)}
+.feel-svg .feel-h.no,.feel-svg .feel-n.no{fill:#6b6478}
+.feel-svg .feel-name{font-family:var(--pxfont);font-size:12px;fill:var(--pxink)}
+.feel-b circle{stroke:var(--pxink);stroke-width:3}
+.feel-right>.px-side{align-self:stretch}
+.feel-right #feelInfo{flex:1 1 auto;min-height:0;gap:12px}
+.feel-qs{display:flex;flex-direction:column;gap:10px}
+.feel-qs button{width:100%;text-align:left;font-size:15px!important;line-height:1.6!important;padding:10px 14px!important}
+.feel-how{margin-top:auto;font-family:var(--pxmono);font-size:21px;line-height:1.2;color:#4a3f5c}
+/* page 15: ten data sources still fit without scrolling */
+.cr-refs{gap:2px}
+.cr-ref{padding-bottom:2px}
+.cr-card h2{margin-bottom:8px}
+/* the journey path has as many columns as JOURNEY has stops (--n, set inline) */
+.wj-path{grid-template-columns:repeat(var(--n,7),minmax(0,1fr))}
+.wj-path::before{left:calc(50% / var(--n,7));right:calc(50% / var(--n,7))}
+/* summary panel: eight rows (one per radar spoke) still fit above the navigation */
+.sum-row{padding:1px 0 2px}
+.sum-chip{padding:3px 4px}
+#sumSide{gap:6px}
+/* compare buttons in two columns, so every career's list is three rows high */
+#sumSide .sum-cmp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sumSide .sum-cmp button{width:100%;white-space:normal;text-align:left;line-height:1.35!important}
+#sumSide .sum-cmp button{padding:4px 7px!important}
+
+/* ===== bigger text on pages 8, 12 and 14 (2026-11-14) ===== */
+/* page 8: wider side panel, bigger career and industry lists */
+.gal-layout{grid-template-columns:minmax(0,1fr) 380px}
+#galInfo{gap:8px}
+#galInfo .game-stat.small{font-size:19px;line-height:1.15;color:#4a3f5c}
+#galInfo .gal-cars .gal-row{font-size:20px;padding:3px 6px}
+#galInfo .gal-inds .gal-row{font-size:20px;padding:3px 6px}
+#galInfo .gal-row i{width:13px;height:13px}
+#galInfo .px-side-title.gal-sub{font-size:13px}
+/* page 12: a wider left box; bigger labels in the flow chart */
+.door-layout{grid-template-columns:440px minmax(0,1fr)}
+.door-svg text.door-big{font-size:12px}
+.door-svg text.door-val{font-size:18px}
+.door-svg text.door-sub{font-size:12px}
+/* page 14: narrower radar card (the radar is sized by height, so it keeps its size), wider summary panel */
+.sum-layout{grid-template-columns:minmax(0,1fr) 580px}
+#sumSide .px-side-title{font-size:15px}
+#sumSide .sum-row{grid-template-columns:118px minmax(0,1fr);gap:12px}
+#sumSide .sum-chip{font-size:12px}
+#sumSide .sum-txt{font-size:22px;line-height:1.05}
+#sumSide h3{font-size:13px}
+#sumSide .sum-cmp{grid-template-columns:1fr 1fr 1fr}
+#sumSide .sum-cmp button{font-size:12px!important}
+#sumSide .sum-note{font-size:19px;line-height:1.1}
+#galInfo .gal-cars .gal-row,#galInfo .gal-inds .gal-row{padding:1px 6px;line-height:1.05}
+#galInfo .gal-list{gap:1px}
+#sumSide .sum-txt{font-size:21px}
+#sumSide .sum-note{font-size:19px}
+/* page 4, after a state is clicked: bigger legend rows and sentences */
+.place-page #placeInfo .pie-row{font-size:19px;grid-template-columns:16px 1fr auto;padding:1px 4px}
+.place-page #placeInfo .pie-row i{width:16px;height:16px}
+.place-page #placeInfo > .place-stat{font-size:20px;line-height:1.15}
+.place-page #placeInfo > .place-stat.small{font-size:18px;line-height:1.15;color:#4a3f5c}
+/* page 4: the pie is the main thing, so it is big; the legend sits in two columns under it, and the career switch uses
+   the short names in three columns (one line each), which leaves the room for the pie */
+.place-page #placeInfo .place-pie{max-width:250px}
+.place-page #placeInfo .pie-legend{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:2px}
+.place-page .place-right .px-mini .family-switch{grid-template-columns:1fr 1fr 1fr}
+.place-page .place-right .px-mini .family-switch button{font-size:12px!important;padding:8px 8px!important;text-align:center}
+/* page 3 panel: "About this role" and "Key skills" spread evenly over the space under the title (at least 10px apart);
+   one text size for every job title: description 25px, duties 22px, skills 21px (the largest that fits all 60 titles) */
+.tree-right .role-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px}
+.tree-right .role-sec{display:flex;flex-direction:column;gap:3px}
+/* page 4, switching career: the old colours fade back to grey before the new career's fellows drop in */
+.place-canvas.fading .place-map .map-state{fill:#ececea!important;transition:fill .8s steps(8)!important}
+.place-canvas.fading .place-legend i{background:#ececea!important;transition:background .8s steps(8)}
+/* Career buttons use the short names (DATA ENG, CLOUD & SEC…) on every page since 2026-11-14. The boxes keep the exact
+   size they had with the longer names, and the button grid stretches to fill the same area. */
+.tree-right .px-mini{height:223px}
+.feel-right .px-mini{flex-shrink:0;height:258px}
+.ridge-side{min-height:649px}
+.px-side.lvm-side{min-height:700px}
+#sumSide{min-height:635px}
+.tree-right .px-mini .family-switch,.feel-right .px-mini .family-switch,.ridge-side .family-switch,.px-side.lvm-side .family-switch,#sumSide .sum-cmp{flex:1 1 auto}
+.px-side.lvm-side .family-switch button{flex:1 1 auto}

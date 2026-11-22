@@ -31,25 +31,43 @@ const shortName={
   'Data Science & Analytics':'Data Science & Analytics','AI & Machine Learning':'AI & ML','Data Engineering & Architecture':'Data Engineering & Arch.',
   'Software Engineering':'Software Engineering','Systems, Cloud & Security':'Systems, Cloud & Security','Data & Technology Management':'Data & Tech Management'
 };
-const levelColors={EN:'#eadbff',MI:'#c9acf5',SE:'#9470dd',EX:'#5d36bb'};
-const state={page:0, targetSalary:null, selectedFamily:families[0], selectedRole:0, selectedState:null, mapMode:'mix', flowerFamily:families[0], flowerExpanded:false, remoteView:'dist', levelFocus:null, waterfallFamily:families[0], futureView:'salary', futureFamily:families[0], compareFamily:null, storyOpen:null, unlocked:false, summaryCompare:null, whyStep:0};
-const TOTAL=14;
+// the short career names used on every career button and in the charts (DATA SCIENCE, AI & ML, DATA ENG, SOFTWARE,
+// CLOUD & SEC, MANAGEMENT); the full name (shortName) is the button's hover tooltip. Defined as DOOR_SHORT further down.
+function careerShort(f){ return DOOR_SHORT[families.indexOf(f)]; }
+const state={page:0, targetSalary:null, selectedFamily:families[0], selectedState:null, storyOpen:null, unlocked:false, summaryCompare:null};
+const TOTAL=15;
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function money(v){ if(v==null||!isFinite(v)) return 'N/A'; return '$'+Math.round(v/1000)+'k'; }
 function pct(v,d=1){return v==null||!isFinite(v)?'N/A':(+v).toFixed(d)+'%';}
 function careerColor(f){return meta[f]?.color||'#cdbcf3'}
-function avatarSrc(f){const k=meta[f].key; return `assets/cover/${k}.webp`;}
-function rawAvatarSrc(f){const k=meta[f].key; return `assets/cover/${k}.webp`;}
-function avatarTag(f,extra=''){return `<div class="guide-badge" ${extra}><img src="${avatarSrc(f)}" onerror="this.src='${rawAvatarSrc(f)}'" alt="${esc(meta[f].name)}"><div><strong>${esc(meta[f].name)}</strong><small>${esc(shortName[f])}</small></div></div>`}
-function brand(){return `<div class="brand"><div class="us">U.S. Data Careers</div><div class="explorer">Explorer</div></div>`}
-function top(title,kicker=''){return `<div class="topline">${brand()}<div class="page-title"><h1>${title}</h1>${kicker?`<span class="kicker">${kicker}</span>`:''}</div></div><div class="page-count">${String(state.page+1).padStart(2,'0')} / ${TOTAL}</div>`}
+/* ---------- D3 ----------
+   Every chart and picture on the site is drawn with D3 v7 (lib/d3.v7.min.js): d3.create builds each SVG, data joins make
+   one element per data item, D3 scales turn values into positions, and D3 shape tools (d3.pie, d3.line, d3.path,
+   d3.pointRadial) draw the shapes. Chart animations run on d3.timer with D3 easings; the salary line uses d3.drag.
+   The page around a chart is still an HTML template string. Where a D3 chart belongs, the string holds a placeholder
+   (d3Slot), and mountD3 swaps the D3-built nodes in as soon as the HTML is on the page (setHtml does both), so each chart
+   sits exactly where it belongs from the first frame. */
+const d3Pending=new Map(); let d3SlotN=0;
+function d3Slot(sel){ const id=String(++d3SlotN); d3Pending.set(id,sel.nodes?sel.nodes():[sel]); return `<i data-d3-slot="${id}"></i>`; }
+function mountD3(root){ root.querySelectorAll('[data-d3-slot]').forEach(el=>{ const id=el.dataset.d3Slot, nodes=d3Pending.get(id)||[]; d3Pending.delete(id); el.replaceWith(...nodes); }); return root; }
+function setHtml(el,html){ el.innerHTML=html; mountD3(el); }
+// pixel art: one crisp <rect> per cell {x,y,w,h, fill or cls}, made by a D3 data join (appended after what is already there)
+function d3Rects(sel,cells){
+ return sel.selectAll(null).data(cells).join('rect').attr('class',d=>d.cls??null)
+  .attr('x',d=>d.x).attr('y',d=>d.y).attr('width',d=>d.w).attr('height',d=>d.h).attr('fill',d=>d.fill??null);
+}
+// an SVG frame for pixel art: viewBox, optional fixed size and class, crisp edges, hidden from screen readers
+function d3PixelSvg(vb,{w,h,cls,par}={}){
+ return d3.create('svg').attr('class',cls??null).attr('viewBox',vb).attr('width',w??null).attr('height',h??null)
+  .attr('preserveAspectRatio',par??null).attr('shape-rendering','crispEdges').attr('aria-hidden','true');
+}
 // Vertical page squares in the dark band to the right of the stage (outside #stage, so they are not scaled or re-rendered with the page).
 // Each square jumps straight to its page.
 let sidePager=null, pagerJump=false;   // pagerJump: the page change comes from the side pager
 function updateSidePager(){
  if(!sidePager){
   sidePager=document.createElement('nav'); sidePager.id='side-pager'; sidePager.setAttribute('aria-label','Pages');
-  sidePager.innerHTML=Array.from({length:TOTAL},(_,i)=>`<button type="button" data-goto="${i}" title="Page ${i+1}" aria-label="Go to page ${i+1}"></button>`).join('')+'<div class="sp-count"></div>'
+  sidePager.innerHTML='<div class="sp-title" aria-hidden="true">PAGES</div>'+Array.from({length:TOTAL},(_,i)=>`<button type="button" data-goto="${i}" title="Page ${i+1}" aria-label="Go to page ${i+1}"></button>`).join('')+'<div class="sp-count"></div>'
    +'<button type="button" class="sp-restart" title="Start over" aria-label="Start over from the cover"><i>↺</i><span>START<br>OVER</span></button>';
   sidePager.querySelector('.sp-restart').addEventListener('click',restartStory);
   sidePager.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{ pagerJump=true; setPage(+b.dataset.goto); pagerJump=false; }));
@@ -65,11 +83,12 @@ function updateSidePager(){
 // o.showNext: always show Next (a page story, even on pages that otherwise hide it)
 // Arriving by Back or the side pager (state.arrivedBack) also shows Next, except on the welcome page (its own I'm ready! button)
 // o.restart: a START OVER button in place of Next (the last page)
+// o.story: the page's story (the explanation before its chart): the button reads "Show me"; on the pages themselves it
+// reads "Continue" (the cover: "Start Exploring")
 function nav(o={}){
  if(o.restart) return `<div class="navbar"><button class="nav-btn" data-nav="back">← Back</button><button type="button" class="nav-btn next" data-restart>↺ Start over</button></div>`;
- return `<div class="navbar"><button class="nav-btn" data-nav="back" ${state.page===0?'disabled':''}>← Back</button><button class="nav-btn next" data-nav="next" ${state.page===TOTAL-1?'disabled':''} ${state.page===TOTAL-1||(!o.showNext&&(NO_NEXT_BUTTON.has(state.page)||o.hideNext)&&!(state.arrivedBack&&state.page!==1))?'hidden':''}>${state.page===0?'Start Exploring':'Next'} →</button></div>`;
+ return `<div class="navbar"><button class="nav-btn" data-nav="back" ${state.page===0?'disabled':''}>← Back</button><button class="nav-btn next" data-nav="next" ${state.page===TOTAL-1?'disabled':''} ${state.page===TOTAL-1||(!o.showNext&&(NO_NEXT_BUTTON.has(state.page)||o.hideNext)&&!(state.arrivedBack&&state.page!==1))?'hidden':''}>${state.page===0?'Start Exploring':o.story?'Show me':'Continue'} →</button></div>`;
 }
-function pageShell(title,kicker,body,cls=''){return `<section class="page ${cls}">${top(title,kicker)}<div class="content">${body}</div>${nav()}</section>`}
 // Page changes: no overlays. Going forward, the new page opens with a title intro:
 // only the title shows, centred on the stage; it glides up into its place, then the rest of the page fades in.
 function playTransition(from,to){
@@ -89,36 +108,38 @@ function playTransition(from,to){
  if(to===WHY_PAGE) state.whyPick=null;   // the reasons page starts with the reader's own career
  // the pay-and-people ring: going forward, the blocks grow out to their pay again; coming back, it shows them grown
  if(to===LVMAP_PAGE){ state.lvmStep = to<from ? 2 : 1; state.lvmAnim=false; state.lvmPick=null; }
+ // the workday page: going forward, the fellow falls in and the bubbles rise again (first question); coming back, it shows them settled
+ if(to===FEEL_PAGE){ state.feelStep = to<from ? 2 : 1; state.feelAnim=false; if(to>from||!FEEL_Q[state.feelQ]) state.feelQ='overtime'; }
  // the openings split page: going forward it builds up again (step 1 → 2); coming back, it shows the finished chart
  state.page=to; render({intro: to>from && to>0 && !NO_TITLE_INTRO.has(to)});
 }
 function resetToHomeFamily(){
  const f=state.homeFamily||state.selectedFamily;
- state.selectedFamily=f; state.flowerFamily=f; state.waterfallFamily=f; state.futureFamily=f; state.benchmarkFamily=f;
- state.compareFamily=null; state.selectedRole=0;
+ state.selectedFamily=f;
 }
-// pages (0-based) that appear directly, without the centred-title intro: 5 = "Which mountain do you land on?" (comes straight after the coin game),
-// 10 = "Which door stays open in 2035?" (its own entrance is the fellows running in)
-const NO_TITLE_INTRO=new Set([5,10]);
-// pages (0-based) without a Next button: 1 = the welcome page (its "I'm ready!" button moves on), 4 = the coin game (you move on by grabbing the coin)
-const NO_NEXT_BUTTON=new Set([1,4]);
+// pages (0-based) that appear directly, without the centred-title intro: 6 = "Which mountain do you land on?" (comes straight after the coin game),
+// 11 = "Which door stays open in 2035?" (its own entrance is the fellows running in)
+const NO_TITLE_INTRO=new Set([6,11]);
+// pages (0-based) without a Next button: 1 = the welcome page (its "I'm ready!" button moves on), 5 = the coin game (you move on by grabbing the coin)
+const NO_NEXT_BUTTON=new Set([1,5]);
 // Pages (0-based) that open with a short story under the title: a bridge from the last page, what this page shows,
 // how to read it and why it matters. The story page carries the page's own title, so when the first Next fades the
 // story out and renders the page itself, the title stays put; the next Next moves on. (Texts: "Page stories" below.)
 const PAGE_STORIES={
  2:{title:'What responsibility to land on?',html:()=>treeStoryHtml()},
  3:{title:'What place to land on?',html:()=>placeStoryHtml()},
- 4:{title:'What salary to land on?',html:()=>salaryStoryHtml()},
- 6:{title:'Which industry pays the most, year by year?',html:()=>galaxyStoryHtml()},
- 7:{title:'Level up: from Entry to Executive',html:()=>levelStoryHtml()},
- 8:{title:'Where is the pay, and where are the people?',html:()=>lvmStoryHtml()},
- 9:{title:'Race to 2035: which career opens the most doors?',html:()=>raceStoryHtml()},
- 11:{title:'Why do some careers open more doors?',html:()=>whyStoryHtml()}
+ 4:{title:'What kind of workday to land on?',html:()=>feelStoryHtml()},
+ 5:{title:'What salary to land on?',html:()=>salaryStoryHtml()},
+ 7:{title:'Which industry pays the most, year by year?',html:()=>galaxyStoryHtml()},
+ 8:{title:'Level up: from Entry to Executive',html:()=>levelStoryHtml()},
+ 9:{title:'Where is the pay, and where are the people?',html:()=>lvmStoryHtml()},
+ 10:{title:'Race to 2035: which career opens the most doors?',html:()=>raceStoryHtml()},
+ 12:{title:'Why do some careers open more doors?',html:()=>whyStoryHtml()}
 };
-// the story always shows a Next button, even on pages that hide theirs (the coin game, the race)
-function storyPageHtml(p){const s=PAGE_STORIES[p]; return `<section class="page piles-page story-page"><h1 class="px-title">${esc(s.title)}</h1>${s.html()}${nav({showNext:true})}</section>`;}
+// the story always shows its "Show me" button, even on pages that hide theirs (the coin game, the race)
+function storyPageHtml(p){const s=PAGE_STORIES[p]; return `<section class="page piles-page story-page"><h1 class="px-title">${esc(s.title)}</h1>${s.html()}${nav({showNext:true,story:true})}</section>`;}
 let storyLeaving=false;
-// set by a page that animates before leaving (page 10: the fellow runs off); returns true when it handles Next itself
+// can be set by a page that animates before leaving (no page uses it now); returns true when it handles Next itself
 let nextHook=null;
 function openStoryPage(){
  if(storyLeaving) return; storyLeaving=true;            // a double click must not skip straight to the next page
@@ -161,25 +182,13 @@ function playTitleIntro(){
  }).catch(()=>{});
  return true;
 }
-function wait(ms){return new Promise(r=>setTimeout(r,ms))}
 function setPage(n){n=Math.max(0,Math.min(TOTAL-1,n)); if(n===state.page)return; playTransition(state.page,n)}
 // START OVER (side pager, and the button on the last page): back to the cover, where a career can be picked again
 function restartStory(){ pagerJump=true; setPage(0); pagerJump=false; }
 function selectedData(){return DATA.familyData[state.selectedFamily]}
 function renderCover(){
- if(window.renderCoverV16) return window.renderCoverV16({state,families,meta,shortName,esc,total:TOTAL});
+ if(window.renderCoverV16) return window.renderCoverV16({state,families,meta,shortName,esc,total:TOTAL,d3Slot});
  return `<section class="page cover-page"><button data-nav="next">Start</button></section>`;
-}
-function renderFair(){
- const intro={
- 'Data Science & Analytics':'I turn messy data into evidence people can act on.',
- 'AI & Machine Learning':'I build and study systems that learn from data.',
- 'Data Engineering & Architecture':'I design the pipelines and platforms data depends on.',
- 'Software Engineering':'I turn ideas into reliable software people use.',
- 'Systems, Cloud & Security':'I keep technical systems resilient, connected, and secure.',
- 'Data & Technology Management':'I coordinate people, priorities, governance, and delivery.'};
- const cards=families.map(f=>`<button class="fellow-card ${f===state.selectedFamily?'selected':''}" data-family="${esc(f)}" style="--c:${careerColor(f)}"><img src="${avatarSrc(f)}" onerror="this.src='${rawAvatarSrc(f)}'" alt="${esc(meta[f].name)}"><div class="fellow-copy"><span class="meet">Meet ${esc(meta[f].name)}</span><strong>${esc(shortName[f])}</strong><small>${esc(intro[f])}</small></div></button>`).join('');
- return pageShell('Data Career Fair','Choose one fellow to guide the story',`<div class="fair-grid">${cards}</div>`);
 }
 /* ---------- Page 2: Welcome — the fellow picked on the cover congratulates you, says what the job is, and maps the journey ---------- */
 // One job title + a plain-language description per career (the family is a group of BLS occupations; the title is
@@ -196,6 +205,7 @@ const WELCOME={
 const JOURNEY=[
  ['Jobs','which job titles you could land on'],
  ['Places','where in the U.S. the jobs are'],
+ ['Workday','hours, deadlines, people'],
  ['Pay','guess your salary, then compare careers'],
  ['Industries','which industry pays the most'],
  ['Levels','pay and people, Entry to Executive'],
@@ -208,11 +218,11 @@ function renderWelcome(){
  const stops=JOURNEY.map(([t,s],i)=>`<li style="--d:${(2+i*.18).toFixed(2)}s"><span class="wj-n"></span><b>${esc(t)}</b><small>${esc(s)}</small></li>`).join('');
  return `<section class="page piles-page welcome-page" style="--c:${careerColor(f)}"><h1 class="px-title">Welcome to the world of ${esc(f)}!</h1>`
   +`<div class="welcome-layout"><div class="welcome-hero"><div class="welcome-stack" role="img" aria-label="${esc(m.name)}"><img class="ws-props" src="assets/cover/${m.key}-props.webp" alt=""><img class="ws-person" src="assets/cover/${m.key}-person.webp" alt=""></div><div class="welcome-tag"><b>${esc(m.name)}</b><span>${esc(shortName[f])}</span></div></div>`
-  +`<div class="welcome-talk"><div class="welcome-bubble"><p class="wl" style="--d:.2s"><span class="wl-hi">Hi, I'm ${esc(m.name)}!</span> From today, you're a <mark>${esc(w.role)}</mark>.</p><p class="wl" style="--d:.8s">${esc(w.what)}</p><p class="wl" style="--d:1.3s">We'll make seven stops together. Our first stop: <b>What responsibility to land on?</b></p></div>`
-  +`<div class="welcome-journey"><div class="wj-title wl" style="--d:1.8s">The journey ahead</div><ol class="wj-path">${stops}</ol></div>`
+  +`<div class="welcome-talk"><div class="welcome-bubble"><p class="wl" style="--d:.2s"><span class="wl-hi">Hi, I'm ${esc(m.name)}!</span> From today, you're a <mark>${esc(w.role)}</mark>.</p><p class="wl" style="--d:.8s">${esc(w.what)}</p><p class="wl" style="--d:1.3s">We'll make ${['zero','one','two','three','four','five','six','seven','eight','nine','ten'][JOURNEY.length]||JOURNEY.length} stops together. Our first stop: <b>What responsibility to land on?</b></p></div>`
+  +`<div class="welcome-journey"><div class="wj-title wl" style="--d:1.8s">The journey ahead</div><ol class="wj-path" style="--n:${JOURNEY.length}">${stops}</ol></div>`
   +`<div class="welcome-ready wl" style="--d:3.4s"><div class="wr-ask">Are you ready for it?</div><button class="nav-btn next welcome-go" data-nav="next">I'm ready! →</button></div></div></div>${nav()}</section>`;
 }
-/* ---------- Page: What responsibility to land on? (falling paper fellows) ---------- */
+/* ---------- Page: What responsibility to land on? (falling fellows) ---------- */
 // Every career gets 100 fellows, split across its 10 most common job titles in proportion to their salary records,
 // so one fellow ≈ 1% of those titles and no raw counts are needed. Largest-remainder rounding keeps the total at
 // exactly 100; a title too small to round to one fellow still gets one (taken from the biggest pile).
@@ -231,22 +241,49 @@ function pileLayout(n){ // rows of 4 from the bottom up; the top row holds whate
  while(left>0){ const cols=Math.min(4,left); for(let c=0;c<cols;c++) out.push({row,col:c,cols}); left-=cols; row++; }
  return out;
 }
-function fellowImg(key,rot){return `<img class="f1" src="assets/fellows/${key}-fall.webp" alt="" style="transform:rotate(${rot}deg)"><img class="f2" src="assets/fellows/${key}-land.webp" alt="">`}
 function seeded(i){const x=Math.sin(i*9973.1)*10000;return x-Math.floor(x)}
+// The job title picked on this page (index in the career's top 10), null until the first click. Like the state on the
+// map page, it stays picked when you leave the page and come back (the career itself resets to the cover choice).
+state.treeRole=null;
+// the right-hand panel: what the job title is, what the work involves day to day, and its key skills. The two sections
+// sit in .role-body, which spreads them evenly over the panel's height (cover.css)
 function treeInfoHtml(role){
- const famButtons=families.map(f=>`<button data-tree-family="${esc(f)}" class="${f===state.selectedFamily?'active':''}">${esc(shortName[f])}</button>`).join('');
- return `<div class="px-side-title">${esc(role.title)}</div>${role.description?`<h3>About this role</h3><p class="role-intro">${esc(role.description)}</p>`:''}<h3>Key skills</h3><div class="role-skills">${role.skills.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div><h3>Compare another career</h3><div class="family-switch">${famButtons}</div>`;
+ const duties=(role.responsibilities||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+ const about=role.description||duties?`<div class="role-sec"><h3>About this role</h3>${role.description?`<p class="role-intro">${esc(role.description)}</p>`:''}${duties?`<ul class="role-duties">${duties}</ul>`:''}</div>`:'';
+ return `<div class="px-side-title role-name">${esc(role.title)}</div><div class="role-body">${about}<div class="role-sec"><h3>Key skills</h3><div class="role-skills">${role.skills.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div></div>`;
 }
+// the panel before any job title is picked (first visit): a prompt and the pixel arrow, as on the map page
+function treePromptHtml(){
+ return `<div class="px-side-title">Peek at a job title</div>
+ <div class="place-prompt"><div class="place-stat">Click any fellow or job title to see what the job is, what you'd do day to day, and its key skills.</div>
+ <div class="place-hint">${placeArrowSvg()}<span>CLICK TO PEEK</span></div></div>`;
+}
+// the career switch sits in its own small panel under the role panel (as on the map page)
+function treeFamilyHtml(){
+ return `<h3>Compare another career</h3><div class="family-switch">${families.map(f=>`<button data-tree-family="${esc(f)}" class="${f===state.selectedFamily?'active':''}" title="${esc(shortName[f])}">${esc(careerShort(f))}</button>`).join('')}</div>`;
+}
+// A unit chart drawn with D3: one pile (button) per job title, one fellow (span) per 1% of the career's top-10 titles.
 function pilesHtml(){
  const roles=selectedData().roles.slice(0,10), counts=pileCounts(roles), key=meta[state.selectedFamily].key;
  let k=0;
- return roles.map((r,i)=>{
-   const n=counts[i]; const rows=Math.ceil(n/4);
-   let maxDelay=0, firstLand=9; const cells=pileLayout(n).map(c=>{const idx=k++; const x=(c.col-(c.cols-1)/2)*17+(seeded(idx)-.5)*3+(c.row%2?2:-2); const rot=(seeded(idx+7)-.5)*16; const delay=+(c.row*0.1+seeded(idx+3)*0.05).toFixed(2);   /* row by row, bottom first: jitter (<0.05s) is smaller than the row gap (0.1s), so nobody lands on thin air */ maxDelay=Math.max(maxDelay,delay); if(c.row===0) firstLand=Math.min(firstLand,delay);
-     return `<span class="fellow" style="left:calc(50% + ${x.toFixed(1)}px);bottom:calc(${c.row} * var(--rstep,32px));--d:${delay}s">${fellowImg(key,rot.toFixed(1))}</span>`}).join('');
-   const puff=`<span class="puff" style="--d:${(firstLand+0.75).toFixed(2)}s"><img src="assets/fellows/dust0.webp" alt=""><img src="assets/fellows/dust1.webp" alt=""><img src="assets/fellows/dust2.webp" alt=""></span>`;
-   return `<button class="pile ${state.selectedRole===i?'active':''}" data-role="${i}" data-rows="${rows}" style="left:${6.5+i*9.7}%" aria-label="${esc(r.title)}: ${n} of 100 fellows, ${pileShare(roles,i)} of this career's top job titles"><span class="pile-stack">${cells}${puff}</span><span class="pile-label">${esc(r.title)}</span></button>`;
- }).join('');
+ const piles=roles.map((r,i)=>{
+   const n=counts[i]; let firstLand=9;
+   const cells=pileLayout(n).map(c=>{const idx=k++; const x=(c.col-(c.cols-1)/2)*17+(seeded(idx)-.5)*3+(c.row%2?2:-2); const rot=(seeded(idx+7)-.5)*16; const delay=+(c.row*0.1+seeded(idx+3)*0.05).toFixed(2);   /* row by row, bottom first: jitter (<0.05s) is smaller than the row gap (0.1s), so nobody lands on thin air */ if(c.row===0) firstLand=Math.min(firstLand,delay);
+     return {x,rot,delay,row:c.row};});
+   return {r,i,n,rows:Math.ceil(n/4),cells,firstLand};
+ });
+ const pile=d3.create('div').selectAll('button').data(piles).join('button')
+  .attr('class',p=>`pile ${state.treeRole===p.i?'active':''}`).attr('data-role',p=>p.i).attr('data-rows',p=>p.rows).style('left',p=>`${6.5+p.i*9.7}%`)
+  .attr('aria-label',p=>`${p.r.title}: ${p.n} of 100 fellows, ${pileShare(roles,p.i)} of this career's top job titles`);
+ const stack=pile.append('span').attr('class','pile-stack');
+ const fellow=stack.selectAll('span').data(p=>p.cells).join('span').attr('class','fellow')
+  .style('left',c=>`calc(50% + ${c.x.toFixed(1)}px)`).style('bottom',c=>`calc(${c.row} * var(--rstep,32px))`).style('--d',c=>`${c.delay}s`);
+ fellow.append('img').attr('class','f1').attr('src',`assets/fellows/${key}-fall.webp`).attr('alt','').style('transform',c=>`rotate(${c.rot.toFixed(1)}deg)`);
+ fellow.append('img').attr('class','f2').attr('src',`assets/fellows/${key}-land.webp`).attr('alt','');
+ stack.append('span').attr('class','puff').style('--d',p=>`${(p.firstLand+0.75).toFixed(2)}s`)
+  .selectAll('img').data([0,1,2]).join('img').attr('src',j=>`assets/fellows/dust${j}.webp`).attr('alt','');
+ pile.append('span').attr('class','pile-label').text(p=>p.r.title);
+ return d3Slot(pile);
 }
 /* ---------- Page stories (PAGE_STORIES): read under the title before the page itself ----------
    Each is: a lead line (bridge from the last page), 2-3 short paragraphs (what / how to read it / why it matters) and a
@@ -266,7 +303,7 @@ function placeStoryHtml(){
  const f=state.selectedFamily, m=meta[f], s=shortName[f];
  return storyHtml(`You know the jobs. Now, <mark>where</mark> are they?`,[
   `${esc(m.name)}'s friends don't all live in one place. <b>${esc(s)}</b> jobs are spread unevenly across the U.S.: a few states hold a big share of them, while others have only a handful. And more jobs nearby means more employers to choose from.`,
-  `Next, the fellows drop onto the map. The darker a state, the bigger its share of all U.S. ${esc(s)} jobs (U.S. government data, May 2025). Click any state to see how the six careers split there.`],
+  `Next, the fellows drop onto the map. The darker a state, the bigger its share of all U.S. ${esc(s)} jobs. Click any state to see how the six careers split there.`],
   `Before they land: which state do you think has the most?`);
 }
 function salaryStoryHtml(){
@@ -291,8 +328,9 @@ function raceStoryHtml(){
   `Place your bet: will ${esc(m.name)} win the race?`);
 }
 function renderTree(){
- const fd=selectedData(); const roles=fd.roles.slice(0,10); const role=roles[state.selectedRole]||roles[0];
- return `<section class="page piles-page"><h1 class="px-title">What responsibility to land on?</h1><div class="piles-layout"><div class="piles-canvas" id="pilesCanvas"><div class="piles-ground"></div><div class="piles-note">EACH CAREER = 100 FELLOWS<br>1 FELLOW ≈ 1% OF ITS TOP 10 JOB TITLES</div>${pilesHtml()}</div><aside class="px-side" id="treeInfo">${treeInfoHtml(role)}</aside></div>${nav()}</section>`;
+ const fd=selectedData(); const roles=fd.roles.slice(0,10); const role=state.treeRole==null?null:roles[state.treeRole]||roles[0];
+ // nothing picked yet: the panel shows the prompt and no pile is highlighted (no-pick keeps every pile in full colour)
+ return `<section class="page piles-page tree-page"><h1 class="px-title">What responsibility to land on?</h1><div class="piles-layout"><div class="piles-canvas${role?'':' no-pick'}" id="pilesCanvas"><div class="piles-ground"></div><div class="piles-note">EACH CAREER = 100 FELLOWS<br>1 FELLOW ≈ 1% OF ITS TOP 10 JOB TITLES</div>${pilesHtml()}</div><div class="place-right tree-right"><aside class="px-side" id="treeInfo">${role?treeInfoHtml(role):treePromptHtml()}</aside><aside class="px-side px-mini">${treeFamilyHtml()}</aside></div></div>${nav()}</section>`;
 }
 function fitPiles(){
  const cv=stage.querySelector('#pilesCanvas'); if(!cv) return;
@@ -306,28 +344,17 @@ function fitPiles(){
  cv.style.setProperty('--ground',ground+'px'); cv.style.setProperty('--rstep',step.toFixed(2)+'px');
 }
 function bindTreeFamilyButtons(){
- stage.querySelectorAll('[data-tree-family]').forEach(btn=>btn.addEventListener('click',()=>{state.selectedFamily=btn.dataset.treeFamily;state.selectedRole=0;state.compareFamily=null;render()}));
+ // another career: once a title has been picked, the panel shows the new career's top title; before that, the prompt stays
+ stage.querySelectorAll('[data-tree-family]').forEach(btn=>btn.addEventListener('click',()=>{state.selectedFamily=btn.dataset.treeFamily;if(state.treeRole!=null)state.treeRole=0;render()}));
 }
 function updateTreeRole(i){
- const roles=selectedData().roles.slice(0,10); const role=roles[i]; if(!role)return; state.selectedRole=i;
+ const roles=selectedData().roles.slice(0,10); const role=roles[i]; if(!role)return; state.treeRole=i;
+ stage.querySelector('#pilesCanvas')?.classList.remove('no-pick');
  stage.querySelectorAll('[data-role]').forEach((b,j)=>b.classList.toggle('active',j===i));
  const info=stage.querySelector('#treeInfo'); if(!info)return;
  info.animate([{opacity:.55,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
- info.innerHTML=treeInfoHtml(role); bindTreeFamilyButtons();
+ setHtml(info,treeInfoHtml(role));
 }
-function renderIndustryWelcome(){
- const f=state.selectedFamily,m=meta[f];
- const body=`<div class="chapter-scene"><div class="portrait"><img src="${avatarSrc(f)}" onerror="this.src='${rawAvatarSrc(f)}'" alt="${esc(m.name)}"></div><div class="chapter-copy">“Now that we’ve explored the different roles within your career, let’s take a step further.<br><br><strong>Your skills can travel across industries—and across the country.</strong>”<div class="mini-art"><i style="--r:-4deg"></i><i style="--r:3deg;background:#b7d6eb"></i><i style="--r:-1deg;background:#b5dbc7"></i></div></div></div>`;
- return pageShell('Where can your skills take you?','From role paths to industries and geography',body);
-}
-/* ---------- AI/ML geography crosswalk ----------
-   BLS has no "machine learning engineer" occupation. O*NET's closest match for that title is
-   15-2051 Data Scientists (whose SOC definition includes machine learning), so in the BLS state data
-   applied ML/AI workers are counted inside Data Science. Our AI & ML series only covers 15-1221
-   (computer & information research scientists, i.e. the research side).
-   Fix: move a share ALPHA of every state's Data Science employment into AI & ML, where
-   ALPHA = applied AI/ML salary records / (applied AI/ML records + Data Science records).
-   Research-type AI titles are excluded from the numerator because BLS already counts them in 15-1221. */
 const AI_FAM='AI & Machine Learning', DS_FAM='Data Science & Analytics';
 const AI_RESEARCH_TITLES=new Set(['Research Scientist','Research Engineer','Research Analyst','Machine Learning Researcher']);
 function adjustAiGeography(d){
@@ -353,20 +380,6 @@ function stateMix(abbr){
  const total=rows.reduce((s,r)=>s+(r.employment||0),0); rows.forEach(r=>r.share=r.employment==null?null:(total?100*r.employment/total:0)); return rows;
 }
 function stateName(abbr){return DATA.states.find(s=>s.abbr===abbr)?.name||abbr}
-function mapSvg(){
- const paths=Object.entries(DATA.statePaths.paths).map(([abbr,d])=>`<path class="map-state ${abbr===state.selectedState?'selected':''}" data-state="${abbr}" d="${d}"><title>${esc(stateName(abbr))}</title></path>`).join('');
- return `<svg class="map-svg" viewBox="0 0 ${DATA.statePaths.width} ${DATA.statePaths.height}" aria-label="Interactive U.S. state map">${paths}</svg>`;
-}
-function stateMixPanelHtml(abbr){
- const mix=stateMix(abbr); const total=mix.reduce((sum,r)=>sum+(r.employment||0),0);
- const rows=mix.map(r=>`<div class="bar-row" data-mix-family="${esc(r.family)}"><div class="lab">${esc(shortName[r.family])}</div><div class="bar-track"><div class="bar-fill" style="--w:${r.share==null?0:r.share}%;--c:${careerColor(r.family)}"></div></div><div class="bar-val">${r.share==null?'N/A':r.share.toFixed(1)+'%'}</div></div>`).join('');
- return `<div class="map-mix-head"><span class="scrap-label">${esc(stateName(abbr))}</span><div><strong>Six-career employment mix</strong><small>Share of published employment across these six career families</small></div></div><div class="bar-list">${rows}</div><div class="state-summary">Published employment total used here: <strong>${total.toLocaleString()}</strong>. Missing family values stay N/A and are not treated as zero.</div>`;
-}
-function industryPanelHtml(){
- const inds=(DATA.industryMix[state.selectedFamily]||[]).slice(0,6); const maxI=Math.max(...inds.map(x=>x.share||0),1);
- const rows=inds.map(x=>`<div class="bar-row"><div class="lab">${esc(x.industry)}</div><div class="bar-track"><div class="bar-fill" style="--w:${100*(x.share||0)/maxI}%;--c:${careerColor(state.selectedFamily)}"></div></div><div class="bar-val">${x.share}%</div></div>`).join('');
- return `<div class="map-mix-head"><span class="scrap-label" style="background:${careerColor(state.selectedFamily)}">${esc(shortName[state.selectedFamily])}</span><div><strong>Major industries</strong><small>National representative-occupation industry shares</small></div></div><div class="bar-list">${rows}</div><div class="industry-note">State clicks do not fabricate a state × industry matrix; use “State career mix” for the six-family percentages inside a selected state.</div>`;
-}
 /* ---------- Page: What place to land on? (fellows fall onto a choropleth map) ---------- */
 function stateShares(){ // share of national employment for the selected family, by state
  const rows=DATA.geography[state.selectedFamily]||[]; const total=rows.reduce((s,r)=>s+(r.employment||0),0)||1;
@@ -374,73 +387,262 @@ function stateShares(){ // share of national employment for the selected family,
 }
 function hexToRgb(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255]}
 function mixHex(a,b,t){const A=hexToRgb(a),B=hexToRgb(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
-function shareBucket(share,max){ if(share==null) return -1; const t=share/max; return t<.05?0:t<.15?1:t<.35?2:t<.65?3:4; } // 5 quantized steps
+// the state's share of the career's U.S. jobs, as a fraction of the top state's, in 5 quantized steps
+const placeBucket=d3.scaleThreshold().domain([.05,.15,.35,.65]).range([0,1,2,3,4]);
+function shareBucket(share,max){ if(share==null) return -1; return placeBucket(share/max); }
 function placeFill(bucket){ const c=careerColor(state.selectedFamily); if(bucket<0) return '#ececea'; return mixHex('#ffffff',mixHex(c,'#2b2140',.25),[.12,.32,.55,.78,1][bucket]); }
+// the choropleth: one path per state (D3 data join over the state outlines), coloured by its bucket
 function placeMapSvg(){
- const {m}=stateShares(); const max=Math.max(...Object.values(m),0.0001);
- const paths=Object.entries(DATA.statePaths.paths).map(([abbr,d])=>{const b=shareBucket(m[abbr],max);return `<path class="map-state ${abbr===state.selectedState?'selected':''}" data-state="${abbr}" data-bucket="${b}" style="--c:${placeFill(b)}" d="${d}"><title>${esc(stateName(abbr))}${m[abbr]!=null?' · '+(m[abbr]*100).toFixed(1)+'% of '+shortName[state.selectedFamily]:''}</title></path>`}).join('');
- const hatch=`<defs><pattern id="selHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" fill="#2b2140" opacity=".6"/></pattern></defs>`;
- const sel=DATA.statePaths.paths[state.selectedState]||'';   // selected state = data colour + dark hatching on top (works with every career palette)
- return `<svg class="map-svg place-map" viewBox="0 0 ${DATA.statePaths.width} ${DATA.statePaths.height}" aria-label="U.S. map coloured by where ${esc(shortName[state.selectedFamily])} jobs are">${hatch}${paths}<path class="sel-overlay" id="selOverlay" d="${sel}"/></svg>`;
+ const {m}=stateShares(); const max=Math.max(...Object.values(m),0.0001), f=state.selectedFamily;
+ const svg=d3.create('svg').attr('class','map-svg place-map').attr('viewBox',`0 0 ${DATA.statePaths.width} ${DATA.statePaths.height}`)
+  .attr('aria-label',`U.S. map coloured by where ${shortName[f]} jobs are`);
+ svg.append('defs').append('pattern').attr('id','selHatch').attr('width',5).attr('height',5).attr('patternUnits','userSpaceOnUse').attr('patternTransform','rotate(45)')
+  .append('rect').attr('width',2).attr('height',5).attr('fill','#2b2140').attr('opacity','.6');
+ svg.selectAll('path.map-state').data(Object.entries(DATA.statePaths.paths)).join('path')
+  .attr('class',([abbr])=>`map-state ${abbr===state.selectedState?'selected':''}`).attr('data-state',([abbr])=>abbr)
+  .attr('data-bucket',([abbr])=>shareBucket(m[abbr],max)).style('--c',([abbr])=>placeFill(shareBucket(m[abbr],max))).attr('d',([,d])=>d)
+  .append('title').text(([abbr])=>`${stateName(abbr)}${m[abbr]!=null?' · '+(m[abbr]*100).toFixed(1)+'% of '+shortName[f]:''}`);
+ // selected state = data colour + dark hatching on top (works with every career palette)
+ svg.append('path').attr('class','sel-overlay').attr('id','selOverlay').attr('d',DATA.statePaths.paths[state.selectedState]||'');
+ return d3Slot(svg);
 }
 function placeLegend(){
- const c=careerColor(state.selectedFamily);
- return `<div class="place-legend"><span>fewer</span>${[0,1,2,3,4].map(b=>`<i style="background:${placeFill(b)}"></i>`).join('')}<span>more ${esc(shortName[state.selectedFamily])} jobs</span></div>`;
+ const lg=d3.create('div').attr('class','place-legend');
+ lg.append('span').text('fewer');
+ lg.selectAll('i').data([0,1,2,3,4]).join('i').style('background',b=>placeFill(b));
+ lg.append('span').text(`more ${shortName[state.selectedFamily]} jobs`);
+ return d3Slot(lg);
 }
+// The state's six-career split as a pie (d3.pie for the angles, d3.path for each slice: from the centre out along the
+// slice's first edge, round its arc, and back), the picked career's slice pulled out, and its legend.
 function piePanelHtml(abbr){
  const mix=stateMix(abbr).filter(r=>r.employment!=null); const total=mix.reduce((s,r)=>s+r.employment,0)||1;
  const {m}=stateShares(); const natShare=m[abbr];
  const ranked=Object.entries(m).filter(([,v])=>v!=null).sort((x,y)=>y[1]-x[1]); const rank=ranked.findIndex(([a])=>a===abbr)+1;
- const R=80,cx=100,cy=100; let a0=-Math.PI/2; let slices='';
- mix.forEach(r=>{const frac=r.employment/total; const a1=a0+frac*Math.PI*2; const sel=r.family===state.selectedFamily;
-   const mid=(a0+a1)/2, off=sel&&frac<.999?9:0, ox=off*Math.cos(mid), oy=off*Math.sin(mid);           // pull the selected slice out
-   const x0=cx+R*Math.cos(a0),y0=cy+R*Math.sin(a0),x1=cx+R*Math.cos(a1),y1=cy+R*Math.sin(a1); const big=frac>.5?1:0;
-   const d=frac>=.999?`M${cx-R} ${cy}A${R} ${R} 0 1 1 ${cx+R} ${cy}A${R} ${R} 0 1 1 ${cx-R} ${cy}Z`:`M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
-   slices+=`<path d="${d}" transform="translate(${ox.toFixed(1)} ${oy.toFixed(1)})" fill="${careerColor(r.family)}" stroke="#2b2140" stroke-width="${sel?4:2}" ${sel?'class="pie-sel"':''}><title>${esc(shortName[r.family])}: ${(frac*100).toFixed(1)}%</title></path>`; a0=a1;});
- const selRow=mix.find(r=>r.family===state.selectedFamily); const pct=selRow?(selRow.employment/total*100):null;
- const legend=[...mix].sort((x,y)=>y.employment-x.employment).map(r=>`<div class="pie-row ${r.family===state.selectedFamily?'sel':''}"><i style="background:${careerColor(r.family)}"></i><span>${esc(shortName[r.family])}</span><b>${(r.employment/total*100).toFixed(0)}%</b></div>`).join('');
+ // the ranking includes DC (not a state) whenever it has a number: "of 50 states + DC"
+ const rankOf=ranked.some(([a])=>a==='DC')?`${ranked.length-1} states + DC`:`${ranked.length} states`;
+ const R=80, isSel=r=>r.family===state.selectedFamily, frac=r=>r.employment/total;
+ const pie=d3.pie().sort(null).value(r=>r.employment), cx=100, cy=100;   // d3.pie angles: 0 = 12 o'clock, clockwise
+ const slice=a=>{ const p=d3.pathRound(1);
+  if(frac(a.data)>=.999) p.arc(cx,cy,R,Math.PI,3*Math.PI);   // (nearly) all of it: a full disc
+  else { p.moveTo(cx,cy); p.arc(cx,cy,R,a.startAngle-Math.PI/2,a.endAngle-Math.PI/2); }
+  p.closePath(); return p.toString(); };
+ const svg=d3.create('svg').attr('class','place-pie').attr('viewBox','-12 -12 224 224');
+ svg.selectAll('path').data(pie(mix)).join('path')
+  .attr('d',slice)
+  .attr('transform',a=>{ const off=isSel(a.data)&&frac(a.data)<.999?9:0, mid=(a.startAngle+a.endAngle)/2;   // pull the selected slice out
+    return `translate(${(off*Math.sin(mid)).toFixed(1)} ${(-off*Math.cos(mid)).toFixed(1)})`; })
+  .attr('fill',a=>careerColor(a.data.family)).attr('stroke','#2b2140').attr('stroke-width',a=>isSel(a.data)?4:2).attr('class',a=>isSel(a.data)?'pie-sel':null)
+  .append('title').text(a=>`${shortName[a.data.family]}: ${(frac(a.data)*100).toFixed(1)}%`);
+ const legend=d3.create('div').attr('class','pie-legend');
+ const row=legend.selectAll('div').data([...mix].sort((x,y)=>y.employment-x.employment)).join('div')
+  .attr('class',r=>`pie-row ${isSel(r)?'sel':''}`).attr('title',r=>shortName[r.family]);
+ row.append('i').style('background',r=>careerColor(r.family));
+ row.append('span').text(r=>DOOR_SHORT[families.indexOf(r.family)]);
+ row.append('b').text(r=>`${(frac(r)*100).toFixed(0)}%`);
+ const selRow=mix.find(isSel); const pct=selRow?(selRow.employment/total*100):null;
  return `<div class="px-side-title">${esc(stateName(abbr))}</div>
  <div class="place-stat">${pct==null?`<b>No report</b> for ${esc(shortName[state.selectedFamily])} jobs in ${esc(stateName(abbr))}`:`<b>${pct.toFixed(0)}%</b> of ${esc(stateName(abbr))}'s six-career jobs are <b>${esc(shortName[state.selectedFamily])}</b>`}</div>
- <svg class="place-pie" viewBox="-12 -12 224 224">${slices}</svg>
- <div class="pie-legend">${legend}</div>
- <div class="place-stat small">${natShare==null?'No report for this state.':`<b>${(natShare*100).toFixed(1)}%</b> of all U.S. ${esc(shortName[state.selectedFamily])} jobs are here${rank?` · <b>#${rank}</b> of ${ranked.length} states`:''}`}</div>`;
+ ${d3Slot(svg)}
+ ${d3Slot(legend)}
+ <div class="place-stat small">${natShare==null?'No report for this state.':`<b>${(natShare*100).toFixed(1)}%</b> of all U.S. ${esc(shortName[state.selectedFamily])} jobs are here${rank?` · <b>#${rank}</b> of ${rankOf}`:''}`}</div>`;
 }
 // the side panel before any state is picked (first visit): a prompt and a pixel arrow pointing left at the map
 function placePromptHtml(){
- return `<div class="px-side-title">Pick a state</div>
- <div class="place-stat">Click any state on the map to see how its jobs split across the six careers, and its share of all U.S. <b>${esc(shortName[state.selectedFamily])}</b> jobs.</div>
- <div class="place-hint">${placeArrowSvg()}<span>CLICK A STATE</span></div>`;
+ return `<div class="px-side-title">Peek at a state</div>
+ <div class="place-prompt"><div class="place-stat">Click any state on the map to see how its jobs split across the six careers, and its share of all U.S. <b>${esc(shortName[state.selectedFamily])}</b> jobs.</div>
+ <div class="place-hint">${placeArrowSvg()}<span>CLICK TO PEEK</span></div></div>`;
 }
 // a pixel arrow pointing left at the map: the cover's stair-stepped arrowhead (8 rows: 1,2,3,4,4,3,2,1 cells) plus a 2-cell shaft
 function placeArrowSvg(){
  const cells=[]; for(let y=0;y<8;y++){ const w=y<4?y+1:8-y; for(let x=4-w;x<4;x++) cells.push([x,y]); }
  for(let x=4;x<12;x++) cells.push([x,3],[x,4]);
- return `<svg class="place-arrow" viewBox="0 0 12 8" shape-rendering="crispEdges" aria-hidden="true">${cells.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1"/>`).join('')}</svg>`;
+ const svg=d3PixelSvg('0 0 12 8',{cls:'place-arrow'}); d3Rects(svg,cells.map(([x,y])=>({x,y,w:1,h:1})));
+ return d3Slot(svg);
 }
 function renderMap(){
- return `<section class="page piles-page place-page"><h1 class="px-title">What place to land on?</h1><div class="piles-layout"><div class="place-canvas" id="placeCanvas">${placeMapSvg()}${placeLegend()}<div class="place-fellows" id="placeFellows"></div></div><div class="place-right"><aside class="px-side" id="placeInfo">${state.selectedState?piePanelHtml(state.selectedState):placePromptHtml()}</aside><aside class="px-side px-mini"><h3>Switch career</h3><div class="family-switch">${families.map(f=>`<button data-place-family="${esc(f)}" class="${f===state.selectedFamily?'active':''}">${esc(shortName[f])}</button>`).join('')}</div></aside></div></div>${nav()}</section>`;
+ return `<section class="page piles-page place-page"><h1 class="px-title">What place to land on?</h1><div class="piles-layout"><div class="place-canvas" id="placeCanvas">${placeMapSvg()}${placeLegend()}<div class="place-fellows" id="placeFellows"></div></div><div class="place-right"><aside class="px-side" id="placeInfo">${state.selectedState?piePanelHtml(state.selectedState):placePromptHtml()}</aside><aside class="px-side px-mini"><h3>Switch career</h3><div class="family-switch">${families.map(f=>`<button data-place-family="${esc(f)}" class="${f===state.selectedFamily?'active':''}" title="${esc(shortName[f])}">${esc(DOOR_SHORT[families.indexOf(f)])}</button>`).join('')}</div></aside></div></div>${nav()}</section>`;
 }
 function updateMapState(abbr){
  state.selectedState=abbr;
- stage.querySelectorAll('.map-state').forEach(p=>p.classList.toggle('selected',p.dataset.state===abbr));
- const ov=stage.querySelector('#selOverlay'); if(ov) ov.setAttribute('d',DATA.statePaths.paths[abbr]||'');
- const t=stage.querySelector('#placeInfo'); if(t){t.innerHTML=piePanelHtml(abbr); t.animate([{opacity:.4},{opacity:1}],{duration:220});}
+ d3.select(stage).selectAll('.map-state').classed('selected',([a])=>a===abbr);
+ d3.select(stage).select('#selOverlay').attr('d',DATA.statePaths.paths[abbr]||'');
+ const t=stage.querySelector('#placeInfo'); if(t){setHtml(t,piePanelHtml(abbr)); t.animate([{opacity:.4},{opacity:1}],{duration:220});}
 }
-function updateMapMode(){}
 function bindPlaceFall(){
  const canvas=stage.querySelector('#placeCanvas'); if(!canvas) return;
  const svg=canvas.querySelector('svg'); const layer=canvas.querySelector('#placeFellows'); const key=meta[state.selectedFamily].key;
  const {m}=stateShares(); const entries=Object.entries(m).filter(([a])=>DATA.statePaths.paths[a]); const sum=entries.reduce((s,[,v])=>s+v,0)||1;
  const pick=()=>{let r=Math.random()*sum; for(const [a,v] of entries){r-=v; if(r<=0) return a;} return entries[0][0];};
  const vb=svg.viewBox.baseVal; const W=vb.width,H=vb.height;
- const order=Object.keys(DATA.statePaths.paths).sort(()=>Math.random()-.5); const N=order.length; let html='';
- order.forEach((abbr,i)=>{const p=svg.querySelector(`[data-state="${abbr}"]`); if(!p) return; const bb=p.getBBox(); const x=(bb.x+bb.width/2)/W*100, y=(bb.y+bb.height/2)/H*100; const d=(i*0.03).toFixed(2);
-   html+=`<span class="fellow drop" data-target="${abbr}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--d:${d}s"><img class="f1" src="assets/fellows/${key}-fall.webp" alt=""><img class="f2" src="assets/fellows/${key}-land.webp" alt=""><img class="pf" src="assets/fellows/dust1.webp" alt=""></span>`;});
- layer.innerHTML=html;
+ const order=Object.keys(DATA.statePaths.paths).sort(()=>Math.random()-.5); const N=order.length;
+ // one fellow per state, dropped at the middle of the state's outline (as % of the map), one after another
+ const drops=order.map((abbr,i)=>{const p=svg.querySelector(`[data-state="${abbr}"]`); if(!p) return null; const bb=p.getBBox(); return {abbr,x:(bb.x+bb.width/2)/W*100,y:(bb.y+bb.height/2)/H*100,d:(i*0.03).toFixed(2)};}).filter(Boolean);
+ const fel=d3.select(layer).selectAll('span').data(drops).join('span').attr('class','fellow drop').attr('data-target',o=>o.abbr)
+  .style('left',o=>`${o.x.toFixed(1)}%`).style('top',o=>`${o.y.toFixed(1)}%`).style('--d',o=>`${o.d}s`);
+ fel.append('img').attr('class','f1').attr('src',`assets/fellows/${key}-fall.webp`).attr('alt','');
+ fel.append('img').attr('class','f2').attr('src',`assets/fellows/${key}-land.webp`).attr('alt','');
+ fel.append('img').attr('class','pf').attr('src','assets/fellows/dust1.webp').attr('alt','');
  // states light up as fellows land
- layer.querySelectorAll('.fellow').forEach(f=>{const delay=parseFloat(f.style.getPropertyValue('--d'))*1000+780; setTimeout(()=>{const p=svg.querySelector(`[data-state="${f.dataset.target}"]`); if(p){p.classList.add('lit');}},delay);});
+ drops.forEach(o=>{ setTimeout(()=>{ d3.select(svg).select(`[data-state="${o.abbr}"]`).classed('lit',true); },parseFloat(o.d)*1000+780); });
  setTimeout(()=>{svg.classList.add("all-lit")}, N*30+1600);
  setTimeout(()=>{ if(document.body.contains(layer)) layer.innerHTML=""; }, N*30+2400);   // clear the fellows once all have landed and faded
+}
+
+/* ---------- Page 5: What kind of workday to land on? (after the map) ----------
+   One career at a time. A dashed line splits the canvas: left = the people who answer yes to the picked question,
+   right = everyone else. 100 bubbles (1 bubble = 1 person) rise out of the ground at the foot of the line and float
+   to their side, and the two percentages count up as they arrive. The questions and the career switch sit on the right.
+   Opening the page: the canvas is empty; the fellow falls in and lands at the foot of the line, the line is drawn down
+   its fall path, then the bubbles rise. Picking another question: the fellow and the line stay, the bubbles fade out
+   and new ones rise. Switching career: the bubbles fade, the fellow jumps and vanishes, the line goes back up after
+   it, then the page re-renders and the new fellow falls in.
+   Data: window.WORK_FEEL (data/work-feel.js, built by data/build_work_feel.py from O*NET 31.0 Work Context). */
+const FEEL_PAGE=4;   // 0-based index in render()'s list
+const FEEL={W:1100,H:640,mid:550,ground:560,top:22,lx:282,rx:818,cy:350,r:12.5,step:15.5};
+const FEEL_Q={
+ overtime:{chip:'Overtime',L:'Over 40 hours a week',R:'40 hours or less',yes:d=>d.hours[2]},
+ contact:{chip:'Always with people',L:'With people all the time',R:'Not all the time',yes:d=>d.contact[4]},
+ deadlines:{chip:'Deadlines',L:'Deadlines every week',R:'Less often',yes:d=>d.pressure[3]+d.pressure[4]},
+ facetime:{chip:'Talk in person',L:'Talk in person every day',R:'Less often',yes:d=>d.facetime[4]}
+};
+function feelYes(f,q){ const d=window.WORK_FEEL&&WORK_FEEL.families[f]; return d?FEEL_Q[q].yes(d):0; }
+// a round cloud of n bubbles (sunflower packing) around (cx,cy)
+function feelCloud(n,cx,cy){ const ga=Math.PI*(3-Math.sqrt(5)), out=[]; for(let k=0;k<n;k++){ const r=FEEL.step*Math.sqrt(k+.5), a=k*ga; out.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]); } return out; }
+function feelRng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+// the two side headings (yes / no) and the two percentages under them, (re)drawn into the D3 selection g
+function feelHeads(g){
+ const q=FEEL_Q[state.feelQ], {lx,rx}=FEEL;
+ g.selectChildren().remove();
+ g.selectAll(null).data([[lx,q.L,'feel-h'],[rx,q.R,'feel-h no']]).join('text').attr('class',d=>d[2]).attr('x',d=>d[0]).attr('y',72).attr('text-anchor','middle').text(d=>d[1].toUpperCase());
+ g.selectAll(null).data([[lx,'feelNL','feel-n'],[rx,'feelNR','feel-n no']]).join('text').attr('class',d=>d[2]).attr('id',d=>d[1]).attr('x',d=>d[0]).attr('y',132).attr('text-anchor','middle').text('0%');
+}
+function feelSvg(f){
+ const {W,H,mid,ground,top}=FEEL;
+ const svg=d3.create('svg').attr('class','feel-svg').attr('id','feelSvg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMax meet');
+ svg.append('g').attr('id','feelHeads').call(feelHeads);
+ svg.append('line').attr('class','feel-line').attr('id','feelLine').attr('x1',mid).attr('y1',top).attr('x2',mid).attr('y2',ground);
+ svg.append('g').attr('id','feelBubbles');   // the 100 bubbles (bindFeel)
+ // the ground is in front of the bubbles, so they come up out of it
+ svg.append('rect').attr('class','feel-ground').attr('x',-400).attr('y',ground).attr('width',W+800).attr('height',H-ground);
+ svg.append('rect').attr('class','feel-ground-line').attr('x',-400).attr('y',ground).attr('width',W+800).attr('height',4);
+ svg.append('g').attr('id','feelFel').append('image').attr('class','lvm-fellow').attr('href',`assets/fellows/${meta[f].key}-idle.webp`)
+  .attr('x',mid-38).attr('y',ground-74).attr('width',76).attr('height',76);
+ svg.append('text').attr('class','feel-name').attr('id','feelName').attr('x',mid).attr('y',ground+46).attr('text-anchor','middle').text(DOOR_SHORT[families.indexOf(f)]);
+ return d3Slot(svg);
+}
+function renderFeel(){
+ const f=state.selectedFamily; if(!FEEL_Q[state.feelQ]) state.feelQ='overtime';
+ const qs=Object.entries(FEEL_Q).map(([k,q])=>`<button type="button" data-feel-q="${k}" class="${k===state.feelQ?'active':''}">${q.chip}</button>`).join('');
+ const fams=families.map(ff=>`<button type="button" data-feel-family="${esc(ff)}" class="${ff===f?'active':''}" title="${esc(shortName[ff])}">${esc(careerShort(ff))}</button>`).join('');
+ return `<section class="page piles-page feel-page"><h1 class="px-title">What kind of workday to land on?</h1><div class="piles-layout">`
+  +`<div class="feel-canvas">${feelSvg(f)}</div>`
+  +`<div class="place-right feel-right"><aside class="px-side" id="feelInfo"><div class="px-side-title">Pick a question</div><div class="family-switch feel-qs">${qs}</div>`
+  +`<div class="feel-how">1 bubble = 1 person, 100 in all. Left of the line: yes.</div></aside>`
+  +`<aside class="px-side px-mini"><h3>Switch career</h3><div class="family-switch">${fams}</div></aside></div></div>${nav()}</section>`;
+}
+function bindFeel(){
+ const root=stage.querySelector('.feel-page'); if(!root) return;
+ const svg=root.querySelector('#feelSvg'), f=state.selectedFamily, key=meta[f].key, alive=()=>document.body.contains(root);
+ const fel=svg.querySelector('#feelFel'), img=fel.querySelector('image'), name=svg.querySelector('#feelName');
+ const line=svg.querySelector('#feelLine'), heads=svg.querySelector('#feelHeads'), layer=svg.querySelector('#feelBubbles');
+ const src=fr=>`assets/fellows/${key}-${fr}.webp`;
+ ['fall','land2','jump'].forEach(fr=>{ const i=new Image(); i.src=src(fr); });
+ const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const {mid,ground,top}=FEEL;
+ let leaving=false, ready=false, run=0, timer=null, qToken=0;
+ // the line, drawn from the top (p=0: nothing) down to the ground (p=1), the way the fellow fell
+ const lineY=d3.scaleLinear().domain([0,1]).range([top,ground]);
+ const setLine=p=>d3.select(line).attr('y2',lineY(p).toFixed(1));
+ const lineAt=()=>lineY.invert(+line.getAttribute('y2'));
+ const drawLine=(to,ms)=>new Promise(res=>{ if(reduce){ setLine(to); return res(); }
+  const from=lineAt();
+  const t=d3.timer(el=>{ if(!alive()){ t.stop(); return res(); } const q=Math.min(1,el/ms); setLine(from+(to-from)*d3.easeQuadOut(q)); if(q>=1){ t.stop(); res(); } }); });
+ const fadeHeads=to=>{ heads.getAnimations().forEach(a=>a.cancel()); heads.style.opacity=to; if(reduce) return Promise.resolve();
+  return heads.animate([{opacity:1-to},{opacity:to}],{duration:240,easing:'steps(3)'}).finished.catch(()=>{}); };
+ // the 100 bubbles of the picked question: they rise from the foot of the line in a random left/right order and the
+ // percentages count up as they arrive; once in place they float gently. animate=false puts them straight in place.
+ const bubbles=animate=>{
+  const my=++run; if(timer) timer.stop();
+  const yes=feelYes(f,state.feelQ), L=feelCloud(yes,FEEL.lx,FEEL.cy), R=feelCloud(100-yes,FEEL.rx,FEEL.cy);
+  const rnd=feelRng(families.indexOf(f)*131+Object.keys(FEEL_Q).indexOf(state.feelQ)*17+5);
+  const list=[...L.map(t=>({t,side:0})),...R.map(t=>({t,side:1}))];
+  for(let k=list.length-1;k>0;k--){ const j=Math.floor(rnd()*(k+1)); [list[k],list[j]]=[list[j],list[k]]; }   // a random left/right order (seeded per career and question)
+  const fill=`color-mix(in srgb,${careerColor(f)} 80%,#fff)`;
+  // one bubble per person: a D3 data join, drawn afresh for every question
+  d3.select(layer).selectChildren().remove();
+  const els=d3.select(layer).selectAll('g.feel-b').data(list).join(enter=>{ const g=enter.append('g').attr('class','feel-b');
+   g.append('circle').attr('r',FEEL.r).style('fill',fill); g.append('rect').attr('x',-6).attr('y',-7).attr('width',4).attr('height',4).attr('fill','#fff'); return g; });
+  const nL=d3.select(svg).select('#feelNL'), nR=d3.select(svg).select('#feelNR');
+  const place=()=>els.attr('transform',b=>`translate(${b.x.toFixed(1)},${b.y.toFixed(1)})`);
+  if(!animate||reduce){ list.forEach(b=>{ b.x=b.t[0]; b.y=b.t[1]; }); place(); nL.text(yes+'%'); nR.text((100-yes)+'%'); return; }
+  list.forEach((b,k)=>{ b.x0=mid+(rnd()-.5)*30; b.y0=ground+34; b.start=k*24; b.dur=1000+rnd()*500; b.wob=(rnd()-.5)*60; b.ph=rnd()*6.28; b.x=b.x0; b.y=b.y0; });
+  place();
+  let cL=0, cR=0; nL.text('0%'); nR.text('0%');
+  const tm=timer=d3.timer(t=>{ if(!alive()||my!==run){ tm.stop(); return; }
+   list.forEach(b=>{ const p=(t-b.start)/b.dur; let x=b.x0, y=b.y0;
+    if(p>=1){ if(!b.done){ b.done=1; if(b.side===0) nL.text((++cL)+'%'); else nR.text((++cR)+'%'); }
+     x=b.t[0]+Math.sin(t/900+b.ph)*1.5; y=b.t[1]+Math.cos(t/1100+b.ph)*2; }     // a gentle float once in place
+    else if(p>0){ const e=d3.easeCubicOut(p); x=b.x0+(b.t[0]-b.x0)*e+Math.sin(p*Math.PI)*b.wob; y=b.y0+(b.t[1]-b.y0)*e; }   // rise fast, slow down near its place
+    b.x=x; b.y=y; });
+   place(); });
+ };
+ const fadeBubbles=()=>{ run++; if(timer) timer.stop();
+  if(reduce||!layer.children.length){ d3.select(layer).selectChildren().remove(); return Promise.resolve(); }
+  const a=layer.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'});
+  return a.finished.then(()=>{ d3.select(layer).selectChildren().remove(); a.cancel(); },()=>{}); };
+ // the fellow falls from above the canvas and lands at the foot of the line (as on the pay-and-people ring page)
+ const drop=()=>new Promise(res=>{
+  if(reduce){ fel.style.visibility=''; name.style.opacity=1; return res(); }
+  img.setAttribute('href',src('fall')); fel.style.visibility='';
+  fel.animate([{transform:`translateY(${-(ground+40)}px)`},{transform:'translateY(0px)'}],{duration:620,easing:'cubic-bezier(.5,0,.85,.55)'}).finished.then(()=>{
+   if(!alive()||leaving) return res();
+   img.setAttribute('href',src('land2'));
+   fel.animate([{transform:'translateY(0px)'},{transform:'translateY(-10px)'},{transform:'translateY(0px)'}],{duration:220,easing:'steps(4)'});
+   setTimeout(()=>{ if(alive()&&!leaving) img.setAttribute('href',src('idle')); },200);
+   name.style.opacity=1; name.animate([{opacity:0},{opacity:1}],{duration:300,easing:'steps(3)'});
+   setTimeout(res,260);
+  },()=>res());
+ });
+ // switching career: the fellow jumps and vanishes at the top of the jump; its name fades too
+ const leave=()=>new Promise(res=>{
+  fel.getAnimations().forEach(a=>a.cancel()); name.getAnimations().forEach(a=>a.cancel());
+  if(reduce||fel.style.visibility==='hidden'){ fel.style.visibility='hidden'; return res(); }
+  name.animate([{opacity:getComputedStyle(name).opacity},{opacity:0}],{duration:280,easing:'steps(3)',fill:'forwards'});
+  img.setAttribute('href',src('jump'));
+  fel.animate([{transform:'translateY(0px)',opacity:1},{transform:'translateY(-36px)',opacity:1,offset:.62},{transform:'translateY(-44px)',opacity:0}],{duration:400,easing:'ease-out',fill:'forwards'}).finished.then(res,res);
+ });
+ if(state.feelStep===2&&!state.feelAnim){ ready=true; bubbles(false); }   // coming back from a later page: all in place
+ else {
+  fel.style.visibility='hidden'; name.style.opacity=0; heads.style.opacity=0; setLine(0);
+  // on opening, wait for the page to fade in first; after a career switch, start right away
+  setTimeout(()=>{ if(!alive()||leaving) return;
+   drop().then(()=>!alive()||leaving?null:drawLine(1,520)).then(()=>{ if(!alive()||leaving) return;
+    fadeHeads(1); ready=true; state.feelStep=2; bubbles(true); });
+  }, state.feelAnim?60:450);
+ }
+ state.feelAnim=false;
+ // another question: the chip lights up at once; the fellow and the line stay, the bubbles fade out and new ones rise
+ root.querySelectorAll('[data-feel-q]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.feelQ; if(k===state.feelQ||leaving) return;
+  state.feelQ=k; root.querySelectorAll('[data-feel-q]').forEach(x=>x.classList.toggle('active',x===b));
+  if(!ready){ feelHeads(d3.select(heads)); return; }   // still opening: the bubbles that are about to rise use the new question
+  const my=++qToken;
+  Promise.all([fadeBubbles(),fadeHeads(0)]).then(()=>{ if(!alive()||leaving||my!==qToken) return;
+   feelHeads(d3.select(heads)); fadeHeads(1); bubbles(true); });
+ }));
+ // another career: the bubbles fade, the fellow jumps away, the line goes back up after it, then the new career falls in
+ root.querySelectorAll('[data-feel-family]').forEach(b=>b.addEventListener('click',()=>{ const ff=b.dataset.feelFamily; if(ff===state.selectedFamily||leaving) return; leaving=true;
+  root.querySelectorAll('[data-feel-family]').forEach(x=>x.classList.toggle('active',x===b));
+  fadeBubbles(); fadeHeads(0);
+  leave().then(()=>drawLine(0,300)).then(()=>{ if(!alive()) return; state.selectedFamily=ff; state.feelAnim=true; render(); });
+ }));
+}
+function feelStoryHtml(){
+ const m=meta[state.homeFamily||state.selectedFamily];
+ return storyHtml(`You know the jobs and where they are.<br><mark>But what does a workday feel like?</mark>`,[
+  `Some careers mean long weeks; others mean talking with people all day. A U.S. Department of Labor survey asked workers and job experts how they work: how many hours a week, how often deadlines come, and how much time they spend with people.`,
+  `Next, ${esc(m.name)} and 99 friends answer one question at a time. <b>Each bubble is one person</b>: watch which side of the line it floats to. Pick another question or career on the right.`],
+  `Guess: which career works the most overtime?`);
 }
 
 /* ---------- Page: What salary to land on? (coin mini-game) ---------- */
@@ -485,97 +687,107 @@ function bindSalaryGame(){
    }
    requestAnimationFrame(loop); }
  requestAnimationFrame(loop);
- const commit=()=>{ const v=parseInt(String(input.value).replace(/[^0-9]/g,''),10); if(!v||v<10000){input.classList.add('bad'); setTimeout(()=>input.classList.remove('bad'),400); return;} state.targetSalary=v;
+ const commit=()=>{ const v=parseInt(String(input.value).replace(/[^0-9]/g,''),10); if(!v||v<10000){input.classList.add('bad'); setTimeout(()=>input.classList.remove('bad'),400); return;} state.targetSalary=Math.min(Math.max(v,RIDGE.lo),RIDGE.hi);
    modal.hidden=true; canvas.classList.remove('frozen'); keys.ArrowLeft=keys.ArrowRight=false; if(g.onGround){ setTimeout(()=>{ if(document.body.contains(root)){ playTransition(state.page,state.page+1); } },300);} else g.exitOnLand=true;
    /* (side panel removed) */ };
  root.querySelector('#gameGo').addEventListener('click',commit);
  input.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();commit();} e.stopPropagation(); });
- input.addEventListener('input',()=>{ const v=input.value.replace(/[^0-9]/g,''); input.value=v?Number(v).toLocaleString():''; });
+ // the salary stays within page 7's salary axis ($20k–$420k, RIDGE.lo / RIDGE.hi), so the line there always matches the number:
+ // typing more than the top turns into the top right away
+ input.addEventListener('input',()=>{ const v=input.value.replace(/[^0-9]/g,''); input.value=v?Math.min(Number(v),RIDGE.hi).toLocaleString():''; });
  root.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{input.value=Number(b.dataset.preset).toLocaleString(); input.focus();}));
  const rs=root.querySelector('[data-game-reset]'); if(rs) rs.addEventListener('click',()=>{state.targetSalary=null; render();});
 }
 
-function renderPayIntro(){
- const f=state.selectedFamily;
- const body=`<div class="paycheck-scene"><div class="paycheck"><div class="rule"></div><div>Career: <strong>${esc(shortName[f])}</strong></div><div class="rule"></div><div>Question: what does the salary distribution really look like?</div><div class="amt">$$$</div></div><div class="paycheck-copy">“We’ve explored what you can do and where your career can take you.<br><br><strong>But there’s one big question left… how much could you actually earn?</strong>”</div></div>`;
- return pageShell('The salary chapter begins','Climax — compensation',body);
-}
-function quartileSvg(){
- const W=1220,H=520,ml=240,mr=65,mt=32,mb=55; const min=40000,max=320000; const x=v=>ml+(v-min)/(max-min)*(W-ml-mr);
- let s=`<svg class="svg-chart" viewBox="0 0 ${W} ${H}" aria-label="Quartile salary range chart">`;
- for(let v=50000;v<=300000;v+=50000){const xx=x(v);s+=`<line class="gridline" x1="${xx}" y1="${mt}" x2="${xx}" y2="${H-mb}"/><text class="axis-value" x="${xx}" y="${H-22}" text-anchor="middle">${money(v)}</text>`}
- families.forEach((f,i)=>{const d=DATA.familyData[f], y=72+i*68; const c=careerColor(f); s+=`<text x="${ml-18}" y="${y+5}" text-anchor="end" font-size="15" font-weight="900" fill="#2d2336">${esc(shortName[f])}</text><line x1="${x(d.q1)}" y1="${y}" x2="${x(d.q3)}" y2="${y}" stroke="${c}" stroke-width="18" stroke-linecap="round"/><line x1="${x(d.p10)}" y1="${y}" x2="${x(d.p90)}" y2="${y}" stroke="#53465b" stroke-width="2"/><circle cx="${x(d.median)}" cy="${y}" r="8" fill="#2e2140" stroke="#fff" stroke-width="3"><title>${esc(f)} — Q1 ${money(d.q1)}, median ${money(d.median)}, Q3 ${money(d.q3)}, n=${d.n.toLocaleString()}</title></circle>`});
- s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/><text x="${(ml+W-mr)/2}" y="${H-5}" text-anchor="middle" font-size="13" font-weight="900">Annual salary (USD)</text></svg>`; return s;
-}
-/* ---------- Page: the salary mountains (streamgraph of six careers) ---------- */
 /* ---------- Page: Which mountain do you land on? — six salary mountains in rows (ridgeline) ----------
    The career you are looking at is the front mountain; picking another career brings its mountain to the front. */
 const RIDGE={lo:20000,hi:420000,W:1200,H:700,padL:310,padR:40,front:600,step:72,peak:175};
-function ridgeSeries(){ // smoothed share-of-family density per bin, so every career has visible mass
- const bins=DATA.familyData[families[0]].hist.map(b=>b.lo);
- return families.map(f=>{const h=DATA.familyData[f].hist; const n=h.reduce((s,b)=>s+b.count,0)||1; const raw=h.map(b=>b.count/n); const sm=raw.map((v,i)=>{const a=raw[i-1]??v,b=raw[i+1]??v;return (a+2*v+b)/4}); return {f,bins,v:sm};});
-}
-function ridgeX(v){const {lo,hi,W,padL,padR}=RIDGE; return padL+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-padL-padR)}
-function ridgePath(xs,ya,yb){ // smooth closed area between ya (bottom) and yb (top)
- const sm=(arr)=>{let d='';arr.forEach((y,i)=>{const x=xs[i]; if(i===0){d+=`M${x} ${y}`;return;} const px=xs[i-1],py=arr[i-1]; const cx=(px+x)/2; d+=` C${cx} ${py} ${cx} ${y} ${x} ${y}`;}); return d;};
- const topP=sm(yb); const bot=[...ya].reverse(); const xr=[...xs].reverse(); let d=topP+` L${xr[0]} ${bot[0]}`; bot.forEach((y,i)=>{ if(i===0)return; const px=xr[i-1],py=bot[i-1],x=xr[i]; const cx=(px+x)/2; d+=` C${cx} ${py} ${cx} ${y} ${x} ${y}`;}); return d+' Z';
-}
+// salary → x, shared by all six mountains (D3 linear scale, clamped to $20k–$420k)
+const ridgeXScale=d3.scaleLinear().domain([RIDGE.lo,RIDGE.hi]).range([RIDGE.padL,RIDGE.W-RIDGE.padR]).clamp(true);
+function ridgeX(v){ return ridgeXScale(v); }
 function ridgeModel(){ // one shared scale for all six mountains (fair comparison)
  const S=families.map(f=>{const h=DATA.familyData[f].hist; const n=h.reduce((s,b)=>s+b.count,0)||1; return {f,bins:h.map(b=>b.lo),v:h.map(b=>b.count/n)};});   // raw shares, no smoothing
- const maxV=Math.max(...S.flatMap(r=>r.v)); const scale=RIDGE.peak/maxV; const binW=20000;
+ const maxV=Math.max(...S.flatMap(r=>r.v)); const binW=20000;
+ const y=d3.scaleLinear().domain([0,maxV]).range([0,-RIDGE.peak]);   // share of the career's records → height (the tallest bin of all six = peak)
  const xs=S[0].bins.map(b=>ridgeX(b+binW/2));
- return {S,xs,scale,ys:S.map(r=>r.v.map(v=>-v*scale))};   // ys are relative to each row's own baseline (0)
+ return {S,xs,scale:RIDGE.peak/maxV,ys:S.map(r=>r.v.map(y))};   // ys are relative to each row's own baseline (0)
 }
 function ridgeSlots(selIdx){ // slot 0 = front. The others keep their usual order behind it.
  const order=[selIdx,...families.map((_,i)=>i).filter(i=>i!==selIdx)]; const slot={}; order.forEach((i,s)=>slot[i]=s); return slot;
 }
 function ridgeBase(slot){ return RIDGE.front-slot*RIDGE.step; }
 function ridgeTopAt(model,i,x){ const {xs}=model, ys=model.ys[i]; const j=xs.findIndex(v=>v>=x); if(j===0) return ys[0]; if(j<0) return ys[ys.length-1]; const t=(x-xs[j-1])/(xs[j]-xs[j-1]); return ys[j-1]+(ys[j]-ys[j-1])*t; }
-function ridgeRowHtml(model,i,slot,sel,sal){
- const f=families[i], c=careerColor(f), base=ridgeBase(slot); const xs=model.xs, ys=model.ys[i], n=xs.length;
+// a closed outline through [x,y] points (d3.line); the points are rounded where the drawing wants 0.1 steps
+const ridgeOutline=d3.line().curve(d3.curveLinearClosed).digits(null), r1=v=>+v.toFixed(1);
+// one mountain row, drawn with D3 into the row's <g> (its datum is the career index i)
+function ridgeRow(g,model,i,slot,sel,sal){
+ const f=families[i], c=careerColor(f), base=ridgeBase(slot); const xs=model.xs, ys=model.ys[i];
  const mx=ridgeX(DATA.familyData[f].median);
  // sharp ridgeline: straight segments between the salary bins (same data, mountain-like silhouette)
  const x0=ridgeX(RIDGE.lo), x1=ridgeX(RIDGE.hi);
- const d=`M${x0.toFixed(1)} 0 `+xs.map((x,j)=>`L${x.toFixed(1)} ${ys[j].toFixed(1)}`).join(' ')+` L${x1.toFixed(1)} 0 Z`;
+ const d=ridgeOutline([[r1(x0),0],...xs.map((x,j)=>[r1(x),r1(ys[j])]),[r1(x1),0]]);
  let pk=0; ys.forEach((y,j)=>{ if(y<ys[pk]) pk=j; }); const px=xs[pk], py=ys[pk];
  // snow cap: the top ~22% of this mountain, with a jagged lower edge
- const snowY=py*0.80; let zig=''; for(let x=x1+12, k=0; x>=x0-12; x-=11, k++) zig+=` L${x.toFixed(1)} ${(snowY+(k%2?6:-3)).toFixed(1)}`;
- const snow=`M${x0-12} ${py-12} L${x1+12} ${py-12}${zig} Z`;
- const shade=`M${px.toFixed(1)} ${(py-14).toFixed(1)} L${RIDGE.W} ${(py-14).toFixed(1)} L${RIDGE.W} 2 L${(px-py*0.55).toFixed(1)} 2 Z`;   // shadow face: right of a slope running from the summit down to the right
- const cid=`rclip${i}`;
- return `<g class="rrow ${sel?'sel':''}" data-ridge="${i}" data-slot="${slot}" style="transform:translateY(${base}px);--c:${c};--cd:${mixHex(c,'#2b2140',.45)}">
-  <clipPath id="${cid}"><path d="${d}"/></clipPath>
-  <path class="rfill" d="${d}"><title>${esc(shortName[f])} · median ${money(DATA.familyData[f].median)}</title></path>
-  <g clip-path="url(#${cid})" pointer-events="none"><path class="rshade" d="${shade}"/><path class="rsnow" d="${snow}"/></g>
-  <path class="rline" d="${d}"/>
-  <line class="rbase" x1="${RIDGE.padL}" y1="0" x2="${RIDGE.W-RIDGE.padR}" y2="0"/>
-  <text class="rname" x="${RIDGE.padL-16}" y="-24" text-anchor="end">${esc(shortName[f])}</text>
-  <text class="rpct" x="${RIDGE.padL-16}" y="-5" text-anchor="end">you beat ${salaryPercentile(f,sal).toFixed(0)}%</text>
-  <polygon class="rmed" points="${mx-6},0 ${mx+6},0 ${mx},-10"/><text class="rmedlbl" x="${mx-10}" y="-8" text-anchor="end">median ${money(DATA.familyData[f].median)}</text>
- </g>`;
+ const snowY=py*0.80, zig=[]; for(let x=x1+12, k=0; x>=x0-12; x-=11, k++) zig.push([r1(x),r1(snowY+(k%2?6:-3))]);
+ const snow=ridgeOutline([[x0-12,py-12],[x1+12,py-12],...zig]);
+ const shade=ridgeOutline([[r1(px),r1(py-14)],[RIDGE.W,r1(py-14)],[RIDGE.W,2],[r1(px-py*0.55),2]]);   // shadow face: right of a slope running from the summit down to the right
+ const cid=`rclip${i}`, med=DATA.familyData[f].median;
+ g.attr('class',`rrow ${sel?'sel':''}`).attr('data-ridge',i).attr('data-slot',slot)
+  .style('transform',`translateY(${base}px)`).style('--c',c).style('--cd',mixHex(c,'#2b2140',.45));
+ g.append('clipPath').attr('id',cid).append('path').attr('d',d);
+ g.append('path').attr('class','rfill').attr('d',d).append('title').text(`${shortName[f]} · median ${money(med)}`);
+ const clip=g.append('g').attr('clip-path',`url(#${cid})`).attr('pointer-events','none');
+ clip.append('path').attr('class','rshade').attr('d',shade);
+ clip.append('path').attr('class','rsnow').attr('d',snow);
+ g.append('path').attr('class','rline').attr('d',d);
+ g.append('line').attr('class','rbase').attr('x1',RIDGE.padL).attr('y1',0).attr('x2',RIDGE.W-RIDGE.padR).attr('y2',0);
+ g.append('text').attr('class','rname').attr('x',RIDGE.padL-16).attr('y',-24).attr('text-anchor','end').text(shortName[f]);
+ g.append('text').attr('class','rpct').attr('x',RIDGE.padL-16).attr('y',-5).attr('text-anchor','end').text(`you beat ${salaryPercentile(f,sal).toFixed(0)}%`);
+ g.append('polygon').attr('class','rmed').attr('points',[[mx-6,0],[mx+6,0],[mx,-10]].join(' '));
+ g.append('text').attr('class','rmedlbl').attr('x',mx-10).attr('y',-8).attr('text-anchor','end').text(`median ${money(med)}`);
 }
 function ridgeSideHtml(f,sal){
  return `<div class="px-side-title" id="ridgeTitle">${esc(shortName[f])}</div>
  <div class="game-stat small" id="ridgeHover">Drag the dashed line to change your salary. Click a mountain to bring it to the front.</div>
- <h3>Switch career</h3><div class="family-switch">${families.map(ff=>`<button data-ridge-family="${esc(ff)}" class="${ff===f?'active':''}">${esc(shortName[ff])}</button>`).join('')}</div>`;
+ <h3>Switch career</h3><div class="family-switch">${families.map(ff=>`<button data-ridge-family="${esc(ff)}" class="${ff===f?'active':''}" title="${esc(shortName[ff])}">${esc(careerShort(ff))}</button>`).join('')}</div>`;
 }
 function renderQuartiles(){
- const f=state.selectedFamily, k=families.indexOf(f), key=meta[f].key; const sal=state.targetSalary??DATA.familyData[f].median;
+ const f=state.selectedFamily; const sal=state.targetSalary??DATA.familyData[f].median;
+ return `<section class="page piles-page ridge-page"><h1 class="px-title">Which mountain do you land on?</h1><div class="piles-layout"><div class="ridge-canvas" id="ridgeCanvas">${d3Slot(ridgeSvg(f,sal))}</div><aside class="px-side ridge-side" id="ridgeInfo">${ridgeSideHtml(f,sal)}</aside></div>${nav()}</section>`;
+}
+// the six salary mountains (ridgeline), the salary axis, the result banner, the draggable salary line and the fellow
+function ridgeSvg(f,sal){
+ const k=families.indexOf(f), key=meta[f].key;
  const model=ridgeModel(); const slot=ridgeSlots(k); const {W,H,front}=RIDGE;
- const rows=families.map((_,i)=>i).sort((a,b)=>slot[b]-slot[a]).map(i=>ridgeRowHtml(model,i,slot[i],i===k,sal)).join('');   // back rows first, front row painted last
- const ticks=[50000,100000,150000,200000,250000,300000,350000,400000].map(v=>`<line x1="${ridgeX(v)}" y1="${front+6}" x2="${ridgeX(v)}" y2="${front+14}" stroke="#2b2140" stroke-width="3"/><text x="${ridgeX(v)}" y="${front+38}" text-anchor="middle">${money(v)}</text>`).join('');
+ const svg=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet').attr('id','ridgeSvg');
+ [50000,100000,150000,200000,250000,300000,350000,400000].forEach(v=>{
+  svg.append('line').attr('x1',ridgeX(v)).attr('y1',front+6).attr('x2',ridgeX(v)).attr('y2',front+14).attr('stroke','#2b2140').attr('stroke-width',3);
+  svg.append('text').attr('x',ridgeX(v)).attr('y',front+38).attr('text-anchor','middle').text(money(v)); });
+ svg.append('text').attr('x',W-RIDGE.padR).attr('y',front+66).attr('text-anchor','end').attr('class','lbl ridge-axis').text('ANNUAL SALARY');
+ // one row per career (data = career index), back rows first, front row painted last
+ svg.append('g').attr('id','ridgeRows').selectAll('g').data(families.map((_,i)=>i).sort((a,b)=>slot[b]-slot[a])).join('g')
+  .each(function(i){ ridgeRow(d3.select(this),model,i,slot[i],i===k,sal); });
  const x=ridgeX(sal), y=front+ridgeTopAt(model,k,x); const lineTop=ridgeBase(families.length-1)-RIDGE.peak-6;
- return `<section class="page piles-page ridge-page"><h1 class="px-title">Which mountain do you land on?</h1><div class="piles-layout"><div class="ridge-canvas" id="ridgeCanvas"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" id="ridgeSvg">${ticks}<text x="${W-RIDGE.padR}" y="${front+66}" text-anchor="end" class="lbl ridge-axis">ANNUAL SALARY</text>
- <g id="ridgeRows">${rows}</g>
- <foreignObject class="rb-slot" x="10" y="8" width="${RIDGE.padL-50}" height="190"><div xmlns="http://www.w3.org/1999/xhtml" class="ridge-banner rb-fixed" id="ridgeBanner" hidden><div class="rb-top">★ RESULT ★</div><div class="rb-sal" id="rbSal">${money(sal)}</div><div class="rb-line">YOU OUT-EARN</div><div class="rb-pct" id="rbPct">${salaryPercentile(f,sal).toFixed(0)}%</div><div class="rb-line">OF <span id="rbFam">${esc(shortName[f]).toUpperCase()}</span></div></div></foreignObject>
- <g class="ridge-dragger" id="ridgeDrag" opacity="0" transform="translate(${x},0)"><line x1="0" y1="${lineTop}" x2="0" y2="${front}" stroke="#2b2140" stroke-width="2" stroke-dasharray="4 6"/><rect x="-14" y="${lineTop}" width="28" height="${front-lineTop}" fill="transparent"/><rect class="ridge-knob" x="-10" y="${front-10}" width="20" height="20" fill="#f2c84b" stroke="#2b2140" stroke-width="3"/></g>
- <image class="ridge-hero" id="ridgeHero" href="assets/fellows/${key}-fall.webp" x="${x-36}" y="-90" width="72" height="72" data-y="${y}"/>
- <text class="ridge-tag" id="ridgeTag" x="${x}" y="${lineTop-10}" text-anchor="middle" opacity="0">${money(sal)}</text></svg></div><aside class="px-side ridge-side" id="ridgeInfo">${ridgeSideHtml(f,sal)}</aside></div>${nav()}</section>`;
+ const bn=svg.append('foreignObject').attr('class','rb-slot').attr('x',10).attr('y',8).attr('width',RIDGE.padL-50).attr('height',190)
+  .append('xhtml:div').attr('class','ridge-banner rb-fixed').attr('id','ridgeBanner').attr('hidden','');
+ bn.append('div').attr('class','rb-top').text('★ RESULT ★');
+ bn.append('div').attr('class','rb-sal').attr('id','rbSal').text(money(sal));
+ bn.append('div').attr('class','rb-line').text('YOU OUT-EARN');
+ bn.append('div').attr('class','rb-pct').attr('id','rbPct').text(salaryPercentile(f,sal).toFixed(0)+'%');
+ bn.append('div').attr('class','rb-line').text('OF ').append('span').attr('id','rbFam').text(shortName[f].toUpperCase());
+ const dg=svg.append('g').attr('class','ridge-dragger').attr('id','ridgeDrag').attr('opacity',0).attr('transform',`translate(${x},0)`);
+ dg.append('line').attr('x1',0).attr('y1',lineTop).attr('x2',0).attr('y2',front).attr('stroke','#2b2140').attr('stroke-width',2).attr('stroke-dasharray','4 6');
+ dg.append('rect').attr('x',-14).attr('y',lineTop).attr('width',28).attr('height',front-lineTop).attr('fill','transparent');
+ dg.append('rect').attr('class','ridge-knob').attr('x',-10).attr('y',front-10).attr('width',20).attr('height',20).attr('fill','#f2c84b').attr('stroke','#2b2140').attr('stroke-width',3);
+ svg.append('image').attr('class','ridge-hero').attr('id','ridgeHero').attr('href',`assets/fellows/${key}-fall.webp`).attr('x',x-36).attr('y',-90).attr('width',72).attr('height',72).attr('data-y',y);
+ svg.append('text').attr('class','ridge-tag').attr('id','ridgeTag').attr('x',x).attr('y',lineTop-10).attr('text-anchor','middle').attr('opacity',0).text(money(sal));
+ return svg;
 }
 function bindRidge(){
  const root=stage.querySelector('.ridge-page'); if(!root) return; const svg=root.querySelector('#ridgeSvg'), rowsG=svg.querySelector('#ridgeRows');
  const hero=root.querySelector('#ridgeHero'), drag=svg.querySelector('#ridgeDrag'), tag=svg.querySelector('#ridgeTag'), banner=root.querySelector('#ridgeBanner'), hov=root.querySelector('#ridgeHover');
- const model=ridgeModel(); const rowEl=i=>rowsG.querySelector(`.rrow[data-ridge="${i}"]`);
+ const model=ridgeModel();
+ const rows=()=>d3.select(rowsG).selectAll('.rrow');   // the six mountain rows; each row's datum is its career index
  let curSal=state.targetSalary??DATA.familyData[state.selectedFamily].median;   // stays put when you switch career
  const sal=()=>curSal;
  const defaultHint='Drag the dashed line to change your salary. Click a mountain to bring it to the front.';
@@ -588,74 +800,50 @@ function bindRidge(){
    setTimeout(()=>{ if(!hero.isConnected||a1.playState!=='finished') return; hero.setAttribute('href',`assets/fellows/${key}-fall.webp`); const a2=hero.animate([{transform:`translateY(${y-72+90}px)`,opacity:1},{transform:`translateY(${y-72+90+RIDGE.peak/3}px)`,opacity:0}],{duration:520,easing:'ease-in',fill:'forwards'}); a2.onfinish=()=>{hero.style.display='none'}; },500); };
  }
  function refreshNumbers(){
-  const v=sal(), x=ridgeX(v); drag.setAttribute('transform',`translate(${x},0)`); tag.setAttribute('x',x); tag.textContent=money(v);
-  families.forEach((ff,i)=>{const t=rowEl(i).querySelector('.rpct'); t.textContent='you beat '+salaryPercentile(ff,v).toFixed(0)+'%';});
-  root.querySelector('#rbSal').textContent=money(v); root.querySelector('#rbPct').textContent=salaryPercentile(state.selectedFamily,v).toFixed(0)+'%'; root.querySelector('#rbFam').textContent=shortName[state.selectedFamily].toUpperCase();
+  const v=sal(), x=ridgeX(v); d3.select(drag).attr('transform',`translate(${x},0)`); d3.select(tag).attr('x',x).text(money(v));
+  rows().select('.rpct').text(i=>'you beat '+salaryPercentile(families[i],v).toFixed(0)+'%');
+  d3.select(root).select('#rbSal').text(money(v)); d3.select(root).select('#rbPct').text(salaryPercentile(state.selectedFamily,v).toFixed(0)+'%'); d3.select(root).select('#rbFam').text(shortName[state.selectedFamily].toUpperCase());
  }
  // bring a career's mountain to the front: rows glide to their new slots (FLIP), the chosen one is painted on top
  function bringFront(i){
   const f=families[i]; if(f===state.selectedFamily) return;
-  state.selectedFamily=f; state.flowerFamily=f; state.waterfallFamily=f; state.futureFamily=f; state.compareFamily=null;   // this page only; the next page resets to the cover choice
+  state.selectedFamily=f;   // this page only; the next page resets to the cover choice
   const slot=ridgeSlots(i);
-  families.forEach((_,j)=>{ const el=rowEl(j); const from=ridgeBase(+el.dataset.slot), to=ridgeBase(slot[j]);
-    el.dataset.slot=slot[j]; el.classList.toggle('sel',j===i); el.style.transform=`translateY(${to}px)`;
-    if(from!==to) el.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:650,easing:'cubic-bezier(.5,0,.2,1)'}); });
-  families.map((_,j)=>j).sort((a,b)=>slot[b]-slot[a]).forEach(j=>rowsG.appendChild(rowEl(j)));   // paint order: front last
+  rows().each(function(j){ const from=ridgeBase(+this.dataset.slot), to=ridgeBase(slot[j]);
+    d3.select(this).attr('data-slot',slot[j]).classed('sel',j===i).style('transform',`translateY(${to}px)`);
+    if(from!==to) this.animate([{transform:`translateY(${from}px)`},{transform:`translateY(${to}px)`}],{duration:650,easing:'cubic-bezier(.5,0,.2,1)'}); });
+  rows().sort((a,b)=>slot[b]-slot[a]);   // paint order: front last
   root.querySelector('#ridgeTitle').textContent=shortName[f];
   root.querySelectorAll('[data-ridge-family]').forEach(b=>b.classList.toggle('active',b.dataset.ridgeFamily===f));
   refreshNumbers(); setTimeout(dropHero,450);
  }
- rowsG.querySelectorAll('.rrow').forEach(r=>{ const i=+r.dataset.ridge, ff=families[i];
-  r.addEventListener('click',e=>{e.stopPropagation(); bringFront(i);});
-  r.addEventListener('mouseenter',()=>{ r.classList.add('hov'); hov.innerHTML=`<b>${esc(shortName[ff])}</b> · median ${money(DATA.familyData[ff].median)} · ${money(sal())} out-earns <b>${salaryPercentile(ff,sal()).toFixed(0)}%</b> of them`; });
-  r.addEventListener('mouseleave',()=>{ r.classList.remove('hov'); hov.textContent=defaultHint; }); });
+ rows().on('click',(e,i)=>{ e.stopPropagation(); bringFront(i); })
+  .on('mouseenter',function(e,i){ const ff=families[i]; d3.select(this).classed('hov',true); hov.innerHTML=`<b>${esc(shortName[ff])}</b> · median ${money(DATA.familyData[ff].median)} · ${money(sal())} out-earns <b>${salaryPercentile(ff,sal()).toFixed(0)}%</b> of them`; })
+  .on('mouseleave',function(){ d3.select(this).classed('hov',false); hov.textContent=defaultHint; });
  root.querySelectorAll('[data-ridge-family]').forEach(b=>b.addEventListener('click',()=>bringFront(families.indexOf(b.dataset.ridgeFamily))));
- // drag the salary line
- let dragging=false;
- const toSvgX=ev=>{const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()).x;};
+ // drag the salary line (d3.drag; the pointer's x in the chart's own units → salary, through the same scale)
  const setSal=v=>{ curSal=state.targetSalary=Math.round(Math.max(RIDGE.lo,Math.min(RIDGE.hi,v))/1000)*1000; refreshNumbers(); };
- drag.addEventListener('pointerdown',e=>{dragging=true; drag.setPointerCapture(e.pointerId); e.stopPropagation();});
- drag.addEventListener('pointermove',e=>{ if(!dragging) return; const {lo,hi,W,padL,padR}=RIDGE; setSal(lo+(toSvgX(e)-padL)/(W-padL-padR)*(hi-lo)); });
- drag.addEventListener('pointerup',()=>{dragging=false;}); drag.addEventListener('click',e=>e.stopPropagation());
+ d3.select(drag).call(d3.drag().container(svg).on('drag',e=>setSal(ridgeXScale.invert(e.x)))).on('click',e=>e.stopPropagation());
  dropHero();
 }
-function globalKdeMax(){let m=0;families.forEach(f=>DATA.familyData[f].kde.forEach(p=>m=Math.max(m,p.density)));return m||1}
-function flowerPetalPath(f,cx,cy,angle){
- const kd=DATA.familyData[f].kde, maxD=globalKdeMax(); const minS=20000,maxS=800000; const ptsL=[],ptsR=[]; const a=angle-Math.PI/2, ux=Math.cos(a), uy=Math.sin(a), px=-uy, py=ux;
- kd.forEach((p,idx)=>{const t=(p.salary-minS)/(maxS-minS), r=44+t*245; const taper=Math.sin(Math.PI*Math.max(0,Math.min(1,t))); const half=Math.pow(p.density/maxD,.56)*55*taper; const bx=cx+ux*r, by=cy+uy*r; ptsL.push([bx+px*half,by+py*half]); ptsR.push([bx-px*half,by-py*half]);});
- const all=ptsL.concat(ptsR.reverse()); return all.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ')+' Z';
-}
-function flowerSvg(){
- const W=720,H=600,cx=360,cy=310,minS=20000,maxS=800000; let s=`<svg class="flower-svg" viewBox="0 0 ${W} ${H}" aria-label="Interactive salary flower">`;
- for(let sal=100000;sal<=800000;sal+=100000){const r=44+(sal-minS)/(maxS-minS)*245; s+=`<circle class="salary-ring" cx="${cx}" cy="${cy}" r="${r}"/><text class="salary-ring-label" x="${cx+r+5}" y="${cy-4}">${money(sal)}</text>`}
- families.forEach((f,i)=>{const angle=i*Math.PI*2/6; const d=DATA.familyData[f]; const a=angle-Math.PI/2; const lx=cx+Math.cos(a)*215, ly=cy+Math.sin(a)*215; s+=`<path class="petal ${f===state.flowerFamily?'selected':''}" data-petal="${esc(f)}" d="${flowerPetalPath(f,cx,cy,angle)}" fill="${careerColor(f)}" fill-opacity=".78" stroke="${careerColor(f)}"><title>${esc(f)} — median ${money(d.median)}, Q1 ${money(d.q1)}, Q3 ${money(d.q3)}, n=${d.n.toLocaleString()}</title></path><text class="petal-label" x="${lx}" y="${ly}">${esc(shortName[f].replace(' & ',' & '))}</text>`});
- s+=`<circle cx="${cx}" cy="${cy}" r="38" fill="#fff6d7" stroke="#5c4870" stroke-width="2"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="12" font-weight="900">Salary</text><text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="12" font-weight="900">density</text></svg>`; return s;
-}
-function histogramSvg(f){
- const d=DATA.familyData[f], rows=d.hist, W=760,H=430,ml=58,mr=20,mt=20,mb=54; const min=20000,max=800000, maxP=Math.max(...rows.map(x=>x.pct),1); const x=v=>ml+(v-min)/(max-min)*(W-ml-mr), y=v=>H-mb-v/maxP*(H-mt-mb); let s=`<svg class="svg-chart" viewBox="0 0 ${W} ${H}" aria-label="Salary histogram for ${esc(f)}">`;
- for(let p=0;p<=maxP;p+=Math.max(2,Math.ceil(maxP/4/2)*2)){const yy=y(p);s+=`<line class="gridline" x1="${ml}" y1="${yy}" x2="${W-mr}" y2="${yy}"/><text class="axis-value" x="${ml-8}" y="${yy+4}" text-anchor="end">${p.toFixed(0)}%</text>`}
- rows.forEach(r=>{const x0=x(r.lo),x1=x(r.hi),yy=y(r.pct),w=Math.max(1,x1-x0-1);s+=`<rect x="${x0}" y="${yy}" width="${w}" height="${H-mb-yy}" fill="${careerColor(f)}" opacity=".82"><title>${money(r.lo)}–${money(r.hi)}: ${r.count.toLocaleString()} records (${r.pct.toFixed(2)}%)</title></rect>`});
- const med=x(d.median);s+=`<line x1="${med}" y1="${mt}" x2="${med}" y2="${H-mb}" stroke="#2b2038" stroke-width="3" stroke-dasharray="6 5"/><text x="${med}" y="${mt+13}" text-anchor="middle" font-size="12" font-weight="900">Median ${money(d.median)}</text>`;
- for(let v=100000;v<=800000;v+=100000){const xx=x(v);s+=`<text class="axis-value" x="${xx}" y="${H-23}" text-anchor="middle">${money(v)}</text>`}
- s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/><text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle" font-size="13" font-weight="900">Annual salary</text></svg>`; return s;
-}
-function histPanelHtml(f){const d=DATA.familyData[f];return `<div class="hist-inner"><div class="hist-head"><div><h2>${esc(shortName[f])}</h2><div class="hist-meta">Q1 ${money(d.q1)} · Median ${money(d.median)} · Q3 ${money(d.q3)} · n=${d.n.toLocaleString()}</div></div><button class="close-hist" id="closeHist">Fold back</button></div><div class="hist-chart">${histogramSvg(f)}</div></div>`}
-/* ---------- Page 8: Level up! (the level-up potion shop, after the industry page) ----------
+/* ---------- Page 9: Level up! (the level-up potion shop, after the industry page) ----------
    The reader's fellow walks into a potion shop (drawn like the other pages: dotted white wall, cream floor). Four potions stand on the shelf: ENTRY, MID, SENIOR and EXECUTIVE,
    each tagged with that level's median salary in the reader's career. The fellow starts as Entry (that bottle is already
    empty); the others unlock in order. Click the next potion: the fellow drinks it and grows (its height is proportional to
    the level's median salary), and its salary counter rolls up. After the Executive potion, Next appears.
    Salaries: median by experience level for the reader's career, 2024 U.S. salary sample (DATA.familyData[f].experience). */
-const LEVEL_PAGE=7;   // 0-based index in render()'s list
+const LEVEL_PAGE=8;   // 0-based index in render()'s list
 const LV_NAMES=['ENTRY','MID','SENIOR','EXECUTIVE'];
 const LV_COLORS=['#8fc9e0','#f2b58a','#9a86c4','#3d4385'];   // potion colours, low to high: the sky from day to night
 function levelSalaries(f){ const e=DATA.familyData[f].experience||[]; return ['EN','MI','SE','EX'].map(c=>{const x=e.find(z=>z.code===c); return x?x.median:null;}); }
-// a pixel map (rows of characters, '.' = empty) drawn as crisp svg squares `px` wide
+// a pixel map (rows of characters, '.' = empty) drawn with D3 as crisp svg squares `px` wide (runs of one colour
+// become one rect); returns the D3 selection of the new svg
 function pxMapSvg(rows,colors,px,cls=''){
- const w=rows[0].length*px, h=rows.length*px; let s='';
+ const w=rows[0].length*px, h=rows.length*px, cells=[];
  rows.forEach((r,y)=>{ let x=0; while(x<r.length){ const ch=r[x]; let n=1; while(x+n<r.length&&r[x+n]===ch) n++;
-  if(ch!=='.'&&colors[ch]) s+=`<rect x="${x*px}" y="${y*px}" width="${n*px}" height="${px}" fill="${colors[ch]}"/>`; x+=n; } });
- return `<svg${cls?` class="${cls}"`:''} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`;
+  if(ch!=='.'&&colors[ch]) cells.push({x:x*px,y:y*px,w:n*px,h:px,fill:colors[ch]}); x+=n; } });
+ const svg=d3PixelSvg(`0 0 ${w} ${h}`,{w,h,cls:cls||null}); d3Rects(svg,cells);
+ return svg;
 }
 // a potion bottle in colour `c` (cork, glass neck, round flask with liquid, a highlight and bubbles); `empty`: no liquid left
 const PS_BOTTLE=['.....####.....','....#cccc#....','....#cCCc#....','...########...','....#gwgg#....','....#gwgg#....','...##gggg##...',
@@ -672,8 +860,8 @@ const psLockSvg=()=>pxMapSvg(['..####..','.#....#.','.#....#.','########','#yyyy
 function renderLevel(){
  const f=state.homeFamily||state.selectedFamily, sal=levelSalaries(f), m0=v=>v==null?'N/A':money(v);
  const slots=LV_NAMES.map((n,k)=>`<div class="ps-slot"><span class="ps-drink" hidden>DRINK ME ▼</span>`
-  +`<button type="button" class="ps-potion" data-k="${k}" aria-label="${n} potion: ${k===0?`starting pay ${m0(sal[k])} a year`:'effect unknown until you drink it'}">${psPotionSvg(LV_COLORS[k],k===0)}</button>`
-  +`<span class="ps-lock" hidden>${psLockSvg()}</span>`
+  +`<button type="button" class="ps-potion" data-k="${k}" aria-label="${n} potion: ${k===0?`starting pay ${m0(sal[k])} a year`:'effect unknown until you drink it'}">${d3Slot(psPotionSvg(LV_COLORS[k],k===0))}</button>`
+  +`<span class="ps-lock" hidden>${d3Slot(psLockSvg())}</span>`
   // the tag shows the potion's EFFECT, not a price: Entry is the START pay; a later level's effect reads ??? until its
   // potion is drunk, then "pay → $117k" (that level's median salary; bindLevel's showEffect reveals it with the +$ pop)
   +`<div class="ps-tag"><b><i style="background:${LV_COLORS[k]}"></i>${n}</b><em>${k===0?'START':'EFFECT'}</em><span${k===0?' data-known="1"':''}>${k===0?m0(sal[k]):'???'}</span><small></small></div></div>`).join('');
@@ -691,7 +879,8 @@ function bindLevel(){
  const alive=()=>document.body.contains(root), f=state.homeFamily||state.selectedFamily, key=meta[f].key, sal=levelSalaries(f);
  const m0=v=>v==null?'N/A':money(v);
  const H0=112, CX=290, FLOOR=66;   // the fellow's height as Entry, its centre and the floor line (px)
- const size=k=>Math.round(H0*(sal[k]&&sal[0]?sal[k]/sal[0]:1+k*.25));   // height ∝ the level's median salary
+ const hScale=d3.scaleLinear().domain([0,sal[0]||1]).range([0,H0]);   // height ∝ the level's median salary (Entry = H0)
+ const size=k=>Math.round(sal[k]&&sal[0]?hScale(sal[k]):H0*(1+k*.25));
  let lvl=0, busy=false, shownSal=sal[0]||0;
  ['jump','land2','run1','run2','run3'].forEach(fr=>{const i=new Image(); i.src=`assets/fellows/${key}-${fr}.webp`;}); [0,1,2,3].forEach(i=>{const im=new Image(); im.src=`assets/fellows/spark${i}.webp`;});
  const place=h=>{ fel.style.width=fel.style.height=h+'px'; fel.style.left=(CX-h/2)+'px'; fel.style.bottom=FLOOR+'px'; };
@@ -724,8 +913,8 @@ function bindLevel(){
   fel.animate([{transform:sc(0)},{transform:sc(1/3),offset:.33},{transform:sc(2/3),offset:.66},{transform:sc(1)}],{duration:600,easing:'steps(1,end)'});
   setTimeout(()=>{ if(!alive()) return; img.src=`assets/fellows/${key}-land2.webp`; fel.animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:320,easing:'steps(4)'});
    setTimeout(()=>{ if(alive()) img.src=`assets/fellows/${key}-idle.webp`; },340); },620);
-  const t0=performance.now(), roll=now=>{ if(!alive()) return; const p=Math.min(1,(now-t0)/700); shownSal=from+(to-from)*p; setHud(); if(p<1) requestAnimationFrame(roll); };
-  requestAnimationFrame(roll); const popped=popUp(`+${m0(to-from)}`,LV_NAMES[k]); showEffect(k); paint();   // the pop, the tag's effect and its "✓ YOU ARE HERE" appear together
+  const roll=d3.timer(el=>{ if(!alive()){ roll.stop(); return; } const p=Math.min(1,el/700); shownSal=from+(to-from)*p; setHud(); if(p>=1) roll.stop(); });
+  const popped=popUp(`+${m0(to-from)}`,LV_NAMES[k]); showEffect(k); paint();   // the pop, the tag's effect and its "✓ YOU ARE HERE" appear together
   setTimeout(()=>{ if(!alive()) return; busy=false; paint(); },950);
   if(k===3) popped.then(()=>{ if(alive()) finish(); });   // the closing bubble comes once the +$ pop has gone
  };
@@ -735,7 +924,7 @@ function bindLevel(){
  const drink=k=>{ if(busy||k!==lvl+1||!alive()) return; busy=true; paint();
   const pot=slots[k].querySelector('.ps-potion'), sr=shop.getBoundingClientRect(), pr=pot.getBoundingClientRect(), z=sr.width/shop.offsetWidth;   // the stage is scaled
   const BW=14*PS_PX, BH=20*PS_PX, x0=(pr.left-sr.left)/z, y0=(pr.top-sr.top)/z, c=LV_COLORS[k];
-  const fly=document.createElement('div'); fly.className='ps-fly'; fly.innerHTML=psPotionSvg(c); fly.style.left=x0+'px'; fly.style.top=y0+'px'; shop.appendChild(fly);
+  const fly=document.createElement('div'); fly.className='ps-fly'; fly.replaceChildren(psPotionSvg(c).node()); fly.style.left=x0+'px'; fly.style.top=y0+'px'; shop.appendChild(fly);
   pot.style.visibility='hidden';
   // the drinking pose: half size, tipped up by A degrees, so the neck (top centre) points down-left into the mouth
   const h=size(lvl), mx=CX+6, my=shop.offsetHeight-FLOOR-h*.55, S=.5, A=-115, r=A*Math.PI/180;
@@ -746,8 +935,8 @@ function bindLevel(){
   done(fly.animate([{transform:T(0,0,0,1)},{transform:T(dx*.55,dy-150,-20,.7),offset:.6},{transform:up}],{duration:750,easing:'ease-in-out',fill:'forwards'})).then(()=>{
    if(!alive()) return;
    // pop! the cork flies off, up and to the right
-   fly.innerHTML=psPotionSvg(c,false,true);
-   const ck=document.createElement('div'); ck.className='ps-cork'; ck.innerHTML=psCorkSvg(Math.round(PS_PX*S));
+   fly.replaceChildren(psPotionSvg(c,false,true).node());
+   const ck=document.createElement('div'); ck.className='ps-cork'; ck.replaceChildren(psCorkSvg(Math.round(PS_PX*S)).node());
    const cw=6*Math.round(PS_PX*S), chh=4*Math.round(PS_PX*S);
    ck.style.left=(cx-cw/2)+'px'; ck.style.top=(cy-BH/2*S-chh/2+2)+'px'; shop.appendChild(ck);
    ck.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(14px,-46px) rotate(120deg)',opacity:1,offset:.55},{transform:'translate(30px,-20px) rotate(260deg)',opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'}).finished.then(()=>ck.remove(),()=>{});
@@ -755,11 +944,11 @@ function bindLevel(){
   }).then(()=>{ if(!alive()) return;
    return done(fly.animate([{transform:up},{transform:rest}],{duration:300,easing:'ease-in-out',fill:'forwards'}));   // tip it up to the mouth
   }).then(()=>{ if(!alive()) return;
-   setTimeout(()=>{ if(alive()) fly.innerHTML=psPotionSvg(c,true,true); },600);   // drained by the last sip (still open)
+   setTimeout(()=>{ if(alive()) fly.replaceChildren(psPotionSvg(c,true,true).node()); },600);   // drained by the last sip (still open)
    return done(fly.animate([{transform:rest},{transform:sip},{transform:rest},{transform:sip},{transform:rest},{transform:sip},{transform:rest}],{duration:900,easing:'steps(6)',fill:'forwards'}));
   }).then(()=>{ if(!alive()) return;
    done(fly.animate([{opacity:1,transform:rest},{opacity:0,transform:T(dx+24,dy-16,-40,S)}],{duration:300,easing:'steps(3)',fill:'forwards'})).then(()=>fly.remove());
-   pot.innerHTML=psPotionSvg(c,true); pot.style.visibility=''; pot.animate([{opacity:0},{opacity:1}],{duration:300,easing:'steps(3)'});
+   pot.replaceChildren(psPotionSvg(c,true).node()); pot.style.visibility=''; pot.animate([{opacity:0},{opacity:1}],{duration:300,easing:'steps(3)'});
    grow(k); }); };
  slots.forEach(s=>{ const pot=s.querySelector('.ps-potion'); pot.addEventListener('click',()=>drink(+pot.dataset.k)); });
  root._ps={drink,get lvl(){return lvl;}};   // for testing
@@ -769,7 +958,7 @@ function bindLevel(){
  fel.animate([{transform:`translateX(${-(CX+h)}px)`},{transform:'translateX(0)'}],{duration:1100,easing:'linear'}).finished.then(()=>{
   clearInterval(run); if(!alive()) return; img.src=`assets/fellows/${key}-idle.webp`; busy=false; paint(); },()=>clearInterval(run));
 }
-// Page 8's story
+// Page 9's story
 function levelStoryHtml(){
  const f=state.homeFamily||state.selectedFamily, m=meta[f];
  return storyHtml(`Every career has <mark>levels</mark>.`,[
@@ -790,7 +979,7 @@ function levelStoryHtml(){
    the blocks grow from zero out to their pay. Switching career: the old fellow jumps and vanishes at the top while the old ring
    sweeps back to zero; then the page re-renders and the new fellow falls in and its ring grows.
    Data: DATA.familyData[f].experience, the same as the potion shop. */
-const LVMAP_PAGE=8;   // 0-based index in render()'s list
+const LVMAP_PAGE=9;   // 0-based index in render()'s list
 const LVM={W:1100,H:640,cx:365,cy:322,r0:74,rMax:314,top:225000,gap:18,few:50};
 const LV_WORDS=['Entry','Mid','Senior','Executive'];
 function lvmPoints(f){ const e=DATA.familyData[f].experience||[]; return ['EN','MI','SE','EX'].map((c,k)=>{ const x=e.find(z=>z.code===c)||{}; return {k,share:x.share||0,median:x.median||0,n:x.n||0}; }); }
@@ -798,44 +987,56 @@ function lvmPoints(f){ const e=DATA.familyData[f].experience||[]; return ['EN','
 function lvmPeople(f){ const s=lvmPoints(f).map(p=>p.share), n=s.map(Math.floor), left=100-n.reduce((a,b)=>a+b,0);
  s.map((v,i)=>[v-n[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(0,left)).forEach(([,i])=>n[i]++); return n; }
 const lvmLevelOf=(n,i)=>{ let acc=0; for(let k=0;k<4;k++){ acc+=n[k]; if(i<acc) return k; } return 3; };
-const lvmReach=v=>LVM.r0+v/LVM.top*(LVM.rMax-LVM.r0);   // radius for a pay; the inner circle is $0
-// block i of 100, from the inner circle out to radius R; the blocks share the ring minus a gap at 12 o'clock (for the $ labels)
+const lvmReach=d3.scaleLinear().domain([0,LVM.top]).range([LVM.r0,LVM.rMax]);   // radius for a pay; the inner circle is $0
+// block i of 100, from the inner circle out to radius R: an annular sector drawn with d3.path around the ring's centre
+// (outer arc clockwise, in to the inner circle, inner arc back); angles are clockwise from 12 o'clock. The blocks share
+// the ring minus a gap at 12 o'clock (for the $ labels).
 function lvmBlockPath(i,R){
- const span=(360-LVM.gap)/100, a0=LVM.gap/2+i*span+.45, a1=LVM.gap/2+(i+1)*span-.45, r=LVM.r0, f=v=>v.toFixed(1);
- const P=(a,rad)=>[LVM.cx+rad*Math.sin(a*Math.PI/180),LVM.cy-rad*Math.cos(a*Math.PI/180)];
- const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
- return `M${f(x0)} ${f(y0)} A${f(R)} ${f(R)} 0 0 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${r} ${r} 0 0 0 ${f(x3)} ${f(y3)} Z`;
+ const span=(360-LVM.gap)/100, a0=LVM.gap/2+i*span+.45, a1=LVM.gap/2+(i+1)*span-.45, toRad=a=>(a-90)*Math.PI/180, {cx,cy,r0}=LVM;
+ const p=d3.pathRound(1); p.arc(cx,cy,R,toRad(a0),toRad(a1)); p.arc(cx,cy,r0,toRad(a1),toRad(a0),true); p.closePath();
+ return p.toString();
 }
 function lvmSvg(f){
  const {W,H,cx,cy,r0}=LVM, n=lvmPeople(f), p=lvmPoints(f);
- let s=`<svg class="lvm-svg" id="lvmSvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><g class="lvm-scale" style="opacity:0">`;
+ const svg=d3.create('svg').attr('class','lvm-svg').attr('id','lvmSvg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet');
  // dashed $ circles behind the blocks; their labels go on top of the blocks, below
  const grid=[50000,100000,150000,200000];
- grid.forEach(v=>{ s+=`<circle cx="${cx}" cy="${cy}" r="${lvmReach(v).toFixed(1)}"/>`; });
- s+='</g><g class="lvm-blocks">';
- for(let i=0;i<100;i++){ const k=lvmLevelOf(n,i), x=p[k];
-  s+=`<path class="lvm-b${x.n<LVM.few?' few':''}" data-k="${k}" fill="${LV_COLORS[k]}" d="${lvmBlockPath(i,r0)}"><title>${LV_WORDS[k]} · ${n[k]} of 100 people · median pay ${money(x.median)}${x.n<LVM.few?` · only ${x.n} records: read with care`:''}</title></path>`; }
+ svg.append('g').attr('class','lvm-scale').style('opacity',0)
+  .selectAll('circle').data(grid).join('circle').attr('cx',cx).attr('cy',cy).attr('r',v=>lvmReach(v).toFixed(1));
+ // 100 blocks = 100 people, in level order clockwise (data: block i and its level k); they start at zero length
+ svg.append('g').attr('class','lvm-blocks')
+  .selectAll('path').data(d3.range(100).map(i=>({i,k:lvmLevelOf(n,i)}))).join('path')
+  .attr('class',b=>`lvm-b${p[b.k].n<LVM.few?' few':''}`).attr('data-k',b=>b.k).attr('fill',b=>LV_COLORS[b.k]).attr('d',b=>lvmBlockPath(b.i,r0))
+  .append('title').text(b=>{ const x=p[b.k]; return `${LV_WORDS[b.k]} · ${n[b.k]} of 100 people · median pay ${money(x.median)}${x.n<LVM.few?` · only ${x.n} records: read with care`:''}`; });
  // the $ labels sit in the gap at the top; "$0" marks the inner circle, where every block starts
- s+=`</g><g class="lvm-scale" style="opacity:0"><text class="lvm-zero halo" x="${cx}" y="${(cy-r0+6).toFixed(1)}" text-anchor="middle">$0</text>`
-  +grid.map(v=>`<text class="halo" x="${cx}" y="${(cy-lvmReach(v)+6).toFixed(1)}" text-anchor="middle">${money(v)}</text>`).join('')+'</g>';
- s+=`<g class="lvm-fel" id="lvmFel"><image class="lvm-fellow" href="assets/fellows/${meta[f].key}-idle.webp" x="${cx-38}" y="${cy-58}" width="76" height="76"/></g>`
-  +`<text class="pf lvm-name" id="lvmName" x="${cx}" y="${cy+40}" text-anchor="middle">${esc(DOOR_SHORT[families.indexOf(f)])}</text>`;
+ const lab=svg.append('g').attr('class','lvm-scale').style('opacity',0);
+ lab.append('text').attr('class','lvm-zero halo').attr('x',cx).attr('y',(cy-r0+6).toFixed(1)).attr('text-anchor','middle').text('$0');
+ lab.selectAll(null).data(grid).join('text').attr('class','halo').attr('x',cx).attr('y',v=>(cy-lvmReach(v)+6).toFixed(1)).attr('text-anchor','middle').text(v=>money(v));
+ svg.append('g').attr('class','lvm-fel').attr('id','lvmFel').append('image').attr('class','lvm-fellow').attr('href',`assets/fellows/${meta[f].key}-idle.webp`)
+  .attr('x',cx-38).attr('y',cy-58).attr('width',76).attr('height',76);
+ svg.append('text').attr('class','pf lvm-name').attr('id','lvmName').attr('x',cx).attr('y',cy+40).attr('text-anchor','middle').text(DOOR_SHORT[families.indexOf(f)]);
  // how to read it, and one small button per level (right), centred on the ring: pressing one highlights that level (see bindLvmap).
  // Each button: swatch + level name and its pay on the first line; people out of 100 and the raise from the level below on the second.
  // A level with fewer than 50 records has a pale swatch (as its blocks are pale), explained by an extra how-to line only when one exists.
  const lx=760, bx=746, bw=304, bh=62, few=p.some(x=>x.n<LVM.few);
  const read=['■ 1 block = 1 person (100 in all)','↗ longer block = more pay'].concat(few?['░ pale = only a few records']:[]);
  const ty=cy-(36+read.length*26+24+3*76+bh)/2;   // top of the legend block
- s+=`<text class="pf" x="${lx}" y="${ty+12}">HOW TO READ IT</text>`+read.map((t,i)=>`<text class="lvm-how" x="${lx}" y="${ty+40+i*26}">${t}</text>`).join('');
- const by=ty+36+read.length*26+24;
- p.forEach((x,k)=>{ const y=by+k*76, xr=bx+bw-14;
-  s+=`<g class="lvm-row" data-k="${k}" role="button" tabindex="0" aria-pressed="false" aria-label="Highlight ${LV_WORDS[k]}: ${n[k]} of 100 people, median pay ${money(x.median)}">`
-   +`<rect class="lvm-sh" x="${bx+3}" y="${y+3}" width="${bw}" height="${bh}"/><g class="lvm-face"><rect class="lvm-btn" x="${bx}" y="${y}" width="${bw}" height="${bh}"/>`
-   +`<rect x="${bx+14}" y="${y+12}" width="16" height="16" fill="${LV_COLORS[k]}" fill-opacity="${x.n<LVM.few?.5:1}" stroke="#2b2140" stroke-width="3"/><text class="pf" x="${bx+40}" y="${y+26}">${LV_NAMES[k]}</text>`
-   +`<text class="lvm-pay lvm-big" x="${xr}" y="${y+28}" text-anchor="end">${money(x.median)}</text>`
-   +`<text class="lvm-ppl" x="${bx+40}" y="${y+51}"><tspan class="b">${n[k]}</tspan> of 100 people</text>`
-   +(k?`<text class="lvm-pay lvm-up" x="${xr}" y="${y+51}" text-anchor="end">+${money(x.median-p[k-1].median)}</text>`:'')+`</g></g>`; });
- return s+'</svg>';
+ svg.append('text').attr('class','pf').attr('x',lx).attr('y',ty+12).text('HOW TO READ IT');
+ svg.selectAll(null).data(read).join('text').attr('class','lvm-how').attr('x',lx).attr('y',(t,i)=>ty+40+i*26).text(t=>t);
+ const by=ty+36+read.length*26+24, xr=bx+bw-14;
+ svg.selectAll('g.lvm-row').data(p).join('g').attr('class','lvm-row').attr('data-k',x=>x.k).attr('role','button').attr('tabindex',0).attr('aria-pressed','false')
+  .attr('aria-label',x=>`Highlight ${LV_WORDS[x.k]}: ${n[x.k]} of 100 people, median pay ${money(x.median)}`)
+  .each(function(x){ const k=x.k, y=by+k*76, row=d3.select(this);
+   row.append('rect').attr('class','lvm-sh').attr('x',bx+3).attr('y',y+3).attr('width',bw).attr('height',bh);
+   const face=row.append('g').attr('class','lvm-face');
+   face.append('rect').attr('class','lvm-btn').attr('x',bx).attr('y',y).attr('width',bw).attr('height',bh);
+   face.append('rect').attr('x',bx+14).attr('y',y+12).attr('width',16).attr('height',16).attr('fill',LV_COLORS[k]).attr('fill-opacity',x.n<LVM.few?.5:1).attr('stroke','#2b2140').attr('stroke-width',3);
+   face.append('text').attr('class','pf').attr('x',bx+40).attr('y',y+26).text(LV_NAMES[k]);
+   face.append('text').attr('class','lvm-pay lvm-big').attr('x',xr).attr('y',y+28).attr('text-anchor','end').text(money(x.median));
+   const ppl=face.append('text').attr('class','lvm-ppl').attr('x',bx+40).attr('y',y+51);
+   ppl.append('tspan').attr('class','b').text(n[k]); ppl.node().append(' of 100 people');
+   if(k) face.append('text').attr('class','lvm-pay lvm-up').attr('x',xr).attr('y',y+51).attr('text-anchor','end').text(`+${money(x.median-p[k-1].median)}`); });
+ return d3Slot(svg);
 }
 function lvmNote(f){
  const p=lvmPoints(f), n=lvmPeople(f), by=[0,1,2,3].sort((a,b)=>n[b]-n[a]), tie=n[by[0]]===n[by[1]]||Math.abs(p[by[0]].share-p[by[1]].share)<1;
@@ -845,7 +1046,7 @@ function lvmNote(f){
 }
 function lvmSideHtml(f){
  return `<div class="px-side-title">${esc(shortName[f])}</div><div class="game-stat small lvm-note">${lvmNote(f)}</div>`
-  +`<h3>Switch career</h3><div class="family-switch">${families.map(ff=>`<button type="button" data-lvm-family="${esc(ff)}" class="${ff===f?'active':''}">${esc(shortName[ff])}</button>`).join('')}</div>`;
+  +`<h3>Switch career</h3><div class="family-switch">${families.map(ff=>`<button type="button" data-lvm-family="${esc(ff)}" class="${ff===f?'active':''}" title="${esc(shortName[ff])}">${esc(careerShort(ff))}</button>`).join('')}</div>`;
 }
 function renderLvmap(){
  const f=state.selectedFamily;
@@ -861,16 +1062,16 @@ function bindLvmap(){
  const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  // u[i] in 0..1: how far block i has grown, from zero length to its full pay; the $ circles and "reach" lines fade with it
  const u=new Array(blocks.length).fill(0);
- const paint=()=>{ blocks.forEach((b,i)=>{ const k=+b.dataset.k; b.setAttribute('d',lvmBlockPath(i,LVM.r0+(lvmReach(p[k].median)-LVM.r0)*u[i])); });
-  const m=(u.reduce((a,b)=>a+b,0)/u.length).toFixed(3); scales.forEach(g=>{ g.style.opacity=m; }); pays.forEach(t=>{ t.style.opacity=m; }); };
+ const blockSel=d3.select(svg).selectAll('.lvm-b');   // data: {i,k} (lvmSvg)
+ const paint=()=>{ blockSel.attr('d',b=>lvmBlockPath(b.i,LVM.r0+(lvmReach(p[b.k].median)-LVM.r0)*u[b.i]));
+  const m=(d3.mean(u)).toFixed(3); d3.selectAll(scales).style('opacity',m); d3.selectAll(pays).style('opacity',m); };
  let token=0, leaving=false;
  // the blocks grow out (to=1, clockwise from Entry) or sweep back in (to=0, from Executive), from wherever they are now
- const sweep=(to,D,STAG)=>new Promise(res=>{ const my=++token, from=u.slice(), t0=performance.now(), ease=x=>1-Math.pow(1-x,3);
+ const sweep=(to,D,STAG)=>new Promise(res=>{ const my=++token, from=u.slice();
   if(reduce){ u.fill(to); paint(); return res(); }
-  const tick=now=>{ if(!alive()||my!==token) return res(); const t=now-t0; let done=true;
-   for(let i=0;i<u.length;i++){ const j=to>0?i:u.length-1-i, q=Math.min(1,Math.max(0,(t-j*STAG)/D)); if(q<1) done=false; u[i]=from[i]+(to-from[i])*ease(q); }
-   paint(); if(!done) requestAnimationFrame(tick); else res(); };
-  requestAnimationFrame(tick); });
+  const tm=d3.timer(t=>{ if(!alive()||my!==token){ tm.stop(); return res(); } let done=true;
+   for(let i=0;i<u.length;i++){ const j=to>0?i:u.length-1-i, q=Math.min(1,Math.max(0,(t-j*STAG)/D)); if(q<1) done=false; u[i]=from[i]+(to-from[i])*d3.easeCubicOut(q); }
+   paint(); if(done){ tm.stop(); res(); } }); });
  // the fellow falls from above (through the gap at the top of the ring) and lands in the middle
  const drop=()=>new Promise(res=>{
   if(reduce){ fel.style.visibility=''; name.style.opacity=1; return res(); }
@@ -903,14 +1104,14 @@ function bindLvmap(){
  state.lvmAnim=false;
  // pressing a level button (or clicking a block of the ring) highlights that level: its button turns yellow and the
  // other levels' blocks fade. Pressing the same level again shows all levels. The pick stays when you switch career.
- const pick=k=>{ state.lvmPick=k; svg.classList.toggle('focus',k!=null);
-  svg.querySelectorAll('.lvm-b').forEach(el=>el.classList.toggle('on',+el.dataset.k===k));
-  svg.querySelectorAll('.lvm-row').forEach(el=>{ const on=+el.dataset.k===k; el.classList.toggle('on',on); el.setAttribute('aria-pressed',on); }); };
+ const rowSel=d3.select(svg).selectAll('.lvm-row');   // data: the level's point {k,…}
+ const pick=k=>{ state.lvmPick=k; d3.select(svg).classed('focus',k!=null);
+  blockSel.classed('on',b=>b.k===k);
+  rowSel.classed('on',x=>x.k===k).attr('aria-pressed',x=>x.k===k); };
  const toggle=k=>pick(state.lvmPick===k?null:k);
  pick(state.lvmPick??null);
- svg.querySelectorAll('.lvm-b').forEach(el=>el.addEventListener('click',()=>toggle(+el.dataset.k)));
- svg.querySelectorAll('.lvm-row').forEach(el=>{ el.addEventListener('click',()=>toggle(+el.dataset.k));
-  el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(+el.dataset.k); } }); });
+ blockSel.on('click',(e,b)=>toggle(b.k));
+ rowSel.on('click',(e,x)=>toggle(x.k)).on('keydown',(e,x)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(x.k); } });
  // switch career: the chip lights up at once; the old fellow leaves and the ring sweeps back, then the new career drops in
  root.querySelectorAll('[data-lvm-family]').forEach(b=>b.addEventListener('click',()=>{ const ff=b.dataset.lvmFamily; if(ff===state.selectedFamily||leaving) return; leaving=true;
   root.querySelectorAll('[data-lvm-family]').forEach(x=>x.classList.toggle('active',x===b));
@@ -920,14 +1121,14 @@ function lvmStoryHtml(){
  const m=meta[state.homeFamily||state.selectedFamily];
  return storyHtml(`Higher level, higher pay. <mark>But how many people get there?</mark>`,[
   `In the potion shop, ${esc(m.name)}'s pay grew with every level. Now let's count the people too: out of every 100 people in the salary data, how many are at each level?`,
-  `Next is a ring of <b>100 blocks: one block is one person</b>, coloured by level. Then each block grows outward to that person's <b>pay</b>: the more blocks, the more people; the farther they reach, the more they earn.`],
+  `Next is a ring of <b>100 blocks: one block is one person</b>, coloured by level. Then each block grows outward to the <b>median pay</b> of its level: the more blocks, the more people; the farther they reach, the more that level earns.`],
   `Where do most people stand?`);
 }
 /* ---------- Page: Who reaches 2035 first? (race game, between the mountain and the doors) ----------
    Bet on one of the six fellows, then all six run from 2025 to 2035. Each runs at a constant speed proportional to a
    BLS 2025–35 measure, so when the leader reaches 2035 every other runner has covered (its value ÷ the leader's value)
-   of the track — the stopping positions are a bar chart. One race, on the same measure as page 9 ("Which door stays
-   open"): job openings a year per 1,000 jobs, 2025–35 (growth plus people retiring or switching careers). Page 9 then
+   of the track — the stopping positions are a bar chart. One race, on the same measure as page 12 ("Which door stays
+   open"): job openings a year per 1,000 jobs, 2025–35 (growth plus people retiring or switching careers). Page 12 then
    compares it with the previous ten years. bet → race → result; PLAY AGAIN runs it again. */
 const RACE_SZ=72;
 const RACE_RULE={openings:'SPEED = JOB OPENINGS A YEAR PER 1,000 JOBS, 2025→2035'};
@@ -938,8 +1139,22 @@ const RACE_ROUND={openings:'JOB OPENINGS'};
 const RACE_ASK={openings:'BET ON THE CAREER WITH THE MOST JOB OPENINGS'};
 const raceMsg=(metric,main,sub)=>`<div class="race-intro"><div class="race-prompt"><span class="race-round ${metric}">${RACE_ROUND[metric]}</span>${main}</div><div class="race-sub">${sub}</div></div>`;
 const raceBetMsg=metric=>raceMsg(metric,`<span class="race-ask">${RACE_ASK[metric]}</span>`,RACE_EXPLAIN[metric]+' Click a runner to place your bet.');
+// what each fellow calls out before a bet is placed (lane order = families order)
+const RACE_SAY=['PICK ME!','ME! ME!','PICK ME!','OVER HERE!','PICK ME!','BET ON ME!'];
+// one lane per career (D3 data join): name tag, then the track with its runner, its call-out and its result box
+function raceLanes(){
+ const lane=d3.create('div').selectAll('button').data(families).join('button').attr('type','button').attr('class','race-lane').attr('data-race-lane',(f,i)=>i)
+  .style('--c',f=>careerColor(f)).attr('aria-label',f=>`Bet on ${shortName[f]} (${meta[f].name})`);
+ const tag=lane.append('span').attr('class','rl-name');
+ tag.append('i'); tag.append('b').text((f,i)=>DOOR_SHORT[i]); tag.append('small').text(f=>meta[f].name); tag.append('em').attr('class','rl-bet').text('YOUR BET');
+ const track=lane.append('span').attr('class','rl-track');
+ track.append('span').attr('class','rl-runner').append('img').attr('src',f=>`assets/fellows/${meta[f].key}-idle.webp`).attr('alt','');
+ track.append('span').attr('class','rl-say').attr('aria-hidden','true').text((f,i)=>RACE_SAY[i]);
+ track.append('span').attr('class','rl-val');
+ return d3Slot(lane);
+}
 function renderRace(){
- const lanes=families.map((f,i)=>`<button type="button" class="race-lane" data-race-lane="${i}" style="--c:${careerColor(f)}" aria-label="Bet on ${esc(shortName[f])} (${esc(meta[f].name)})"><span class="rl-name"><i></i><b>${esc(DOOR_SHORT[i])}</b><small>${esc(meta[f].name)}</small><em class="rl-bet">YOUR BET</em></span><span class="rl-track"><span class="rl-runner"><img src="assets/fellows/${meta[f].key}-idle.webp" alt=""></span><span class="rl-val"></span></span></button>`).join('');
+ const lanes=raceLanes();
  return `<section class="page piles-page race-page"><h1 class="px-title">Race to 2035: which career opens the most doors?</h1><div class="race-layout"><div class="race-head"><div class="race-msg" id="raceMsg" aria-live="polite">${raceBetMsg('openings')}</div><button type="button" class="race-go pxbox" id="raceGo" disabled>START THE RACE ▶</button></div><div class="race-lanes">${lanes}<div class="race-count" id="raceCount" aria-hidden="true"></div></div><div class="race-foot"><div><span>2025</span><span class="race-rule" id="raceRule">${RACE_RULE.openings}</span><span>2035</span></div></div></div>${nav({hideNext:true})}</section>`;
 }
 function bindRace(){
@@ -951,18 +1166,38 @@ function bindRace(){
  const runners=lanes.map((l,i)=>({lane:l,el:l.querySelector('.rl-runner'),img:l.querySelector('.rl-runner img'),val:l.querySelector('.rl-val'),key:meta[families[i]].key,frame:'idle',x:0}));
  runners.forEach(r=>['run1','run2','run3','jump','land2'].forEach(fr=>{const im=new Image(); im.src=`assets/fellows/${r.key}-${fr}.webp`;}));
  const setFrame=(r,fr)=>{if(r.frame!==fr){r.frame=fr; r.img.src=`assets/fellows/${r.key}-${fr}.webp`;}};
- // big pixel text over the track: the 3-2-1 countdown, GO!, and YOU WIN! / YOU LOSE after each race
+ // big pixel text over the track: the 3-2-1 countdown, GO!, and NAILED IT! / SO CLOSE! / SURPRISE! after each race
  const show=(t,cls='')=>{count.className='race-count'+(cls?' '+cls:''); count.textContent=t; void count.offsetWidth; count.classList.add('pop');};
  const results=metric=>{const vals=families.map(f=>Math.max(0,DOOR_METRICS[metric].val(f))||0); const max=Math.max(...vals)||1; const order=vals.map((v,i)=>i).sort((a,b)=>vals[b]-vals[a]); return {vals,max,order,rank:i=>order.indexOf(i)+1};};
+ // a hop: jump frame up and down, a landing frame, then idle again (ok() = still allowed to change the frame)
+ const hop=(r,ok)=>{ setFrame(r,'jump'); r.img.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
+  setTimeout(()=>{ if(!ok()) return; setFrame(r,'land2'); setTimeout(()=>{ if(ok()) setFrame(r,'idle'); },180); },420); };
+ // Before a bet: the fellows take turns hopping and calling PICK ME! in a wave down the lanes, again every few
+ // seconds (each bubble stays up about 2.6s). The mouse does not touch it: hovering a lane neither starts, hides nor
+ // skips a bubble. Placing a bet stops it. Reduced motion: the bubbles just stay up, no hops. nagId cancels an older
+ // wave when a new round starts.
+ const says=lanes.map(l=>l.querySelector('.rl-say'));
+ let nagId=0;
+ const say=i=>{ const b=says[i]; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); };
+ function startNag(){
+  const id=++nagId, ok=()=>id===nagId&&alive()&&R.phase==='bet'&&R.bet==null;
+  if(reduce){ says.forEach(b=>b.classList.add('stay')); return; }
+  const wave=()=>{ if(!ok()) return;
+   runners.forEach((r,i)=>setTimeout(()=>{ if(ok()){ say(i); hop(r,ok); } },i*260));
+   setTimeout(wave,6000); };
+  setTimeout(wave,700);
+ }
+ function stopNag(){ nagId++; says.forEach(b=>b.classList.remove('on','stay')); runners.forEach(r=>setFrame(r,'idle')); }
  lanes.forEach((l,i)=>l.addEventListener('click',()=>{
   if(R.phase!=='bet') return;
+  stopNag();
   R.bet=i; lanes.forEach(x=>x.classList.toggle('bet',x===l));
-  // the fellow you bet on hops: jump frame up and down, a landing frame, then idle again
-  const r=runners[i]; if(!reduce){ setFrame(r,'jump'); r.img.animate([{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
-   setTimeout(()=>{ if(!alive()||R.phase!=='bet') return; setFrame(r,'land2'); setTimeout(()=>{ if(alive()&&R.phase==='bet') setFrame(r,'idle'); },180); },420); }
+  // the fellow you bet on hops
+  if(!reduce) hop(runners[i],()=>alive()&&R.phase==='bet');
   msg.innerHTML=raceMsg(R.metric,`YOUR BET: <b>${esc(DOOR_SHORT[i])}</b> · ${esc(meta[families[i]].name.toUpperCase())} — PRESS START`,RACE_EXPLAIN[R.metric]);
   go.disabled=false;
  }));
+ startNag();
  go.addEventListener('click',()=>{
   if(R.phase==='bet'){ if(R.bet==null) return; lanes.forEach(l=>{l.classList.add('locked'); l.setAttribute('aria-disabled','true'); l.tabIndex=-1;}); start(); }
   else if(R.phase==='done') enterBet('openings');   // PLAY AGAIN: back to betting
@@ -978,6 +1213,7 @@ function bindRace(){
   });
   msg.innerHTML=raceBetMsg(metric);
   go.textContent='START THE RACE ▶'; go.disabled=true;
+  startNag();
  }
  function start(){
   R.phase='racing'; go.disabled=true;
@@ -993,18 +1229,21 @@ function bindRace(){
   tick();
  }
  function run(res){
-  const T=reduce?700:4600, trackW=runners[0].lane.querySelector('.rl-track').clientWidth, span=Math.max(40,trackW-RACE_SZ-22), t0=performance.now();
-  const step=now=>{ if(!alive()) return;
-   const el=Math.max(0,now-t0), u=Math.min(1,el/T);   // the first rAF timestamp can precede t0
-   runners.forEach((r,i)=>{ const ratio=res.vals[i]/res.max; r.x=span*ratio*u; r.el.style.transform=`translateX(${r.x}px)`;
+  const T=reduce?700:4600, trackW=runners[0].lane.querySelector('.rl-track').clientWidth, span=Math.max(40,trackW-RACE_SZ-22);
+  // where each runner stops when the leader reaches 2035: distance ∝ its value (D3 linear scale, the leader = the full track)
+  const x=d3.scaleLinear().domain([0,res.max]).range([0,span]);
+  const runnerSel=d3.selectAll(runners.map(r=>r.el));
+  const tm=d3.timer(el=>{ if(!alive()){ tm.stop(); return; }
+   const u=Math.min(1,el/T);
+   runners.forEach((r,i)=>{ const ratio=res.vals[i]/res.max; r.x=x(res.vals[i])*u;
     // faster runners also cycle their run frames faster
     if(ratio<0.005) setFrame(r,'idle'); else { const per=Math.min(320,Math.max(100,110/ratio)); setFrame(r,['run1','run2','run3'][Math.floor(el/per+i)%3]); } });
-   if(u<1) requestAnimationFrame(step); else finish(res,trackW);
-  };
-  requestAnimationFrame(step);
+   runnerSel.style('transform',(_,i)=>`translateX(${runners[i].x}px)`);
+   if(u>=1){ tm.stop(); finish(res,trackW); }
+  });
  }
  function finish(res,trackW){
-  // Order at the finish line: the winner hops → YOU WIN! / YOU LOSE together with the red result banner (top left)
+  // Order at the finish line: the winner hops → NAILED IT! / SO CLOSE! / SURPRISE! together with the red result banner (top left)
   // → once the big text clears, the result boxes beside every runner and the winner's red lane outline appear, and the
   // buttons come back.
   const w=res.order[0], fmt=RACE_FMT[R.metric], S=i=>esc(DOOR_SHORT[i]), metric=R.metric;
@@ -1029,18 +1268,19 @@ function bindRace(){
    // Next appears once the race has been run
    if(next&&next.hidden){ next.hidden=false; next.animate([{opacity:0},{opacity:1}],{duration:300,easing:'steps(3)'}); }
   };
-  // YOU WIN! / YOU LOSE in the countdown's big text, with the red result banner at the same moment; the boxes beside
-  // the runners follow once the big text has cleared
-  const won=R.bet===w, t=won?'YOU WIN!':'YOU LOSE';
+  // The bet's result in the countdown's big text, by the bet's rank: #1 NAILED IT!, #2 SO CLOSE!, #3–6 SURPRISE!
+  // (no "you lose": a career that is not #1 still opens doors). The red result banner shows at the same moment; the
+  // boxes beside the runners follow once the big text has cleared.
+  const br=res.rank(R.bet), t=br===1?'NAILED IT!':br===2?'SO CLOSE!':'SURPRISE!';
   // shown the moment the winner hops at the finish line
-  show(t,won?'win':'lose');
+  show(t,br===1?'win':br===2?'close':'surprise');
   msg.innerHTML=`<div class="race-banner"><div class="rb-top">${top}</div><div class="rb-line">${line1}</div><div class="rb-line">${line2}</div></div>`;
   setTimeout(()=>{ if(!alive()) return; if(count.textContent===t) count.textContent=''; showResults(); },1100);
  }
 }
 
-/* ---------- Page: Which door stays open in 2035? (pay benchmark + alluvial flow) ---------- */
-const DOOR={W:1060,H:680,xL:300,xR:740,barW:30,top:80,bottom:70,gap:14};
+/* ---------- Page: Which door stays open in 2035? (openings slope chart + alluvial flow) ---------- */
+const DOOR={W:1060,H:680,xL:300,xR:740,barW:30,barH:70,top:80,bottom:70,gap:14};   // barH: every career's bar is this tall
 // One fixed view: both columns rank the careers by the same BLS measure — annual job openings per 1,000 jobs —
 // left for the past ten years (2016–26, ending now), right for the next ten (2025–35).
 // Left data: BLS Employment Projections 2016–26, Table 1.10 (bls.gov/emp/data/projections-archive.htm):
@@ -1059,63 +1299,92 @@ const BLS_2016_26={
 const DOOR_PAST={label:'OPENINGS PER 1,000 JOBS (2016–26)',val:f=>{const o=BLS_2016_26[f]; return o.reduce((s,x)=>s+x[3],0)/o.reduce((s,x)=>s+x[2],0)*1000;},fmt:v=>v.toFixed(0)+' per 1,000'};
 const DOOR_SHORT=['DATA SCIENCE','AI & ML','DATA ENG','SOFTWARE','CLOUD & SEC','MANAGEMENT'];
 const DOOR_METRICS={
- openings:{label:'OPENINGS PER 1,000 JOBS (2025–35)',val:f=>DATA.blsFamily[f].openingsPer1000,fmt:v=>v.toFixed(0)+' per 1,000'},
- growth:{label:'GROWTH % BY 2035',val:f=>DATA.blsFamily[f].growth,fmt:v=>(v>=0?'+':'')+v.toFixed(0)+'%'},
- newjobs:{label:'NEW JOBS BY 2035',val:f=>DATA.blsFamily[f].employment2035-DATA.blsFamily[f].employment,fmt:v=>(v>=0?'+':'')+Math.round(v/1000)+'k jobs'}
+ openings:{label:'OPENINGS PER 1,000 JOBS (2025–35)',val:f=>DATA.blsFamily[f].openingsPer1000,fmt:v=>v.toFixed(0)+' per 1,000'}
 };
-function doorSize(e){return Math.max(22,Math.log10(e/1000)*52-56)}
 function doorLayout(arr,top,bottom,gap){const tot=arr.reduce((s,a)=>s+a.h,0)+gap*(arr.length-1); let y=top+(bottom-top-tot)/2; arr.forEach(a=>{a.y=y; y+=a.h+gap;}); return arr;}
 function doorFlowSvg(){
- const {W,H,xL,xR,barW,top,bottom,gap}=DOOR; const M=DOOR_METRICS.openings; const ML=DOOR_PAST;
- const L=doorLayout(families.map((f,i)=>({i,f,v:ML.val(f),h:doorSize(DATA.blsFamily[f].employment)})).sort((a,b)=>b.v-a.v),top,H-bottom,gap);
- const R=doorLayout(families.map((f,i)=>({i,f,v:M.val(f),h:doorSize(DATA.blsFamily[f].employment2035)})).sort((a,b)=>b.v-a.v),top,H-bottom,gap);
+ const {W,H,xL,xR,barW,barH,top,bottom,gap}=DOOR; const M=DOOR_METRICS.openings; const ML=DOOR_PAST;
+ const L=doorLayout(families.map((f,i)=>({i,f,v:ML.val(f),h:barH})).sort((a,b)=>b.v-a.v),top,H-bottom,gap);
+ const R=doorLayout(families.map((f,i)=>({i,f,v:M.val(f),h:barH})).sort((a,b)=>b.v-a.v),top,H-bottom,gap);
+ const svg=d3.create('svg').attr('class','door-svg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet');
  // grouped so the entrance can show them in order: fellows run in first, then labels, bars, ribbons (see runDoorFellows)
- let g='<g class="door-ribbons">';
- families.forEach((f,i)=>{const l=L.find(a=>a.i===i), r=R.find(a=>a.i===i); const x0=xL+barW, x1=xR, c=(x0+x1)/2;
-  g+=`<path class="door-ribbon" data-door="${i}" d="M${x0} ${l.y} C${c} ${l.y} ${c} ${r.y} ${x1} ${r.y} L${x1} ${r.y+r.h} C${c} ${r.y+r.h} ${c} ${l.y+l.h} ${x0} ${l.y+l.h} Z" style="--c:${careerColor(f)}"><title>${esc(shortName[f])}: openings rank #${L.indexOf(l)+1} in 2016–26 → #${R.indexOf(r)+1} in 2025–35</title></path>`;});
+ // a ribbon joins a career's left bar to its right bar: top edge curve, down the right bar, bottom edge curve back (d3.path)
+ const x0=xL+barW, x1=xR, c=(x0+x1)/2;
+ const ribbon=({l,r})=>{ const p=d3.path(); p.moveTo(x0,l.y); p.bezierCurveTo(c,l.y,c,r.y,x1,r.y); p.lineTo(x1,r.y+r.h); p.bezierCurveTo(c,r.y+r.h,c,l.y+l.h,x0,l.y+l.h); p.closePath(); return p.toString(); };
+ svg.append('g').attr('class','door-ribbons').selectAll('path').data(families.map((f,i)=>({f,i,l:L.find(a=>a.i===i),r:R.find(a=>a.i===i)}))).join('path')
+  .attr('class','door-ribbon').attr('data-door',d=>d.i).attr('d',ribbon).style('--c',d=>careerColor(d.f))
+  .append('title').text(d=>`${shortName[d.f]}: openings rank #${L.indexOf(d.l)+1} in 2016–26 → #${R.indexOf(d.r)+1} in 2025–35`);
+ // every bar has the same height (it does not show how many jobs a career has), split by dashed lines into its
+ // occupations, each segment as tall as its share of the career's jobs; the bar and the segments carry their own tooltips
+ const barsG=svg.append('g').attr('class','door-bars');
  const bars=(arr,x,key)=>{arr.forEach(a=>{const occ=DATA.blsFamily[a.f].occupations; const tot=occ.reduce((s,o)=>s+o[key],0)||1; let y=a.y;
-   g+=`<rect class="door-bar" data-door="${a.i}" x="${x}" y="${a.y}" width="${barW}" height="${a.h}" fill="${careerColor(a.f)}" stroke="#2b2140" stroke-width="3"><title>${esc(shortName[a.f])} · ${(a.h?Math.round((key==='employment'?DATA.blsFamily[a.f].employment:DATA.blsFamily[a.f].employment2035)/1000):0)}k jobs</title></rect>`;
-   occ.forEach((o,k)=>{const h=a.h*o[key]/tot; if(k>0) g+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x+barW}" y2="${y.toFixed(1)}" stroke="#2b2140" stroke-width="1.5" stroke-dasharray="2 2"/>`; g+=`<rect class="door-bar-seg" data-door="${a.i}" x="${x}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" fill="transparent"><title>${esc(o.name)} · ${Math.round(o[key]/1000)}k · ${o.growth>=0?'+':''}${o.growth}%</title></rect>`; y+=h;});});};
- g+='</g><g class="door-bars">'; bars(L,xL,'employment'); bars(R,xR,'employmentFuture'); g+='</g>';
- // each career is marked by its pixel fellow (the same sprites as the race page), facing the ribbons; right-column fellows are mirrored
+   barsG.append('rect').attr('class','door-bar').attr('data-door',a.i).attr('x',x).attr('y',a.y).attr('width',barW).attr('height',a.h).attr('fill',careerColor(a.f)).attr('stroke','#2b2140').attr('stroke-width',3)
+    .append('title').text(`${shortName[a.f]} · ${(a.h?Math.round((key==='employment'?DATA.blsFamily[a.f].employment:DATA.blsFamily[a.f].employment2035)/1000):0)}k jobs`);
+   occ.forEach((o,k)=>{const h=a.h*o[key]/tot;
+    if(k>0) barsG.append('line').attr('x1',x).attr('y1',y.toFixed(1)).attr('x2',x+barW).attr('y2',y.toFixed(1)).attr('stroke','#2b2140').attr('stroke-width',1.5).attr('stroke-dasharray','2 2');
+    barsG.append('rect').attr('class','door-bar-seg').attr('data-door',a.i).attr('x',x).attr('y',y.toFixed(1)).attr('width',barW).attr('height',h.toFixed(1)).attr('fill','transparent')
+     .append('title').text(`${o.name} · ${Math.round(o[key]/1000)}k · ${o.growth>=0?'+':''}${o.growth}%`); y+=h;});});};
+ bars(L,xL,'employment'); bars(R,xR,'employmentFuture');
+ // each career is marked by its pixel fellow (the same sprites as the race page), facing the ribbons; right-column fellows are
+ // mirrored. One face per career and column (D3 data join): tooltip, fellow, rank + name and value.
  const SZ=56;
- const fellow=(a,rank,px,cy,side)=>{const k=meta[a.f].key, flip=side==='R'?` transform="matrix(-1 0 0 1 ${2*px} 0)"`:'';
-  return `<g class="door-fellow" data-side="${side}" data-key="${k}" data-px="${px}" data-rank="${rank}"><image href="assets/fellows/${k}-idle.webp" x="${px-SZ/2}" y="${(cy-SZ/2).toFixed(1)}" width="${SZ}" height="${SZ}"${flip}/></g>`;};
- L.forEach((a,rank)=>{const cy=a.y+a.h/2, px=xL-40; g+=`<g class="door-face" data-door="${a.i}"><title>${esc(shortName[a.f])} · past 10 years (2016–26): about ${Math.round(a.v)} job openings a year for every 1,000 jobs — roughly 1 in ${Math.round(1000/a.v)}</title>${fellow(a,rank,px,cy,'L')}<g class="door-txt"><text x="${px-34}" y="${cy-3}" text-anchor="end" class="pf">#${rank+1} ${esc(DOOR_SHORT[a.i])}</text><text x="${px-34}" y="${cy+17}" text-anchor="end">${ML.fmt(a.v)}</text></g></g>`;});
- R.forEach((a,rank)=>{const cy=a.y+a.h/2, px=xR+barW+40; g+=`<g class="door-face" data-door="${a.i}"><title>${esc(shortName[a.f])} · next 10 years (2025–35): about ${Math.round(a.v)} job openings a year for every 1,000 jobs — roughly 1 in ${Math.round(1000/a.v)}</title>${fellow(a,rank,px,cy,'R')}<g class="door-txt"><text x="${px+34}" y="${cy-3}" class="pf">#${rank+1} ${esc(DOOR_SHORT[a.i])}</text><text x="${px+34}" y="${cy+17}">${M.fmt(a.v)}</text></g></g>`;});
- g+=`<g class="door-head"><text x="${xL+barW/2}" y="${top-46}" text-anchor="middle" class="pf" style="font-size:11px">PAST 10 YEARS · 2016–26</text><text x="${xL+barW/2}" y="${top-28}" text-anchor="middle" class="lbl">OPENINGS A YEAR PER 1,000 JOBS · BAR = JOBS NOW</text>`;
- g+=`<text x="${xR+barW/2}" y="${top-46}" text-anchor="middle" class="pf" style="font-size:11px">NEXT 10 YEARS · 2025–35</text><text x="${xR+barW/2}" y="${top-28}" text-anchor="middle" class="lbl">OPENINGS A YEAR PER 1,000 JOBS · BAR = JOBS IN 2035</text></g>`;
- return `<svg class="door-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+ const faces=(arr,side,M0,period)=>svg.selectAll(null).data(arr).join('g').attr('class','door-face').attr('data-door',a=>a.i).each(function(a,rank){
+  const g=d3.select(this), cy=a.y+a.h/2, px=side==='L'?xL-40:xR+barW+40, k=meta[a.f].key, tx=side==='L'?px-34:px+34, anchor=side==='L'?'end':null;
+  g.append('title').text(`${shortName[a.f]} · ${period}: about ${Math.round(a.v)} job openings a year for every 1,000 jobs — roughly 1 in ${Math.round(1000/a.v)}`);
+  g.append('g').attr('class','door-fellow').attr('data-side',side).attr('data-key',k).attr('data-px',px).attr('data-rank',rank)
+   .append('image').attr('href',`assets/fellows/${k}-idle.webp`).attr('x',px-SZ/2).attr('y',(cy-SZ/2).toFixed(1)).attr('width',SZ).attr('height',SZ)
+   .attr('transform',side==='R'?`matrix(-1 0 0 1 ${2*px} 0)`:null);
+  const t=g.append('g').attr('class','door-txt');
+  t.append('text').attr('x',tx).attr('y',cy-4).attr('text-anchor',anchor).attr('class','pf door-big').text(`#${rank+1} ${DOOR_SHORT[a.i]}`);
+  t.append('text').attr('x',tx).attr('y',cy+20).attr('text-anchor',anchor).attr('class','door-val').text(M0.fmt(a.v)); });
+ faces(L,'L',ML,'past 10 years (2016–26)'); faces(R,'R',M,'next 10 years (2025–35)');
+ const head=svg.append('g').attr('class','door-head');
+ [[xL,'PAST 10 YEARS · 2016–26','OPENINGS A YEAR PER 1,000 JOBS'],[xR,'NEXT 10 YEARS · 2025–35','OPENINGS A YEAR PER 1,000 JOBS']].forEach(([x,a,b])=>{
+  head.append('text').attr('x',x+barW/2).attr('y',top-46).attr('text-anchor','middle').attr('class','pf').style('font-size','13px').text(a);
+  head.append('text').attr('x',x+barW/2).attr('y',top-26).attr('text-anchor','middle').attr('class','lbl door-sub').text(b); });
+ return d3Slot(svg);
 }
 // Left panel: the ribbons made concrete — a slope chart of the actual values. Left axis = past 10 years (2016–26),
 // right axis = next 10 years (2025–35); each career is a line from its past value to its next value, in its ribbon colour.
 // Value labels are nudged apart where careers sit close together.
 function doorOpenSvg(){
- const W=400,H=680,xa=84,xb=246,yt=160,yb=590,lo=45,hiV=105, y=v=>yb-(v-lo)/(hiV-lo)*(yb-yt);
+ const W=460,H=680,xa=92,xb=262,yt=168,yb=588,lo=45,hiV=105;
+ const y=d3.scaleLinear().domain([lo,hiV]).range([yb,yt]);   // openings per 1,000 jobs → height
  const P=DOOR_PAST, N=DOOR_METRICS.openings;
  const rows=families.map((f,i)=>({i,f,p:Math.round(P.val(f)),n:Math.round(N.val(f))}));
  const spread=(arr,gap)=>{const a=arr.map(o=>({...o})).sort((p,q)=>p.y-q.y); for(let k=1;k<a.length;k++) if(a[k].y<a[k-1].y+gap) a[k].y=a[k-1].y+gap; const over=a[a.length-1].y-(yb+10); if(over>0) a.forEach(o=>o.y-=over); return a.reduce((m,o)=>(m[o.i]=o.y,m),{});};
- const yl=spread(rows.map(r=>({i:r.i,y:y(r.p)})),18), yr=spread(rows.map(r=>({i:r.i,y:y(r.n)})),18);
- let s=`<svg class="door-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
- s+=`<text x="${W/2}" y="36" text-anchor="middle" class="pf" style="font-size:14px">JOB OPENINGS EACH YEAR</text><text x="${W/2}" y="58" text-anchor="middle" class="lbl" style="font-size:12px">FOR EVERY 1,000 JOBS · HOVER OR CLICK A LINE</text><text x="${W/2}" y="81" text-anchor="middle" class="lbl" style="font-size:12.5px;fill:#2b2140">E.G. 100 = 1 IN 10 JOBS OPENS UP EACH YEAR</text>`;
+ const yl=spread(rows.map(r=>({i:r.i,y:y(r.p)})),24), yr=spread(rows.map(r=>({i:r.i,y:y(r.n)})),24);
+ const svg=d3.create('svg').attr('class','door-svg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet');
+ const label=(x,yy,cls,css,txt,anchor='middle')=>svg.append('text').attr('x',x).attr('y',yy).attr('text-anchor',anchor).attr('class',cls).attr('style',css).text(txt);
+ label(W/2,36,'pf','font-size:17px','JOB OPENINGS EACH YEAR');
+ label(W/2,62,'lbl','font-size:13px','FOR EVERY 1,000 JOBS · HOVER OR CLICK A LINE');
+ label(W/2,86,'lbl','font-size:13px;fill:#2b2140','E.G. 100 = 1 IN 10 JOBS OPENS UP EACH YEAR');
  [[xa,'PAST 10 YRS','2016–26'],[xb,'NEXT 10 YRS','2025–35']].forEach(([x,a,b])=>{
-  s+=`<text x="${x}" y="${yt-50}" text-anchor="middle" class="pf" style="font-size:10px">${a}</text><text x="${x}" y="${yt-33}" text-anchor="middle" class="lbl">${b}</text><line x1="${x}" y1="${yt-20}" x2="${x}" y2="${yb+20}" stroke="#2b2140" stroke-width="2" stroke-dasharray="3 5" opacity=".45"/>`;});
- rows.forEach(r=>{const c=careerColor(r.f), y1=y(r.p).toFixed(1), y2=y(r.n).toFixed(1), d=r.n-r.p;
-  s+=`<g class="door-pay" data-door="${r.i}"><title>${esc(shortName[r.f])}: ${r.p} → ${r.n} openings a year per 1,000 jobs (${d>=0?'+':'−'}${Math.abs(d)})</title>`
-   +`<line x1="${xa}" y1="${y1}" x2="${xb}" y2="${y2}" stroke="transparent" stroke-width="18"/>`
-   +`<line x1="${xa}" y1="${y1}" x2="${xb}" y2="${y2}" stroke="#2b2140" stroke-width="8" stroke-linecap="square"/><line x1="${xa}" y1="${y1}" x2="${xb}" y2="${y2}" stroke="${c}" stroke-width="5" stroke-linecap="square"/>`
-   +`<rect x="${xa-7}" y="${y1-7}" width="14" height="14" fill="${c}" stroke="#2b2140" stroke-width="2.5"/><rect x="${xb-7}" y="${y2-7}" width="14" height="14" fill="${c}" stroke="#2b2140" stroke-width="2.5"/>`
-   +`<text x="${xa-14}" y="${(yl[r.i]+6).toFixed(1)}" text-anchor="end" style="font-size:17px">${r.p}</text>`
-   +`<text x="${xb+14}" y="${(yr[r.i]+6).toFixed(1)}" style="font-size:17px">${r.n}</text><text x="${xb+40}" y="${(yr[r.i]+5).toFixed(1)}" class="pf" style="font-size:9px">${esc(DOOR_SHORT[r.i])}</text></g>`;});
- s+=`<text x="${W/2}" y="${yb+44}" text-anchor="middle" class="lbl" style="font-size:15px;fill:#2b2140">LINE GOES DOWN =</text><text x="${W/2}" y="${yb+66}" text-anchor="middle" class="lbl" style="font-size:15px;fill:#2b2140">FEWER OPENINGS EACH YEAR</text>`;
- return s+'</svg>';
+  label(x,yt-50,'pf','font-size:12px',a); label(x,yt-31,'lbl','font-size:13px',b);
+  svg.append('line').attr('x1',x).attr('y1',yt-20).attr('x2',x).attr('y2',yb+20).attr('stroke','#2b2140').attr('stroke-width',2).attr('stroke-dasharray','3 5').attr('opacity','.45');});
+ // one slope line per career (D3 data join): past value on the left axis, next value on the right
+ svg.selectAll('g.door-pay').data(rows).join('g').attr('class','door-pay').attr('data-door',r=>r.i).each(function(r){
+  const g=d3.select(this), c=careerColor(r.f), y1=y(r.p).toFixed(1), y2=y(r.n).toFixed(1), d=r.n-r.p;
+  const seg=()=>g.append('line').attr('x1',xa).attr('y1',y1).attr('x2',xb).attr('y2',y2);
+  g.append('title').text(`${shortName[r.f]}: ${r.p} → ${r.n} openings a year per 1,000 jobs (${d>=0?'+':'−'}${Math.abs(d)})`);
+  seg().attr('stroke','transparent').attr('stroke-width',18);
+  seg().attr('stroke','#2b2140').attr('stroke-width',8).attr('stroke-linecap','square');
+  seg().attr('stroke',c).attr('stroke-width',5).attr('stroke-linecap','square');
+  g.append('rect').attr('x',xa-7).attr('y',y1-7).attr('width',14).attr('height',14).attr('fill',c).attr('stroke','#2b2140').attr('stroke-width',2.5);
+  g.append('rect').attr('x',xb-7).attr('y',y2-7).attr('width',14).attr('height',14).attr('fill',c).attr('stroke','#2b2140').attr('stroke-width',2.5);
+  g.append('text').attr('x',xa-14).attr('y',(yl[r.i]+7).toFixed(1)).attr('text-anchor','end').style('font-size','23px').text(r.p);
+  g.append('text').attr('x',xb+14).attr('y',(yr[r.i]+7).toFixed(1)).style('font-size','23px').text(r.n);
+  g.append('text').attr('x',xb+46).attr('y',(yr[r.i]+6).toFixed(1)).attr('class','pf').style('font-size','11.5px').text(DOOR_SHORT[r.i]); });
+ label(W/2,yb+44,'lbl','font-size:17px;fill:#2b2140','LINE GOES DOWN =');
+ label(W/2,yb+68,'lbl','font-size:17px;fill:#2b2140','FEWER OPENINGS EACH YEAR');
+ return d3Slot(svg);
 }
 function renderFlower(){
  return `<section class="page piles-page door-page door-intro door-locked"><h1 class="px-title">Which door stays open in 2035?</h1><div class="door-layout"><div class="door-left">${doorOpenSvg()}</div><div class="door-right" id="doorRight">${doorFlowSvg()}</div></div><div class="ridge-banner door-banner" id="doorBanner" hidden><span class="rb-top">★ PLOT TWIST ★</span><span class="rb-line" id="doorBannerText"></span></div>${nav()}</section>`;
 }
 function bindDoors(){
  const root=stage.querySelector('.door-page'); if(!root) return;
- const hi=i=>{root.querySelectorAll('[data-door]').forEach(el=>{el.classList.toggle('dim',i!=null&&+el.dataset.door!==i); el.classList.toggle('hi',i!=null&&+el.dataset.door===i);});};
+ const hi=i=>{ d3.select(root).selectAll('[data-door]').classed('dim',function(){ return i!=null&&+this.dataset.door!==i; }).classed('hi',function(){ return i!=null&&+this.dataset.door===i; }); };
  const home=families.indexOf(state.homeFamily||state.selectedFamily);   // the career picked on the cover (page 1)
  const alive=()=>document.body.contains(root);
  const bn=root.querySelector('#doorBanner'), bt=root.querySelector('#doorBannerText'), bTop=root.querySelector('#doorBanner .rb-top');
@@ -1132,10 +1401,10 @@ function bindDoors(){
  // charts) also keeps the native <title> tooltips from popping up over invisible bars/labels during the entrance.
  let ready=false;
  const select=i=>{ sel=i; hi(i); setBanner(i); if(bn) bn.hidden=false; };
- root.querySelectorAll('.door-pay,.door-face,.door-ribbon,.door-bar,.door-bar-seg').forEach(el=>{const i=+el.dataset.door;
-  // mouseover (not mouseenter) so a cursor already resting on a career reacts as soon as it moves after the entrance
-  el.addEventListener('mouseover',()=>{ if(ready) hi(i); }); el.addEventListener('mouseleave',()=>{ if(ready) hi(sel); });
-  el.addEventListener('click',()=>{ if(!ready) return; select(i); hopDoorFellows(root,i); });});
+ // mouseover (not mouseenter) so a cursor already resting on a career reacts as soon as it moves after the entrance
+ d3.select(root).selectAll('.door-pay,.door-face,.door-ribbon,.door-bar,.door-bar-seg')
+  .on('mouseover',function(){ if(ready) hi(+this.dataset.door); }).on('mouseleave',()=>{ if(ready) hi(sel); })
+  .on('click',function(){ if(!ready) return; const i=+this.dataset.door; select(i); hopDoorFellows(root,i); });
  setBanner(home);
  // after the fellows have run in: labels, bars, ribbons and the left chart fade in (CSS, ~1.4s); then hover/click are
  // switched on, and a moment later the cover career is highlighted and the banner appears (unless already clicked)
@@ -1170,15 +1439,14 @@ function runDoorFellows(root,alive,done){
  const setFrame=(r,fr)=>{ if(r.frame!==fr){ r.frame=fr; r.img.setAttribute('href',`assets/fellows/${r.key}-${fr}.webp`); } };
  // constant running speed, easing off over the last stretch
  const ease=u=>u<0.85?u/0.85*0.92:0.92+0.08*(1-Math.pow(1-(u-0.85)/0.15,2));
- const total=Math.max(...runs.map(r=>r.delay+r.dur)), t0=performance.now();
- const step=now=>{ if(!alive()) return; const t=Math.max(0,now-t0);
+ const total=Math.max(...runs.map(r=>r.delay+r.dur));
+ const tm=d3.timer(el=>{ if(!alive()){ tm.stop(); return; } const t=Math.max(0,el);
   runs.forEach((r,i)=>{ if(r.landed) return; const u=Math.min(1,Math.max(0,(t-r.delay)/r.dur));
-   r.el.setAttribute('transform',`translate(${(r.start*(1-ease(u))).toFixed(1)},0)`);
+   d3.select(r.el).attr('transform',`translate(${(r.start*(1-ease(u))).toFixed(1)},0)`);
    if(u>0&&u<1) setFrame(r,['run1','run2','run3'][Math.floor(t/100+i)%3]);
    else if(u>=1){ r.landed=true; setFrame(r,'land2'); setTimeout(()=>{ if(alive()) setFrame(r,'idle'); },160); } });
-  if(t<total) requestAnimationFrame(step); else setTimeout(done,320);
- };
- requestAnimationFrame(step);
+  if(t>=total){ tm.stop(); setTimeout(done,320); }
+ });
 }
 
 /* ---------- Page: Which industry pays the most, year by year? (BLS OEWS industry galaxy) ---------- */
@@ -1194,7 +1462,6 @@ const GAL={W:1060,H:680,x0:90,x1:1020,y0:600,y1:60,years:[2015,2016,2017,2018,20
 const GAL_SHORT=['DATA SCIENCE','AI & ML','DATA ENG','SOFTWARE','CLOUD & SEC','MANAGEMENT'];
 // short sector names for bubble labels, the list and the banner (tooltips and the pinned title use the longer OEWS_IND name)
 const GAL_IND={'11':'Agriculture','21':'Mining','22':'Utilities','23':'Construction','31-33':'Manufacturing','42':'Wholesale','44-45':'Retail','48-49':'Transport','51':'Information','52':'Finance','53':'Real Estate','54':'Prof. Services','55':'Mgmt of Cos.','56':'Admin Support','61':'Education','62':'Health Care','71':'Arts & Rec.','72':'Hotels & Food','81':'Other Services','99':'Government'};
-function galJobs(n){return n>=1000?Math.round(n/1000)+'k':String(n)}
 state.galYear=state.galYear||2025; state.galEmployer=state.galEmployer||null;
 if(state.galCareer===undefined) state.galCareer=null;   // career filter: index into families, or null = all careers
 function galShort(n){return GAL_IND[n]||(window.OEWS_IND&&OEWS_IND.sectors[n]&&OEWS_IND.sectors[n].short)||n}
@@ -1212,52 +1479,68 @@ function galSet(k){
 }
 // allCareers: ignore the career filter (PLAY animates every career and only shows/hides them)
 function galPoints(year,allCareers){const pts=[]; if(!window.OEWS_IND||!OEWS_IND.data[year]) return pts; families.forEach((f,k)=>{if(!allCareers&&state.galCareer!=null&&k!==state.galCareer) return; const all=galAll(year,k); galSet(k).map(n=>({n,c:galCell(year,n,k)})).filter(o=>o.c).sort((a,b)=>b.c.emp-a.c.emp).slice(0,GAL.top).forEach(({n,c})=>pts.push({id:('i'+k+'_'+n).replace(/[^a-z0-9_]/gi,'_'),e:n,s:galShort(n),m:c.median,c:c.emp,k,all:all.median,tot:all.emp}));}); return pts;}
-function galX(c){const {x0,x1}=GAL; return x0+(Math.log10(Math.max(30,c))-1.5)/(6-1.5)*(x1-x0)}
+// jobs axis: D3 log scale from ~32 jobs (10^1.5) to 1,000,000 (fewer than 30 jobs count as 30)
+const galXScale=d3.scaleLog().domain([10**1.5,1e6]).range([GAL.x0,GAL.x1]);
+function galX(c){ return galXScale(Math.max(30,c)); }
 // wage axis $60k–$210k: the shown medians run from about $62k to $201k (2015–2025), so the top point nearly reaches the top
-function galY(m){const {y0,y1}=GAL, lo=60000, hi=210000; return y0-(Math.max(lo,Math.min(hi,m))-lo)/(hi-lo)*(y0-y1)}
+const galYScale=d3.scaleLinear().domain([60000,210000]).range([GAL.y0,GAL.y1]).clamp(true);
+function galY(m){ return galYScale(m); }
 // every dot is the same size: jobs are already shown by the x position, so a size encoding would only repeat it
 function galR(){return 9}
 function galaxySvg(){
  const {W,H,x0,x1,y0,y1}=GAL; const pts=galPoints(state.galYear); pts.forEach(p=>{p.x=galX(p.c);p.y=galY(p.m);p.r=galR(p.c)});
- let g='';
- [100,300,1000,3000,10000,30000,100000,300000].forEach(v=>{g+=`<line x1="${galX(v)}" y1="${y1}" x2="${galX(v)}" y2="${y0}" stroke="#2b2140" stroke-dasharray="3 5" opacity=".22"/><text x="${galX(v)}" y="${y0+26}" text-anchor="middle">${v.toLocaleString()}</text>`});
- [80000,120000,160000,200000].forEach(v=>{g+=`<line x1="${x0}" y1="${galY(v)}" x2="${x1}" y2="${galY(v)}" stroke="#2b2140" stroke-dasharray="3 5" opacity=".22"/><text x="${x0-10}" y="${galY(v)+5}" text-anchor="end">${money(v)}</text>`});
- g+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#2b2140" stroke-width="3"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="#2b2140" stroke-width="3"/>`;
+ const svg=d3.create('svg').attr('class','gal-svg').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet');
+ const grid=sel=>sel.attr('stroke','#2b2140').attr('stroke-dasharray','3 5').attr('opacity','.22');
+ [100,300,1000,3000,10000,30000,100000,300000].forEach(v=>{ grid(svg.append('line').attr('x1',galX(v)).attr('y1',y1).attr('x2',galX(v)).attr('y2',y0));
+  svg.append('text').attr('x',galX(v)).attr('y',y0+26).attr('text-anchor','middle').text(v.toLocaleString()); });
+ [80000,120000,160000,200000].forEach(v=>{ grid(svg.append('line').attr('x1',x0).attr('y1',galY(v)).attr('x2',x1).attr('y2',galY(v)));
+  svg.append('text').attr('x',x0-10).attr('y',galY(v)+5).attr('text-anchor','end').text(money(v)); });
+ svg.append('line').attr('x1',x0).attr('y1',y0).attr('x2',x1).attr('y2',y0).attr('stroke','#2b2140').attr('stroke-width',3);
+ svg.append('line').attr('x1',x0).attr('y1',y0).attr('x2',x0).attr('y2',y1).attr('stroke','#2b2140').attr('stroke-width',3);
  // axis titles, same format: title + arrow (both arrows in one font), then the red note for that corner
- g+=`<text x="${x0-60}" y="${y1-20}" class="gal-axis">MEDIAN ANNUAL WAGE <tspan class="gal-arr">↑</tspan><tspan class="gal-quad" dx="22">TOP-LEFT = PAYS A LOT, HIRES FEW</tspan></text>`;
- g+=`<text x="${(x0+x1)/2}" y="${y0+62}" text-anchor="middle" class="gal-axis">JOBS IN THAT CAREER, <tspan class="gal-axis-year">${state.galYear}</tspan> (LOG SCALE) <tspan class="gal-arr">→</tspan><tspan class="gal-quad" dx="22">BOTTOM-RIGHT = HIRES MANY, PAYS LESS</tspan></text>`;
- g+=`<text class="gal-yearbig" x="${x1-10}" y="${y1+70}" text-anchor="end">${state.galYear}</text>`;   // the current year; PLAY swaps it for "2015 → 2016"…
+ const ya=svg.append('text').attr('x',x0-60).attr('y',y1-20).attr('class','gal-axis').text('MEDIAN ANNUAL WAGE ');
+ ya.append('tspan').attr('class','gal-arr').text('↑'); ya.append('tspan').attr('class','gal-quad').attr('dx',22).text('TOP-LEFT = PAYS A LOT, HIRES FEW');
+ const xa=svg.append('text').attr('x',(x0+x1)/2).attr('y',y0+62).attr('text-anchor','middle').attr('class','gal-axis').text('JOBS IN THAT CAREER, ');
+ xa.append('tspan').attr('class','gal-axis-year').text(state.galYear); xa.node().append(' (LOG SCALE) ');
+ xa.append('tspan').attr('class','gal-arr').text('→'); xa.append('tspan').attr('class','gal-quad').attr('dx',22).text('BOTTOM-RIGHT = HIRES MANY, PAYS LESS');
+ svg.append('text').attr('class','gal-yearbig').attr('x',x1-10).attr('y',y1+70).attr('text-anchor','end').text(state.galYear);   // the current year; PLAY swaps it for "2015 → 2016"…
  const byE={}; pts.forEach(p=>(byE[p.e]=byE[p.e]||[]).push(p));
- let links=''; Object.values(byE).filter(a=>a.length>1).forEach(a=>{a.sort((p,q)=>p.x-q.x); for(let i=1;i<a.length;i++) links+=`<line class="gal-link" data-emp="${esc(a[i].e)}" x1="${a[i-1].x}" y1="${a[i-1].y}" x2="${a[i].x}" y2="${a[i].y}"/>`});
- let bubbles=''; pts.slice().sort((a,b)=>b.c-a.c).forEach(p=>{bubbles+=`<g class="gal-b" data-emp="${esc(p.e)}" data-k="${p.k}" data-id="${p.id}" data-m="${p.m}" data-c="${p.c}" data-all="${p.all}" data-tot="${p.tot}" data-s="${esc(p.s)}"><circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${careerColor(families[p.k])}"><title>${esc(galLong(p.e))} · ${GAL_SHORT[p.k]} · ≈${money(p.m)} · ${p.c.toLocaleString()} jobs</title></circle></g>`});
+ // an industry's bubbles are joined left to right by thin lines (one line per pair of neighbours)
+ const links=[]; Object.values(byE).filter(a=>a.length>1).forEach(a=>{a.sort((p,q)=>p.x-q.x); for(let i=1;i<a.length;i++) links.push([a[i-1],a[i]]);});
+ svg.selectAll('line.gal-link').data(links).join('line').attr('class','gal-link').attr('data-emp',([,b])=>b.e)
+  .attr('x1',([a])=>a.x).attr('y1',([a])=>a.y).attr('x2',([,b])=>b.x).attr('y2',([,b])=>b.y);
+ // one bubble per industry × career (big employers first, so small ones are drawn on top)
+ svg.selectAll('g.gal-b').data(pts.slice().sort((a,b)=>b.c-a.c)).join('g').attr('class','gal-b')
+  .attr('data-emp',p=>p.e).attr('data-k',p=>p.k).attr('data-id',p=>p.id).attr('data-m',p=>p.m).attr('data-c',p=>p.c).attr('data-all',p=>p.all).attr('data-tot',p=>p.tot).attr('data-s',p=>p.s)
+  .append('circle').attr('cx',p=>p.x).attr('cy',p=>p.y).attr('r',p=>p.r).attr('fill',p=>careerColor(families[p.k]))
+  .append('title').text(p=>`${galLong(p.e)} · ${GAL_SHORT[p.k]} · ≈${money(p.m)} · ${p.c.toLocaleString()} jobs`);
  // two label sets per bubble, both hidden by default, so only one industry's labels are ever visible together:
  // .gal-lab = industry name, shown while its industry is hovered; .gal-clab = career name, shown while its industry
  // is pinned (CSS .gal-pinned). Each set avoids collisions within its industry and falls back to the right of the bubble.
- let labels='';
+ const labels=[];
  const place=(a,txt,cls)=>{const placed=a.map(q=>({x:q.x-q.r,y:q.y-q.r,w:2*q.r,h:2*q.r}));   // the industry's own bubbles are obstacles too
   const fits=bx=>!placed.some(o=>!(bx.x+bx.w<o.x||o.x+o.w<bx.x||bx.y+bx.h<o.y||o.y+o.h<bx.y))&&bx.x>x0&&bx.x+bx.w<x1+36&&bx.y>y1-20&&bx.y+bx.h<y0;
-  a.forEach(p=>{const s=txt(p), w=s.length*8.3+4,h=15; /* measured: the 12px pixel font is ~8.3 units per character */ const cands=[[p.x+p.r+4,p.y-6],[p.x-p.r-4-w,p.y-6],[p.x-w/2,p.y-p.r-17],[p.x-w/2,p.y+p.r+3],[p.x+p.r*.7+2,p.y-p.r*.7-15],[p.x+p.r*.7+2,p.y+p.r*.7],[p.x-p.r*.7-2-w,p.y-p.r*.7-15],[p.x-p.r*.7-2-w,p.y+p.r*.7]]; const [lx,ly]=cands.find(([cx,cy])=>fits({x:cx,y:cy,w,h}))||cands[0]; placed.push({x:lx,y:ly,w,h}); labels+=`<text class="${cls}" data-emp="${esc(p.e)}" data-k="${p.k}" x="${lx+2}" y="${ly+11}">${esc(s)}</text>`;});};
+  a.forEach(p=>{const s=txt(p), w=s.length*8.3+4,h=15; /* measured: the 12px pixel font is ~8.3 units per character */ const cands=[[p.x+p.r+4,p.y-6],[p.x-p.r-4-w,p.y-6],[p.x-w/2,p.y-p.r-17],[p.x-w/2,p.y+p.r+3],[p.x+p.r*.7+2,p.y-p.r*.7-15],[p.x+p.r*.7+2,p.y+p.r*.7],[p.x-p.r*.7-2-w,p.y-p.r*.7-15],[p.x-p.r*.7-2-w,p.y+p.r*.7]]; const [lx,ly]=cands.find(([cx,cy])=>fits({x:cx,y:cy,w,h}))||cands[0]; placed.push({x:lx,y:ly,w,h}); labels.push({cls,p,s,x:lx+2,y:ly+11});});};
  Object.values(byE).forEach(a=>{place(a,p=>p.s,'gal-lab'); place(a,p=>GAL_SHORT[p.k],'gal-clab');});
+ svg.selectAll('text.gal-label').data(labels).join('text').attr('class',l=>l.cls).attr('data-emp',l=>l.p.e).attr('data-k',l=>l.p.k).attr('x',l=>l.x).attr('y',l=>l.y).text(l=>l.s);
  state._galByE=byE;
- return `<svg class="gal-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}${links}${bubbles}${labels}</svg>`;
+ return svg;
 }
-// a career row's value: its median in all industries, or (with an industry pinned) that industry's median vs all
-function galCarVal(y,k,sel){const all=galAll(y,k), c=sel&&galCell(y,sel,k); return sel?(c?`<b>${money(c.median)}</b> vs ${money(all.median)}`:`— vs ${money(all.median)}`):money(all.median);}
 function galaxySide(){
  const y=state.galYear; const byE=state._galByE||{}; const sel=state.galEmployer&&byE[state.galEmployer]?state.galEmployer:null; const car=state.galCareer;
  // One panel for every state, so neither list ever disappears: career buttons filter the chart, industry buttons pin
  // an industry; both toggle off when clicked again. With an industry pinned, each career row shows that industry's
  // median next to the all-industry median (otherwise just the all-industry median).
- const careers=families.map((f,k)=>`<button class="gal-row gal-car${car===k?' on':''}" data-gal-career="${k}" style="border-left-color:${careerColor(f)}"><span>${GAL_SHORT[k]}</span><span>${galCarVal(y,k,sel)}</span></button>`).join('');
+ const careers=families.map((f,k)=>`<button class="gal-row gal-car${car===k?' on':''}" data-gal-career="${k}" style="border-left-color:${careerColor(f)}" title="${esc(shortName[f])}"><span>${GAL_SHORT[k]}</span></button>`).join('');
  // the industry list keeps its 2015 order in every year (careers in it, then 2015 jobs), so rows never swap places
  const ref=galGroup(galPoints(GAL.years[0])), jobs15=e=>(ref[e]||[]).reduce((s,p)=>s+p.c,0);
  const inds=Object.entries(byE).sort((a,b)=>b[1].length-a[1].length||jobs15(b[0])-jobs15(a[0]));
- return `<div class="px-side-title">Careers · ${y}</div><div class="game-stat small">${sel?`median: ${esc(galShort(sel))} vs all industries`:'median, all industries'} · click to filter</div><div class="gal-list gal-cars">${careers}</div><div class="px-side-title gal-sub">Industries</div><div class="gal-list gal-inds">${inds.map(([e,a])=>`<button class="gal-row${sel===e?' on':''}" data-gal-emp="${esc(e)}"><span>${esc(galShort(e))}</span><span>${a.sort((p,q)=>p.k-q.k).map(p=>`<i style="background:${careerColor(families[p.k])}"></i>`).join('')}</span></button>`).join('')}</div><div class="game-stat small">Click an industry to pin it, again to unpin. ≈ = job-weighted median.</div>`;
+ return `<div class="px-side-title">Careers · ${y}</div><div class="game-stat small">Click a career to show only its dots.</div><div class="gal-list gal-cars">${careers}</div><div class="px-side-title gal-sub">Industries</div><div class="gal-list gal-inds">${inds.map(([e,a])=>`<button class="gal-row${sel===e?' on':''}" data-gal-emp="${esc(e)}"><span>${esc(galShort(e))}</span><span>${a.sort((p,q)=>p.k-q.k).map(p=>`<i style="background:${careerColor(families[p.k])}"></i>`).join('')}</span></button>`).join('')}</div><div class="game-stat small">Click an industry to pin it, again to unpin. ≈ = job-weighted median.</div>`;
 }
 function renderGalaxy(){
  if(!window.OEWS_IND) return `<section class="page piles-page"><h1 class="px-title">Which industry pays the most, year by year?</h1><div class="game-stat">data/oews-industry.js not loaded.</div>${nav()}</section>`;
  const chips=`<button data-gal-play class="gal-play">▶ PLAY</button>`+GAL.years.map(y=>`<button data-gal-year="${y}" class="${y===state.galYear?'active':''}">${y}</button>`).join('');
- return `<section class="page piles-page gal-page"><h1 class="px-title">Which industry pays the most, year by year?</h1><div class="piles-layout gal-layout"><div class="gal-main"><div class="gal-canvas" id="galCanvas">${galaxySvg()}<div class="gal-tip" id="galTip" hidden></div></div><div class="door-chips gal-chips">${chips}</div></div><aside class="px-side" id="galInfo">${galaxySide()}</aside></div>${nav()}</section>`;
+ return `<section class="page piles-page gal-page"><h1 class="px-title">Which industry pays the most, year by year?</h1><div class="piles-layout gal-layout"><div class="gal-main"><div class="gal-canvas" id="galCanvas">${d3Slot(galaxySvg())}<div class="gal-tip" id="galTip" hidden></div></div><div class="door-chips gal-chips">${chips}</div></div><aside class="px-side" id="galInfo">${galaxySide()}</aside></div>${nav()}</section>`;
 }
 // Tooltip for one bubble (static or moving): p = {e,k,m,c,all,tot}
 function galTipHtml(p,year){const k=p.k, diff=p.m-p.all; return `<div class="gt-name" style="border-color:${careerColor(families[k])}">${esc(galLong(p.e))}</div><div class="gt-row"><span>career</span><b>${GAL_SHORT[k]} · ${year}</b></div><div class="gt-row"><span>median wage</span><b>≈${money(p.m)}</b></div><div class="gt-row"><span>vs all industries</span><b style="color:${diff>=0?'#2f8f5b':'#d9343b'}">${diff>=0?'+':'−'}${money(Math.abs(diff))}</b> <small>(all industries ≈${money(p.all)})</small></div><div class="gt-row"><span>jobs</span><b>${p.c.toLocaleString()}</b> <small>= ${(100*p.c/p.tot).toFixed(1)}% of ${p.tot.toLocaleString()} U.S. ${GAL_SHORT[k].toLowerCase()} jobs</small></div>`;}
@@ -1272,13 +1555,14 @@ function galGroup(pts){const byE={}; pts.forEach(p=>(byE[p.e]=byE[p.e]||[]).push
 function bindGalaxy(){
  const root=stage.querySelector('.gal-page'); if(!root) return; const svg=root.querySelector('.gal-svg');
  const selecting=()=>!!state.galEmployer||state.galCareer!=null;
+ const R3=d3.select(root);
  const hi=e=>{ if(root._play){ root._play.hoverE=e; root._play.apply(); return; }
-  root.querySelectorAll('[data-emp]').forEach(el=>{el.classList.toggle('dim',e!=null&&el.dataset.emp!==e); el.classList.toggle('hi',e!=null&&el.dataset.emp===e);}); };
+  R3.selectAll('[data-emp]').classed('dim',function(){ return e!=null&&this.dataset.emp!==e; }).classed('hi',function(){ return e!=null&&this.dataset.emp===e; }); };
  const focus=(e,k)=>{ if(root._play){ root._play.focusE=e; root._play.focusK=k; root._play.apply(); return; }
-  root.querySelectorAll('.gal-b,.gal-lab,.gal-clab').forEach(el=>el.classList.toggle('focus',(e!=null||k!=null)&&(e==null||el.dataset.emp===e)&&(k==null||+el.dataset.k===k))); };
+  R3.selectAll('.gal-b,.gal-lab,.gal-clab').classed('focus',function(){ return (e!=null||k!=null)&&(e==null||this.dataset.emp===e)&&(k==null||+this.dataset.k===k); }); };
  const careerPreview=k=>{ if(root._play){ root._play.hoverK=k; root._play.apply(); return; }
-  root.querySelectorAll('.gal-b,.gal-lab,.gal-clab').forEach(el=>el.classList.toggle('dim',k!=null&&+el.dataset.k!==k));
-  root.querySelectorAll('.gal-link').forEach(el=>el.classList.toggle('dim',k!=null)); };
+  R3.selectAll('.gal-b,.gal-lab,.gal-clab').classed('dim',function(){ return k!=null&&+this.dataset.k!==k; });
+  R3.selectAll('.gal-link').classed('dim',k!=null); };
  const refreshSide=()=>{ state._galByE=galGroup(galPoints(state.galYear)); root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxySide(root); };
  const pin=e=>{ const P=root._play;
   if(P){ state.galEmployer=e; if(e) state.galCareer=null; P.hoverE=P.hoverK=P.focusE=P.focusK=null; P.apply(); refreshSide(); return; }
@@ -1292,89 +1576,118 @@ function bindGalaxy(){
  const moveTip=ev=>{const r=cv.getBoundingClientRect(); const k=stageScale(); let x=(ev.clientX-r.left)/k+16, y=(ev.clientY-r.top)/k-10; if(x+300>r.width/k) x-=330; if(y+130>r.height/k) y-=120; tip.style.left=x+'px'; tip.style.top=y+'px';};
  const showTip=(p,ev)=>{ tip.innerHTML=galTipHtml(p,state.galYear); tip.hidden=false; moveTip(ev); };
  if(!root._play){
-  svg.querySelectorAll('.gal-b').forEach(b=>{const p={e:b.dataset.emp,k:+b.dataset.k,m:+b.dataset.m,c:+b.dataset.c,all:+b.dataset.all,tot:+b.dataset.tot};
-   b.addEventListener('mouseenter',ev=>{ if(selecting()) focus(p.e,p.k); else hi(p.e); showTip(p,ev); });
-   b.addEventListener('mousemove',moveTip);
-   b.addEventListener('mouseleave',()=>{ if(selecting()) focus(null,null); else hi(null); tip.hidden=true; });
-   b.addEventListener('click',ev=>{ ev.stopPropagation(); pin(state.galEmployer===p.e?null:p.e); }); });
-  svg.addEventListener('click',()=>root.galPin(null));
+  // each bubble's datum is its point {e,k,m,c,all,tot,…} (galaxySvg)
+  d3.select(svg).selectAll('.gal-b')
+   .on('mouseenter',(ev,p)=>{ if(selecting()) focus(p.e,p.k); else hi(p.e); showTip(p,ev); })
+   .on('mousemove',moveTip)
+   .on('mouseleave',()=>{ if(selecting()) focus(null,null); else hi(null); tip.hidden=true; })
+   .on('click',(ev,p)=>{ ev.stopPropagation(); pin(state.galEmployer===p.e?null:p.e); });
+  d3.select(svg).on('click',()=>root.galPin(null));
  }
  // PLAY / STOP (bound once per page; bindGalaxy runs again after every redraw)
  const pb=root.querySelector('[data-gal-play]');
- const stopPlay=()=>{ const P=root._play; if(!P) return; cancelAnimationFrame(P.raf); const Y=GAL.years, yEnd=Y[Math.min(Y.length-1,Math.round(P.t))];
+ const stopPlay=()=>{ const P=root._play; if(!P) return; P.timer.stop(); const Y=GAL.years, yEnd=Y[Math.min(Y.length-1,Math.round(P.t))];
   root._play=null; pb.textContent='▶ PLAY'; tip.hidden=true; state.galYear=yEnd;
-  const tmp=document.createElement('div'); tmp.innerHTML=galaxySvg(); root.querySelector('.gal-svg').replaceWith(tmp.firstChild);
+  root.querySelector('.gal-svg').replaceWith(galaxySvg().node());
   const yb=root.querySelector('.gal-svg .gal-yearbig'); if(yb) yb.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});
   root.querySelectorAll('[data-gal-year]').forEach(x=>x.classList.toggle('active',+x.dataset.galYear===yEnd));
   root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxy(); };
- const startPlay=()=>{
+ // faded: the big year label has already faded out (PLAY from 2025 fades it while the dots glide back to 2015)
+ const startPlay=(faded=false)=>{
   pb.textContent='■ STOP'; tip.hidden=true;
-  const Y=GAL.years, NS='http://www.w3.org/2000/svg', mk=(tag,cls)=>{const el=document.createElementNS(NS,tag); if(cls) el.setAttribute('class',cls); return el;};
+  const Y=GAL.years;
   // every career is animated, whatever the filter, so filtering during PLAY only shows/hides bubbles
   const P=Y.map(y=>{const m={}; galPoints(y,true).forEach(p=>{p.x=galX(p.c);p.y=galY(p.m);p.r=galR(p.c); m[p.id]=p}); return m;});
   const ids=[...new Set(P.flatMap(m=>Object.keys(m)))];
-  const svg=root.querySelector('.gal-svg'); svg.querySelectorAll('.gal-b,.gal-lab,.gal-clab,.gal-link').forEach(e=>e.remove());
-  const link=mk('polyline','gal-link gal-plink hi'); link.style.display='none'; svg.appendChild(link);   // the highlighted industry's line, under the bubbles
-  const layer=mk('g'); svg.appendChild(layer);
+  const svgSel=d3.select(root.querySelector('.gal-svg')); svgSel.selectAll('.gal-b,.gal-lab,.gal-clab,.gal-link').remove();
+  const link=svgSel.append('polyline').attr('class','gal-link gal-plink hi').style('display','none').node();   // the highlighted industry's line, under the bubbles
+  const layer=svgSel.append('g');
   // the big label at the top right: the still chart's year makes way for the step being played ("2015 → 2016"), fading in
-  let yearTag=svg.querySelector('.gal-yearbig'); if(!yearTag){ yearTag=mk('text','gal-yearbig'); yearTag.setAttribute('x',GAL.x1-10); yearTag.setAttribute('y',GAL.y1+70); yearTag.setAttribute('text-anchor','end'); svg.appendChild(yearTag); }
+  let yearTag=svgSel.select('.gal-yearbig').node(); if(!yearTag) yearTag=svgSel.append('text').attr('class','gal-yearbig').attr('x',GAL.x1-10).attr('y',GAL.y1+70).attr('text-anchor','end').node();
   const i0=Y.indexOf(state.galYear);
-  const play={t:i0<0||i0>=Y.length-1?0:i0, raf:0, nodes:{}, hoverE:null, hoverK:null, focusE:null, focusK:null, tipId:null, linkE:null};
+  const play={t:i0<0||i0>=Y.length-1?0:i0, timer:null, nodes:{}, hoverE:null, hoverK:null, focusE:null, focusK:null, tipId:null, linkE:null};
   // first the still chart's year fades out while the bubbles hold still (play.hold); then the step label ("2021 → 2022")
   // fades in and the bubbles start moving, so the label always matches what is drawn
-  const OUT=500; play.hold=true;
-  yearTag.getAnimations().forEach(a=>a.cancel()); yearTag.animate([{opacity:1},{opacity:0}],{duration:OUT,easing:'ease-in',fill:'forwards'});
+  const OUT=faded?0:500; play.hold=true;
+  if(!faded){ yearTag.getAnimations().forEach(a=>a.cancel()); yearTag.animate([{opacity:1},{opacity:0}],{duration:OUT,easing:'ease-in',fill:'forwards'}); }
   setTimeout(()=>{ if(root._play!==play||!document.body.contains(root)) return;
    yearTag.getAnimations().forEach(a=>a.cancel()); yearTag.textContent=Y[Math.floor(play.t)]+' → '+Y[Math.floor(play.t)+1];
    yearTag.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'});
    last=performance.now(); play.hold=false; },OUT);
   const cur=id=>P[Math.max(0,Y.indexOf(state.galYear))][id];
-  ids.forEach(id=>{const any=P.find(m=>m[id])[id], g=mk('g','gal-b'), c=mk('circle'), t1=mk('text','gal-lab'), t2=mk('text','gal-clab');
-   g.dataset.emp=t1.dataset.emp=t2.dataset.emp=any.e; g.dataset.k=t1.dataset.k=t2.dataset.k=any.k; g.dataset.id=id;
-   c.setAttribute('fill',careerColor(families[any.k])); t1.textContent=any.s; t2.textContent=GAL_SHORT[any.k]; g.append(c,t1,t2); layer.appendChild(g);
-   g.addEventListener('mouseenter',ev=>{ if(selecting()) focus(any.e,any.k); else hi(any.e); play.tipId=id; const p=cur(id); if(p) showTip(p,ev); });
-   g.addEventListener('mousemove',moveTip);
-   g.addEventListener('mouseleave',()=>{ if(selecting()) focus(null,null); else hi(null); play.tipId=null; tip.hidden=true; });
-   g.addEventListener('click',ev=>{ ev.stopPropagation(); pin(state.galEmployer===any.e?null:any.e); });
-   play.nodes[id]={g,c,t1,t2,e:any.e,k:any.k,x:0,y:0};});
+  // one moving bubble per industry × career (a D3 data join; each node's datum n keeps its live position)
+  const moving=layer.selectAll('g.gal-b').data(ids.map(id=>{const any=P.find(m=>m[id])[id]; return {id,e:any.e,k:any.k,s:any.s,x:0,y:0};})).join(enter=>{
+   const g=enter.append('g').attr('class','gal-b').attr('data-emp',n=>n.e).attr('data-k',n=>n.k).attr('data-id',n=>n.id);
+   g.append('circle').attr('fill',n=>careerColor(families[n.k]));
+   g.append('text').attr('class','gal-lab').attr('data-emp',n=>n.e).attr('data-k',n=>n.k).text(n=>n.s);
+   g.append('text').attr('class','gal-clab').attr('data-emp',n=>n.e).attr('data-k',n=>n.k).text(n=>GAL_SHORT[n.k]);
+   return g; })
+   .on('mouseenter',(ev,n)=>{ if(selecting()) focus(n.e,n.k); else hi(n.e); play.tipId=n.id; const p=cur(n.id); if(p) showTip(p,ev); })
+   .on('mousemove',moveTip)
+   .on('mouseleave',()=>{ if(selecting()) focus(null,null); else hi(null); play.tipId=null; tip.hidden=true; })
+   .on('click',(ev,n)=>{ ev.stopPropagation(); pin(state.galEmployer===n.e?null:n.e); });
+  moving.each(function(n){ n.g=this; play.nodes[n.id]=n; });
   // which bubbles stay / are highlighted / ringed, from the filter, the pin and what is hovered
   play.apply=()=>{ const E=state.galEmployer, K=state.galCareer, sel=!!E||K!=null, {hoverE:hE,hoverK:hK,focusE:fE,focusK:fK}=play;
    root.classList.toggle('gal-pinned',!!E);
    ids.forEach(id=>{const n=play.nodes[id];
-    const gone=(K!=null&&n.k!==K)||(!!E&&n.e!==E)||(!sel&&hK!=null&&n.k!==hK)||(!sel&&hE!=null&&n.e!==hE);
-    const lit=(!!E&&n.e===E)||(!sel&&hE!=null&&n.e===hE);
-    const ring=sel&&(fE!=null||fK!=null)&&(fE==null||n.e===fE)&&(fK==null||n.k===fK);
-    [n.g,n.t1,n.t2].forEach(el=>{el.classList.toggle('dim',gone); el.classList.toggle('hi',lit); el.classList.toggle('focus',ring);});});
+    n.gone=(K!=null&&n.k!==K)||(!!E&&n.e!==E)||(!sel&&hK!=null&&n.k!==hK)||(!sel&&hE!=null&&n.e!==hE);
+    n.lit=(!!E&&n.e===E)||(!sel&&hE!=null&&n.e===hE);
+    n.ring=sel&&(fE!=null||fK!=null)&&(fE==null||n.e===fE)&&(fK==null||n.k===fK);});
+   const flag=s=>s.classed('dim',n=>n.gone).classed('hi',n=>n.lit).classed('focus',n=>n.ring);
+   flag(moving); flag(moving.selectAll('text'));   // the bubble and its two labels share the datum n
    play.linkE=E||(sel?null:hE); };
   const drawLink=()=>{ const ns=play.linkE?ids.map(id=>play.nodes[id]).filter(n=>n.e===play.linkE&&!n.g.classList.contains('dim')).sort((a,b)=>a.x-b.x):[];
-   if(ns.length<2){ link.style.display='none'; return; } link.style.display=''; link.setAttribute('points',ns.map(n=>n.x.toFixed(1)+','+n.y.toFixed(1)).join(' ')); };
-  root._play=play; play.apply(); svg.addEventListener('click',()=>{ if(root._play===play) pin(null); });
+   if(ns.length<2){ d3.select(link).style('display','none'); return; } d3.select(link).style('display','').attr('points',ns.map(n=>n.x.toFixed(1)+','+n.y.toFixed(1)).join(' ')); };
+  root._play=play; play.apply(); svgSel.on('click.play',()=>{ if(root._play===play) pin(null); });
   const PER=1200; let last=performance.now();
-  // dt is clamped at 0: the first rAF timestamp can be slightly earlier than `last`, which would push t below 0
-  const frame=now=>{ if(!document.body.contains(root)||root._play!==play) return; const dt=Math.max(0,now-last); last=now; let t=play.t+(play.hold?0:dt/PER);
+  // dt is clamped at 0: the first frame's time can be slightly earlier than `last`, which would push t below 0
+  const frame=now=>{ if(!document.body.contains(root)||root._play!==play){ play.timer.stop(); return; } const dt=Math.max(0,now-last); last=now; let t=play.t+(play.hold?0:dt/PER);
    const end=t>=Y.length-1; if(end) t=Y.length-1; play.t=t; const i=Math.min(Y.length-2,Math.floor(t)), f=Math.min(1,t-i), A=P[i], B=P[i+1];
-   ids.forEach(id=>{const a=A[id]||B[id], b=B[id]||A[id], n=play.nodes[id]; if(!a){ n.g.style.display='none'; return; } n.g.style.display='';
-    const x=a.x+(b.x-a.x)*f, y=a.y+(b.y-a.y)*f, r=a.r+(b.r-a.r)*f; n.x=x; n.y=y;
-    n.c.setAttribute('cx',x); n.c.setAttribute('cy',y); n.c.setAttribute('r',r);
-    [n.t1,n.t2].forEach(tx=>{tx.setAttribute('x',x+r+4); tx.setAttribute('y',y+4);});});
+   // each bubble glides in a straight line from year i to year i+1 (a bubble missing in one of the two years stays put)
+   ids.forEach(id=>{const a=A[id]||B[id], b=B[id]||A[id], n=play.nodes[id]; n.hide=!a; if(!a) return;
+    n.x=d3.interpolateNumber(a.x,b.x)(f); n.y=d3.interpolateNumber(a.y,b.y)(f); n.r=d3.interpolateNumber(a.r,b.r)(f);});
+   moving.style('display',n=>n.hide?'none':'');
+   const shown=moving.filter(n=>!n.hide);
+   shown.select('circle').attr('cx',n=>n.x).attr('cy',n=>n.y).attr('r',n=>n.r);
+   shown.selectAll('text').attr('x',n=>n.x+n.r+4).attr('y',n=>n.y+4);
    drawLink();
    const yShow=Y[Math.min(Y.length-1,Math.round(t))]; if(!play.hold) yearTag.textContent=Y[i]+' → '+Y[i+1];
    if(yShow!==state.galYear){ state.galYear=yShow; root.querySelectorAll('[data-gal-year]').forEach(x=>x.classList.toggle('active',+x.dataset.galYear===yShow));
     // the year in the x-axis title and the career medians follow the playback (rows are updated in place, so hover keeps working)
-    const ay=svg.querySelector('.gal-axis-year'); if(ay) ay.textContent=yShow;
+    svgSel.select('.gal-axis-year').text(yShow);
     const st=root.querySelector('#galInfo .px-side-title'); if(st) st.textContent='Careers · '+yShow;
-    root.querySelectorAll('[data-gal-career]').forEach(b=>{ if(b.lastElementChild) b.lastElementChild.innerHTML=galCarVal(yShow,+b.dataset.galCareer,state.galEmployer); });
     if(play.tipId&&!tip.hidden){ const p=cur(play.tipId); if(p) tip.innerHTML=galTipHtml(p,yShow); } }
    // at the end ("2024 → 2025" fully drawn) the label fades out, then the still chart returns with its year fading in
-   if(end){ yearTag.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'}).finished.then(()=>{ if(root._play===play) stopPlay(); },()=>{}); return; }
-   play.raf=requestAnimationFrame(frame); };
-  play.raf=requestAnimationFrame(frame); };
- if(!root.dataset.galPlayBound){ root.dataset.galPlayBound=1; pb.addEventListener('click',()=>{ if(root._play) stopPlay(); else startPlay(); }); }
+   if(end){ play.timer.stop(); yearTag.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-in',fill:'forwards'}).finished.then(()=>{ if(root._play===play) stopPlay(); },()=>{}); return; } };
+  play.timer=d3.timer(()=>frame(d3.now())); };
+ // go to another year: the chart is redrawn for that year and every dot glides from where it was to its new place
+ // (a dot that was not there fades in). Used by the year buttons, and by PLAY when it has to go back to 2015 first.
+ const GLIDE=600;
+ const goYear=y=>{ if(y===state.galYear) return; const svg=root.querySelector('.gal-svg'); const old={}; svg.querySelectorAll('.gal-b').forEach(b=>{const c=b.querySelector('circle'); old[b.dataset.id]=[+c.getAttribute('cx'),+c.getAttribute('cy')]}); state.galYear=y; const nu=galaxySvg().node(); svg.replaceWith(nu); nu.querySelectorAll('.gal-b').forEach(b=>{const o=old[b.dataset.id]; const c=b.querySelector('circle'); if(o){const dx=o[0]-c.getAttribute('cx'),dy=o[1]-c.getAttribute('cy'); b.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:GLIDE,easing:'cubic-bezier(.3,.8,.4,1)'});} else b.animate([{opacity:0},{opacity:1}],{duration:500});}); root.querySelectorAll('[data-gal-year]').forEach(x=>x.classList.toggle('active',+x.dataset.galYear===y)); if(state.galEmployer&&!state._galByE[state.galEmployer]) state.galEmployer=null; root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxy(); };
+ // PLAY from the last year (2025): the dots first glide back to 2015, the same move as clicking 2015, then the years play.
+ // Pressing the button (now STOP) or a year during that glide cancels the playback.
+ const yearLabel=()=>root.querySelector('.gal-svg .gal-yearbig');
+ // cancelled during the glide: the big label comes back, showing the year the chart is now at
+ const cancelWait=()=>{ if(!root._playWait) return false; clearTimeout(root._playWait); root._playWait=null; pb.textContent='▶ PLAY';
+  const yb=yearLabel(); if(yb){ yb.getAnimations().forEach(a=>a.cancel()); yb.textContent=state.galYear; yb.animate([{opacity:0},{opacity:1}],{duration:900,easing:'ease-out'}); }
+  return true; };
+ if(!root.dataset.galPlayBound){ root.dataset.galPlayBound=1; pb.addEventListener('click',()=>{
+   if(cancelWait()) return;
+   if(root._play){ stopPlay(); return; }
+   const Y=GAL.years, i0=Y.indexOf(state.galYear), from=state.galYear;
+   if(i0<0||i0>=Y.length-1){ pb.textContent='■ STOP'; tip.hidden=true; goYear(Y[0]);
+    // while the dots glide back, the big label keeps the year they left (2025) and fades out with the glide;
+    // the playback then fades in "2015 → 2016" and starts moving
+    const yb=yearLabel(); if(yb){ yb.textContent=from; yb.animate([{opacity:1},{opacity:0}],{duration:GLIDE,easing:'ease-in',fill:'forwards'}); }
+    root._playWait=setTimeout(()=>{ root._playWait=null; if(document.body.contains(root)) startPlay(true); },GLIDE); }
+   else startPlay(); }); }
  if(!root.dataset.galChips){ root.dataset.galChips=1; root.querySelectorAll('[data-gal-year]').forEach(btn=>btn.addEventListener('click',()=>{const y=+btn.dataset.galYear;
+   cancelWait();
    if(root._play) stopPlay();   // a year button stops PLAY, then jumps to that year
-   if(y===state.galYear) return; const svg=root.querySelector('.gal-svg'); const old={}; svg.querySelectorAll('.gal-b').forEach(b=>{const c=b.querySelector('circle'); old[b.dataset.id]=[+c.getAttribute('cx'),+c.getAttribute('cy')]}); state.galYear=y; const tmp=document.createElement('div'); tmp.innerHTML=galaxySvg(); const nu=tmp.firstChild; svg.replaceWith(nu); nu.querySelectorAll('.gal-b').forEach(b=>{const o=old[b.dataset.id]; const c=b.querySelector('circle'); if(o){const dx=o[0]-c.getAttribute('cx'),dy=o[1]-c.getAttribute('cy'); b.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.3,.8,.4,1)'});} else b.animate([{opacity:0},{opacity:1}],{duration:500});}); root.querySelectorAll('[data-gal-year]').forEach(x=>x.classList.toggle('active',x===btn)); if(state.galEmployer&&!state._galByE[state.galEmployer]) state.galEmployer=null; root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxy(); })); }
+   goYear(y); })); }
  // redraw the chart and the side panel after the career filter changes (bindGalaxy rebinds the new svg and panel)
- root.galRerender=()=>{const tmp=document.createElement('div'); tmp.innerHTML=galaxySvg(); root.querySelector('.gal-svg').replaceWith(tmp.firstChild); if(state.galEmployer&&!state._galByE[state.galEmployer]) state.galEmployer=null; tip.hidden=true; root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxy();};
+ root.galRerender=()=>{root.querySelector('.gal-svg').replaceWith(galaxySvg().node()); if(state.galEmployer&&!state._galByE[state.galEmployer]) state.galEmployer=null; tip.hidden=true; root.querySelector('#galInfo').innerHTML=galaxySide(); bindGalaxy();};
  bindGalaxySide(root); if(!root._play&&state.galEmployer) hi(state.galEmployer);
 }
 function bindGalaxySide(root){
@@ -1392,8 +1705,8 @@ function bindGalaxySide(root){
   b.addEventListener('click',()=>{ root.galCareerPreview(null); root.galFilter(state.galCareer===k?null:k); }); });
 }
 
-/* ---------- Page 10: Why do some careers open more doors? (the six careers in race order, each with its reasons) ----------
-   How many jobs open up each year (per 1,000 jobs, page 8 / page 9) depends on how fast the career grows and how often
+/* ---------- Page 13: Why do some careers open more doors? (the six careers in race order, each with its reasons) ----------
+   How many jobs open up each year (per 1,000 jobs, pages 11 and 12) depends on how fast the career grows and how often
    its people leave (retire, or switch to another occupation). One fellow at a time walks in and explains its career;
    the six careers (race order) are picked on the right.
    Sources (all 2025–35 unless noted):
@@ -1402,7 +1715,7 @@ function bindGalaxySide(root){
        rate = switch occupation): CIS managers 1.6 / 4.2 % (highest transfer rate of the six careers' jobs), software
        developers 1.4 / 2.9 (lowest exit rate), database admins & architects 1.8 / 2.7 (Data Eng: lowest transfer rate of the six);
      median ages: BLS Current Population Survey 2025, table 11b (software developers 38.6, the youngest). */
-const WHY_PAGE=11;   // 0-based index in render()'s list
+const WHY_PAGE=12;   // 0-based index in render()'s list
 const WHY_CARDS={
  'Data Science & Analytics':{head:'Data and AI demand is booming.',
   why:'Companies make more and more decisions with data and are building AI into their work, so data scientist jobs grow 35% by 2035, one of the fastest-growing jobs in the U.S.'},
@@ -1432,26 +1745,29 @@ function whySpeech(f){
 // a striped awning over a glass double door, and two potted plants.
 const WB2={W:300,H:360,DOOR:150};   // svg size; door centre x
 function whyBuildingSvg(f){
- const R=(x,y,w,h,cls,st='')=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"${st?` style="${st}"`:''}/>`;
- let s=`<svg viewBox="0 0 ${WB2.W} ${WB2.H}" width="${WB2.W}" height="${WB2.H}" shape-rendering="crispEdges" aria-hidden="true">`;
+ const R=(x,y,w,h,cls)=>({x,y,w,h,cls});
+ const svg=d3PixelSvg(`0 0 ${WB2.W} ${WB2.H}`,{w:WB2.W,h:WB2.H});
  // billboard on the roof
- s+=R(70,36,6,22,'wb3-ink')+R(224,36,6,22,'wb3-ink')+R(36,0,228,40,'wb3-board')+`<text class="wb3-name" x="150" y="27" text-anchor="middle">${esc(DOOR_SHORT[families.indexOf(f)])}</text>`;
+ d3Rects(svg,[R(70,36,6,22,'wb3-ink'),R(224,36,6,22,'wb3-ink'),R(36,0,228,40,'wb3-board')]);
+ svg.append('text').attr('class','wb3-name').attr('x',150).attr('y',27).attr('text-anchor','middle').text(DOOR_SHORT[families.indexOf(f)]);
+ const parts=[];
  // roof, side wall (depth), facade
- s+=R(0,56,296,14,'wb3-ink')+R(270,70,22,290,'wb3-side')+R(10,70,262,290,'wb3-wall');
+ parts.push(R(0,56,296,14,'wb3-ink'),R(270,70,22,290,'wb3-side'),R(10,70,262,290,'wb3-wall'));
  // windows: frame, pane (lit or dark; the pane is what lights up / goes dark), a glint and a sill
  for(let r=0;r<4;r++) for(let c=0;c<4;c++){ const x=26+c*60, y=86+r*48;
-  s+=R(x,y,40,32,'wb3-ink')+R(x+4,y+4,32,24,'wb2-win lit')+R(x+6,y+6,8,4,'wb3-glint')+R(x-3,y+32,46,4,'wb3-sill'); }
+  parts.push(R(x,y,40,32,'wb3-ink'),R(x+4,y+4,32,24,'wb2-win lit'),R(x+6,y+6,8,4,'wb3-glint'),R(x-3,y+32,46,4,'wb3-sill')); }
  // awning (career colour and white stripes) over a glass double door, plants either side
- for(let k=0;k<8;k++) s+=R(96+k*14,268,14,18,k%2?'wb3-stripe-w':'wb3-stripe');
- s+=R(94,266,116,3,'wb3-ink')+R(94,286,116,3,'wb3-ink');
- s+=R(116,292,68,68,'wb3-ink')+R(120,296,28,64,'wb3-glass')+R(152,296,28,64,'wb3-glass')+R(124,300,6,20,'wb3-glint')+R(156,300,6,20,'wb3-glint')+R(142,326,4,10,'wb3-ink')+R(154,326,4,10,'wb3-ink');
- [[56],[214]].forEach(([x])=>{ s+=R(x+4,320,22,18,'wb3-leaf')+R(x,328,30,14,'wb3-leaf2')+R(x+2,340,26,20,'wb3-pot')+R(x+2,340,26,3,'wb3-ink'); });
- return s+'</svg>';
+ for(let k=0;k<8;k++) parts.push(R(96+k*14,268,14,18,k%2?'wb3-stripe-w':'wb3-stripe'));
+ parts.push(R(94,266,116,3,'wb3-ink'),R(94,286,116,3,'wb3-ink'));
+ parts.push(R(116,292,68,68,'wb3-ink'),R(120,296,28,64,'wb3-glass'),R(152,296,28,64,'wb3-glass'),R(124,300,6,20,'wb3-glint'),R(156,300,6,20,'wb3-glint'),R(142,326,4,10,'wb3-ink'),R(154,326,4,10,'wb3-ink'));
+ [56,214].forEach(x=>parts.push(R(x+4,320,22,18,'wb3-leaf'),R(x,328,30,14,'wb3-leaf2'),R(x+2,340,26,20,'wb3-pot'),R(x+2,340,26,3,'wb3-ink')));
+ d3Rects(svg,parts);
+ return d3Slot(svg);
 }
 function renderWhy(){
  const rows=whyRows(), home=state.homeFamily||state.selectedFamily, pick=state.whyPick||home, m=meta[pick];
  // the career switch: the same chips as the other pages, in race order (#1 = most openings)
- const btns=rows.map((r,j)=>`<button type="button" data-why-f="${esc(r.f)}" class="${r.f===pick?'active':''}">#${j+1} ${esc(DOOR_SHORT[r.i])}${r.f===home?' · you':''}</button>`).join('');
+ const btns=rows.map((r,j)=>`<button type="button" data-why-f="${esc(r.f)}" class="${r.f===pick?'active':''}" title="${esc(shortName[r.f])}">#${j+1} ${esc(DOOR_SHORT[r.i])}${r.f===home?' · you':''}</button>`).join('');
  return `<section class="page piles-page why-page"><h1 class="px-title">Why do some careers open more doors?</h1><div class="wy-layout">`
   +`<div class="wy-stage" id="wyStage" style="--c:${careerColor(pick)}"><div class="ws-ground"></div><div class="wy-bld" id="wyBld">${whyBuildingSvg(pick)}</div>`
   +`<div class="wy-legend"><span><i class="in"></i>GOING IN: NEW HIRES</span><span><i class="out"></i>COMING OUT: PEOPLE WHO QUIT, RETIRE OR SWITCH CAREERS</span></div>`
@@ -1536,7 +1852,7 @@ function bindWhy(){
  stg.dataset.key=meta[cur].key;
  const t=++token; requestAnimationFrame(()=>{ if(alive()) enter(cur,t); });
 }
-// Page 10's story: from the race to the reasons
+// Page 13's story: from the race to the reasons
 function whyStoryHtml(){
  const rows=whyRows();
  return storyHtml(`Same race, different <mark>reasons</mark>.`,[
@@ -1544,7 +1860,7 @@ function whyStoryHtml(){
   `Two things decide how many jobs open up each year: how fast a career <b>grows</b>, and how often its people <b>leave</b>, to retire or to switch careers. Together, they show where demand is heading.`],
   `Guess: why does Software, the biggest career, open so few doors?`);
 }
-/* ---------- Page 11: You made it! Drag the key into the door; it opens onto your career summary (radar) ---------- */
+/* ---------- Page 14: You made it! Drag the key into the door; it opens onto your career summary (radar) ---------- */
 // One spoke per stop of the journey. Score = this career's value ÷ the highest of the six careers, so the outer ring is
 // the top career on that spoke. Every spoke is "more = more options", so a bigger shape = more options, not a better fit.
 // The spokes will change as the earlier pages settle: edit SUMMARY_AXES only (val = raw value, short = label on the chart,
@@ -1557,85 +1873,108 @@ const SUMMARY_AXES=[
  {stop:'Places',name:'Spread across states',
   val:f=>{const g=(DATA.geography[f]||[]).map(r=>r.employment||0).sort((a,b)=>b-a),t=g.reduce((s,x)=>s+x,0)||1;return 100*(1-g.slice(0,5).reduce((s,x)=>s+x,0)/t);},
   short:v=>Math.round(v)+'%', fmt:v=>`${Math.round(v)}% of its jobs are outside the top 5 states`},
- {stop:'Pay',name:'Median salary', val:f=>DATA.familyData[f].median, short:v=>money(v), fmt:v=>`${money(v)} median salary (2024 salary records)`},
+ // Workday (page 5): the share of people who work 40 hours a week or less (no overtime), from O*NET; more = more time outside work
+ {stop:'Workday',name:'No overtime',
+  val:f=>{const d=window.WORK_FEEL&&WORK_FEEL.families[f]; return d?d.hours[0]+d.hours[1]:0;},
+  short:v=>Math.round(v)+'%', fmt:v=>`${Math.round(v)} of 100 work 40 hours a week or less`},
+ {stop:'Pay',name:'Median salary', val:f=>DATA.familyData[f].median, short:v=>money(v), fmt:v=>`${money(v)} median salary`},
  {stop:'Industries',name:'Industry reach',
   val:f=>{const d=window.OEWS_IND&&OEWS_IND.data[2025]; if(!d) return 0; const e=Object.values(d).map(x=>(x&&x[f]&&x[f].emp)||0),t=e.reduce((s,x)=>s+x,0)||1; return e.filter(x=>x/t>=.02).length;},
   short:v=>String(v), fmt:v=>`${v} industries each employ 2%+ of its workers`},
- // Levels (pages 8-9): the share of the career's salary records at Entry level, i.e. room for newcomers (more = more options)
+ // Levels (pages 9-10): the share of the career's salary records at Entry level, i.e. room for newcomers (more = more options)
  {stop:'Levels',name:'Room for newcomers',
   val:f=>{const e=(DATA.familyData[f].experience||[]).find(x=>x.code==='EN'); return e?e.share:0;},
   short:v=>Math.round(v)+'%', fmt:v=>`${Math.round(v)} of every 100 salary records are Entry level`},
  {stop:'2035',name:'Job growth', val:f=>DATA.blsFamily[f].growth, short:v=>'+'+Math.round(v)+'%', fmt:v=>`+${Math.round(v)}% more jobs by 2035`},
  {stop:'2035',name:'Openings', val:f=>DATA.blsFamily[f].openingsPer1000, short:v=>Math.round(v)+'/1k', fmt:v=>`${Math.round(v)} openings a year for every 1,000 jobs`}
 ];
-const UNLOCK_PAGE=12;   // 0-based index of this page in render()'s list
+const UNLOCK_PAGE=13;   // 0-based index of this page in render()'s list
 function summaryScores(f){return SUMMARY_AXES.map(a=>{const v=a.val(f),max=Math.max(...families.map(g=>a.val(g)))||1;return {a,v,s:Math.max(0,v)/max};});}
 function summaryRadarSvg(grow){
  const f=state.selectedFamily, cmp=state.summaryCompare, W=900,H=600,cx=450,cy=300,R=185,n=SUMMARY_AXES.length;
- const ang=i=>-Math.PI/2+i*2*Math.PI/n, pt=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r], P=a=>a.map(v=>v.toFixed(1)).join(',');
- const poly=(g,cls)=>`<polygon class="${cls}" style="--c:${careerColor(g)}" points="${summaryScores(g).map((o,i)=>P(pt(i,R*o.s))).join(' ')}"/>`;
- let s=`<svg class="sum-radar" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Radar chart: ${esc(shortName[f])} on ${n} measures, each compared with the top career of the six">`;
- [.25,.5,.75,1].forEach(q=>{s+=`<polygon class="sum-ring${q===1?' outer':''}" points="${SUMMARY_AXES.map((_,i)=>P(pt(i,R*q))).join(' ')}"/>`;});
- SUMMARY_AXES.forEach((_,i)=>{s+=`<line class="sum-spoke" x1="${cx}" y1="${cy}" x2="${pt(i,R)[0].toFixed(1)}" y2="${pt(i,R)[1].toFixed(1)}"/>`;});
- if(cmp&&cmp!==f) s+=poly(cmp,'sum-shape cmp');
- s+=`<g class="${grow?'sum-grow':''}" style="transform-origin:${cx}px ${cy}px">${poly(f,'sum-shape me')}`;
- summaryScores(f).forEach((o,i)=>{const [x,y]=pt(i,R*o.s); s+=`<rect class="sum-pt" x="${(x-7).toFixed(1)}" y="${(y-7).toFixed(1)}" width="14" height="14"><title>${esc(o.a.stop)} · ${esc(o.a.name)}: ${esc(o.a.short(o.v))} (${Math.round(o.s*100)} of 100)</title></rect>`;});
- s+='</g>';
- summaryScores(f).forEach((o,i)=>{const [x,y]=pt(i,R+40), c=Math.cos(ang(i)), anchor=Math.abs(c)<.2?'middle':c>0?'start':'end', y0=y+(Math.sin(ang(i))<-.5?-30:Math.sin(ang(i))>.5?14:-8);
-  s+=`<text class="sum-lab" x="${x.toFixed(1)}" y="${y0.toFixed(1)}" text-anchor="${anchor}"><tspan class="sum-lab-stop">${esc(o.a.stop)} · </tspan><tspan class="sum-lab-name">${esc(o.a.name)}</tspan><tspan class="sum-lab-val" x="${x.toFixed(1)}" dy="30">${esc(o.a.short(o.v))}</tspan></text>`;});
- return s+'</svg>';
+ // spoke i points at angle i·360°/n, clockwise from 12 o'clock (d3.pointRadial); a score s in 0..1 sits at radius R·s
+ const ang=i=>-Math.PI/2+i*2*Math.PI/n, pt=(i,r)=>{ const [x,y]=d3.pointRadial(i*2*Math.PI/n,r); return [cx+x,cy+y]; }, P=a=>a.map(v=>v.toFixed(1)).join(',');
+ const rScale=d3.scaleLinear().domain([0,1]).range([0,R]);
+ const shape=g=>summaryScores(g).map((o,i)=>P(pt(i,rScale(o.s)))).join(' ');
+ const svg=d3.create('svg').attr('class','sum-radar').attr('viewBox',`0 0 ${W} ${H}`).attr('preserveAspectRatio','xMidYMid meet').attr('role','img')
+  .attr('aria-label',`Radar chart: ${shortName[f]} on ${n} measures, each compared with the top career of the six`);
+ svg.selectAll('polygon.sum-ring').data([.25,.5,.75,1]).join('polygon').attr('class',q=>`sum-ring${q===1?' outer':''}`).attr('points',q=>SUMMARY_AXES.map((_,i)=>P(pt(i,rScale(q)))).join(' '));
+ svg.selectAll('line.sum-spoke').data(SUMMARY_AXES).join('line').attr('class','sum-spoke').attr('x1',cx).attr('y1',cy).attr('x2',(_,i)=>pt(i,R)[0].toFixed(1)).attr('y2',(_,i)=>pt(i,R)[1].toFixed(1));
+ if(cmp&&cmp!==f) svg.append('polygon').attr('class','sum-shape cmp').style('--c',careerColor(cmp)).attr('points',shape(cmp));
+ const me=svg.append('g').attr('class',grow?'sum-grow':'').style('transform-origin',`${cx}px ${cy}px`);
+ me.append('polygon').attr('class','sum-shape me').style('--c',careerColor(f)).attr('points',shape(f));
+ me.selectAll('rect').data(summaryScores(f)).join('rect').attr('class','sum-pt')
+  .attr('x',(o,i)=>(pt(i,rScale(o.s))[0]-7).toFixed(1)).attr('y',(o,i)=>(pt(i,rScale(o.s))[1]-7).toFixed(1)).attr('width',14).attr('height',14)
+  .append('title').text(o=>`${o.a.stop} · ${o.a.name}: ${o.a.short(o.v)} (${Math.round(o.s*100)} of 100)`);
+ svg.selectAll('text.sum-lab').data(summaryScores(f)).join('text').attr('class','sum-lab').each(function(o,i){
+  const [x,y]=pt(i,R+40), c=Math.cos(ang(i)), anchor=Math.abs(c)<.2?'middle':c>0?'start':'end', y0=y+(Math.sin(ang(i))<-.5?-30:Math.sin(ang(i))>.5?14:-8);
+  const t=d3.select(this).attr('x',x.toFixed(1)).attr('y',y0.toFixed(1)).attr('text-anchor',anchor);
+  t.append('tspan').attr('class','sum-lab-stop').text(`${o.a.stop} · `);
+  t.append('tspan').attr('class','sum-lab-name').text(o.a.name);
+  t.append('tspan').attr('class','sum-lab-val').attr('x',x.toFixed(1)).attr('dy',30).text(o.a.short(o.v)); });
+ return svg;
 }
 function summarySideHtml(){
  const f=state.selectedFamily, cmp=state.summaryCompare;
  const rows=summaryScores(f).map(o=>`<div class="sum-row"><span class="sum-chip">${esc(o.a.stop)}</span><span class="sum-txt">${esc(o.a.fmt(o.v,f))}</span></div>`).join('');
- const btns=families.filter(g=>g!==f).map(g=>`<button data-sum-cmp="${esc(g)}" class="${cmp===g?'active':''}" style="--c:${careerColor(g)}">${esc(shortName[g])}</button>`).join('');
+ const btns=families.filter(g=>g!==f).map(g=>`<button data-sum-cmp="${esc(g)}" class="${cmp===g?'active':''}" style="--c:${careerColor(g)}" title="${esc(shortName[g])}">${esc(careerShort(g))}</button>`).join('');
  return `<div class="px-side-title">${esc(meta[f].name)}'s summary · ${esc(shortName[f])}</div>${rows}<h3>Compare with another career</h3><div class="family-switch sum-cmp">${btns}</div><p class="sum-note">Each spoke = this career's value ÷ the highest of the six careers, so the outer ring is the top career on that spoke. A bigger shape means more options, not a better fit.</p>`;
 }
 function summaryHtml(grow){
- return `<div class="sum-layout"><div class="sum-card"><div class="sum-stamp">★ LEVEL CLEAR ★</div><div class="sum-radar-wrap" id="sumRadar">${summaryRadarSvg(grow)}</div><div class="sum-ring-note">OUTER RING = THE TOP CAREER OF THE SIX</div></div><aside class="px-side" id="sumSide">${summarySideHtml()}</aside></div>`;
+ return `<div class="sum-layout"><div class="sum-card"><div class="sum-stamp">★ LEVEL CLEAR ★</div><div class="sum-radar-wrap" id="sumRadar">${d3Slot(summaryRadarSvg(grow))}</div><div class="sum-ring-note">OUTER RING = THE TOP CAREER OF THE SIX</div></div><aside class="px-side" id="sumSide">${summarySideHtml()}</aside></div>`;
 }
 // pixel art: a wooden door (26 x 45 cells; hinged on the right, so the keyhole plate is on the left) and a gold key
 // (24 x 9 cells, tip on the right)
 function doorPanelSvg(){
- const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, ink='#2b2140';
- return `<svg viewBox="0 0 26 45" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">`
-  +R(0,0,26,45,ink)+R(1,1,24,44,'#c98b4a')+R(1,1,24,1,'#e3ad70')+R(1,1,1,44,'#e3ad70')
-  +R(9,4,14,16,ink)+R(10,5,12,14,'#a96d33')+R(10,5,12,1,'#8a5526')
-  +R(9,24,14,18,ink)+R(10,25,12,16,'#a96d33')+R(10,25,12,1,'#8a5526')
-  +R(1,20,7,10,ink)+R(2,21,5,8,'#f2c94c')+R(2,21,5,1,'#fff1b0')+R(3.5,23,2,2,ink)+R(4,25,1,2,ink)+'</svg>';
+ const R=(x,y,w,h,fill)=>({x,y,w,h,fill}), ink='#2b2140';
+ const svg=d3PixelSvg('0 0 26 45',{par:'none'});
+ d3Rects(svg,[R(0,0,26,45,ink),R(1,1,24,44,'#c98b4a'),R(1,1,24,1,'#e3ad70'),R(1,1,1,44,'#e3ad70'),
+  R(9,4,14,16,ink),R(10,5,12,14,'#a96d33'),R(10,5,12,1,'#8a5526'),
+  R(9,24,14,18,ink),R(10,25,12,16,'#a96d33'),R(10,25,12,1,'#8a5526'),
+  R(1,20,7,10,ink),R(2,21,5,8,'#f2c94c'),R(2,21,5,1,'#fff1b0'),R(3.5,23,2,2,ink),R(4,25,1,2,ink)]);
+ return d3Slot(svg);
 }
 function keySvg(){
  const map=['..XXXXX.................','.XGGGGGX................','XGGXXXGGXXXXXXXXXXXXXXX.','XGX...XGGGGGGGGGGGGGGGGX','XGX...XGDDDDDDDDDDDDDDDX','XGGXXXGGXXXXXXXXXGGXGGXX','.XGGGGGX........XGGXGGX.','..XXXXX.........XDDXDDX.','................XXXXXXX.'];
- const col={X:'#2b2140',G:'#f2c94c',D:'#c9962e'}; let r='';
- map.forEach((row,y)=>[...row].forEach((ch,x)=>{if(col[ch]) r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[ch]}"/>`;}));
- return `<svg viewBox="0 0 24 9" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+ const col={X:'#2b2140',G:'#f2c94c',D:'#c9962e'}, cells=[];
+ map.forEach((row,y)=>[...row].forEach((ch,x)=>{if(col[ch]) cells.push({x,y,w:1.02,h:1.02,fill:col[ch]});}));
+ const svg=d3PixelSvg('0 0 24 9'); d3Rects(svg,cells);
+ return d3Slot(svg);
 }
 // The door scene uses the same parts as the company buildings on "Why do some careers open more doors?" (wb3-* colours in
 // the career's colour): the ground floor of the career's building, with the job title on the roof sign, lit windows, a
 // striped awning and plants by the door. The wooden door (.key-door) sits in the opening at x 190-410, y 100-400.
 function keyFacadeSvg(f){
- const R=(x,y,w,h,cls)=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
- let s=`<svg viewBox="0 0 600 400" width="600" height="400" shape-rendering="crispEdges" aria-hidden="true">`;
+ const R=(x,y,w,h,cls)=>({x,y,w,h,cls});
+ const svg=d3PixelSvg('0 0 600 400',{w:600,h:400});
  // roof sign with the job title, on two posts
- s+=R(196,40,6,22,'wb3-ink')+R(398,40,6,22,'wb3-ink')+R(90,0,420,44,'wb3-board')+`<text class="wb3-name kf-name" x="300" y="29" text-anchor="middle">${esc(WELCOME[f].role.toUpperCase())}</text>`;
+ d3Rects(svg,[R(196,40,6,22,'wb3-ink'),R(398,40,6,22,'wb3-ink'),R(90,0,420,44,'wb3-board')]);
+ svg.append('text').attr('class','wb3-name kf-name').attr('x',300).attr('y',29).attr('text-anchor','middle').text(WELCOME[f].role.toUpperCase());
+ const parts=[];
  // roof, side wall (depth), facade
- s+=R(0,60,600,14,'wb3-ink')+R(574,74,22,326,'wb3-side')+R(8,74,566,326,'wb3-wall');
+ parts.push(R(0,60,600,14,'wb3-ink'),R(574,74,22,326,'wb3-side'),R(8,74,566,326,'wb3-wall'));
  // two columns of lit windows on each side of the door
- [42,112,440,510].forEach(x=>[104,188].forEach(y=>{ s+=R(x,y,48,38,'wb3-ink')+R(x+4,y+4,40,30,'wb2-win lit')+R(x+6,y+6,10,5,'wb3-glint')+R(x-3,y+38,54,4,'wb3-sill'); }));
+ [42,112,440,510].forEach(x=>[104,188].forEach(y=>parts.push(R(x,y,48,38,'wb3-ink'),R(x+4,y+4,40,30,'wb2-win lit'),R(x+6,y+6,10,5,'wb3-glint'),R(x-3,y+38,54,4,'wb3-sill'))));
  // striped awning over the door, the doorway, and a plant on each side
- for(let k=0;k<13;k++) s+=R(170+k*20,78,20,18,k%2?'wb3-stripe-w':'wb3-stripe');
- s+=R(168,76,264,3,'wb3-ink')+R(168,96,264,3,'wb3-ink')+R(186,100,228,300,'wb3-ink');
- [140,430].forEach(x=>{ s+=R(x+4,348,22,18,'wb3-leaf')+R(x,356,30,14,'wb3-leaf2')+R(x+2,370,26,30,'wb3-pot')+R(x+2,370,26,3,'wb3-ink'); });
- return s+'</svg>';
+ for(let k=0;k<13;k++) parts.push(R(170+k*20,78,20,18,k%2?'wb3-stripe-w':'wb3-stripe'));
+ parts.push(R(168,76,264,3,'wb3-ink'),R(168,96,264,3,'wb3-ink'),R(186,100,228,300,'wb3-ink'));
+ [140,430].forEach(x=>parts.push(R(x+4,348,22,18,'wb3-leaf'),R(x,356,30,14,'wb3-leaf2'),R(x+2,370,26,30,'wb3-pot'),R(x+2,370,26,3,'wb3-ink')));
+ d3Rects(svg,parts);
+ return d3Slot(svg);
 }
 // The journey so far: the same path as "The journey ahead" on the welcome page, every stop ticked except the last one
 // (Summary), which is locked: that lock is this door.
+// The tick and the padlock are 8×8 pixel icons drawn with D3 (one svg per stop).
+function kjIconSvg(locked){
+ const svg=d3PixelSvg('0 0 8 8',{cls:locked?'kj-lk':'kj-ck'});
+ if(locked){ svg.append('path').attr('d','M2 0h4v1h-4z M1 1h1v3h-1z M6 1h1v3h-1z M0 4h8v4h-8z'); svg.append('path').attr('class','kj-hole').attr('d','M3 5h2v2h-2z'); }
+ else svg.append('path').attr('d','M6 1h2v1h-2z M5 2h2v1h-2z M4 3h2v1h-2z M0 4h2v1h-2z M3 4h2v1h-2z M1 5h3v1h-3z M2 6h1v1h-1z');
+ return d3Slot(svg);
+}
 function keyJourneyHtml(){
- const ck=`<svg class="kj-ck" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 1h2v1h-2z M5 2h2v1h-2z M4 3h2v1h-2z M0 4h2v1h-2z M3 4h2v1h-2z M1 5h3v1h-3z M2 6h1v1h-1z"/></svg>`;
- const lk=`<svg class="kj-lk" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h4v1h-4z M1 1h1v3h-1z M6 1h1v3h-1z M0 4h8v4h-8z"/><path class="kj-hole" d="M3 5h2v2h-2z"/></svg>`;
  const stops=JOURNEY.map(([t],i)=>{ const last=i===JOURNEY.length-1;
-  return `<li class="${last?'lock':''}" style="--d:${(.15+i*.08).toFixed(2)}s"><span class="wj-n">${last?lk:ck}</span><b>${esc(t)}</b></li>`; }).join('');
- return `<div class="kj" id="keyJourney"><div class="wj-title">The journey so far</div><ol class="wj-path kj-path">${stops}</ol></div>`;
+  return `<li class="${last?'lock':''}" style="--d:${(.15+i*.08).toFixed(2)}s"><span class="wj-n">${kjIconSvg(last)}</span><b>${esc(t)}</b></li>`; }).join('');
+ return `<div class="kj" id="keyJourney"><div class="wj-title">The journey so far</div><ol class="wj-path kj-path" style="--n:${JOURNEY.length}">${stops}</ol></div>`;
 }
 function keyDoorHtml(){
  const f=state.homeFamily||state.selectedFamily, m=meta[state.selectedFamily], role=WELCOME[f].role;
@@ -1643,9 +1982,18 @@ function keyDoorHtml(){
   +`<div class="key-bld">${keyFacadeSvg(f)}</div>`
   +`<div class="key-door" id="keyDoor"><div class="kd-light"></div><div class="kd-panel" id="kdPanel">${doorPanelSvg()}<div class="kd-lock"></div></div></div><div class="key-mat"></div>`
   +`<div class="key-fellow" id="keyFellow"><img src="assets/fellows/${m.key}-idle.webp" alt="${esc(m.name)}"></div>`
-  +`<div class="key-bubble">We cleared all six stops! This door leads to your career as a <b>${esc(role)}</b>. Here's your key: unlock it!</div>`
+  +`<div class="key-bubble">We cleared all ${['zero','one','two','three','four','five','six','seven','eight','nine','ten'][JOURNEY.length-1]||JOURNEY.length-1} stops! This door leads to your career as a <b>${esc(role)}</b>. Here's your key: unlock it!</div>`
   +`<button type="button" class="key-key kk-wait" id="keyKey" aria-label="Use the key to open the door">${keySvg()}</button>`
-  +`<div class="key-hint" id="keyHint" aria-hidden="true"><svg viewBox="0 0 250 80" width="250" height="80"><path class="kh-line" d="M4 17 Q 100 70 222 66"/><path class="kh-head" d="M238 66 L224 59 L224 73 Z"/></svg><span>DRAG ME</span></div></div>`;
+  +`<div class="key-hint" id="keyHint" aria-hidden="true">${keyHintSvg()}<span>DRAG ME</span></div></div>`;
+}
+// the dashed "drag me" arrow from the key to the lock: a curve and an arrowhead (d3.path)
+function keyHintSvg(){
+ const svg=d3.create('svg').attr('viewBox','0 0 250 80').attr('width',250).attr('height',80);
+ const line=d3.path(); line.moveTo(4,17); line.quadraticCurveTo(100,70,222,66);
+ const head=d3.path(); head.moveTo(238,66); head.lineTo(224,59); head.lineTo(224,73); head.closePath();
+ svg.append('path').attr('class','kh-line').attr('d',line.toString());
+ svg.append('path').attr('class','kh-head').attr('d',head.toString());
+ return d3Slot(svg);
 }
 function renderUnlock(){
  return `<section class="page piles-page unlock-page" style="--c:${careerColor(state.selectedFamily)}"><h1 class="px-title">You made it! Unlock your summary</h1><div class="unlock-body" id="unlockBody">${state.unlocked?summaryHtml(false):keyDoorHtml()}</div>${nav({hideNext:!state.unlocked})}</section>`;
@@ -1655,7 +2003,7 @@ function bindUnlock(){
  const body=root.querySelector('#unlockBody'), next=root.querySelector('.navbar [data-nav="next"]'), alive=()=>document.body.contains(root);
  const bindSummary=()=>body.querySelectorAll('[data-sum-cmp]').forEach(b=>b.addEventListener('click',()=>{
   state.summaryCompare=state.summaryCompare===b.dataset.sumCmp?null:b.dataset.sumCmp;
-  body.querySelector('#sumRadar').innerHTML=summaryRadarSvg(false); body.querySelector('#sumSide').innerHTML=summarySideHtml(); bindSummary(); }));
+  body.querySelector('#sumRadar').replaceChildren(summaryRadarSvg(false).node()); body.querySelector('#sumSide').innerHTML=summarySideHtml(); bindSummary(); }));
  if(state.unlocked){ bindSummary(); return; }
  const scene=body.querySelector('#keyScene'), key=scene.querySelector('#keyKey'), door=scene.querySelector('#keyDoor'), lock=scene.querySelector('.kd-lock'),
   fellow=scene.querySelector('#keyFellow'), img=fellow.querySelector('img'), hint=scene.querySelector('#keyHint'), fkey=meta[state.selectedFamily].key;
@@ -1667,7 +2015,7 @@ function bindUnlock(){
  const near=()=>{const [c,d]=mid(lock); return [tip(),mid(key)].some(([a,b])=>Math.hypot(a-c,b-d)<70*stageScale());};
  let ox=0, oy=0, drag=null, busy=false;
  const later=(ms,fn)=>setTimeout(()=>{ if(alive()) fn(); },ms);
- // the journey so far: the six stops are ticked one by one, the locked last stop lights up, then the key pops out and
+ // the journey so far: the stops are ticked one by one, the locked last stop lights up, then the key pops out and
  // settles above the fellow's head (bobbing), and the dashed "drag me" arrow to the lock appears. Until then it is hidden.
  const stops=[...scene.querySelectorAll('.kj-path li')], lockStop=stops[stops.length-1];
  const giveKey=()=>{ key.classList.remove('kk-wait'); lockStop.classList.add('ready');
@@ -1680,7 +2028,7 @@ function bindUnlock(){
  if(reduce){ stops.slice(0,-1).forEach(li=>li.classList.add('done')); giveKey(); }
  else { stops.slice(0,-1).forEach((li,k)=>later(700+k*260,()=>li.classList.add('done'))); later(700+(stops.length-1)*260+150,giveKey); }
  function reveal(){
-  state.unlocked=true; body.innerHTML=summaryHtml(!reduce); bindSummary();
+  state.unlocked=true; setHtml(body,summaryHtml(!reduce)); bindSummary();
   body.firstElementChild.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'}); if(next&&state.page<TOTAL-1) next.hidden=false;
  }
  function unlock(){
@@ -1716,25 +2064,27 @@ function bindUnlock(){
  key.addEventListener('pointerup',drop); key.addEventListener('pointercancel',drop);
  key.addEventListener('click',e=>{ if(e.detail===0) unlock(); });   // keyboard (Enter / Space)
 }
-/* ---------- Page 14: References, data and team (the last page, after the unlocked summary) ----------
-   Every dataset the 13 story pages use, what it is used for and on which pages, with a link; a few notes on reading the
+/* ---------- Page 15: References, data and team (the last page, after the unlocked summary) ----------
+   Every dataset the 14 story pages use, what it is used for and on which pages, with a link; a few notes on reading the
    numbers; and who made the site. TEAM holds the names: until it is filled in, the page shows a placeholder. */
 const TEAM=['Marco Ren','Helen Jin','Daniel Wei'];   // the team's names, in this order
 const REFS=[
- {name:'AI, ML & data salary records',by:'aijobs.net salary dataset · U.S. residents · work year 2024',use:'job titles, salaries, experience levels',pages:'3, 5–6, 8–9, 13',url:'https://aijobs.net/salaries/'},
- {name:'Occupational Employment and Wage Statistics (OEWS), state estimates',by:'U.S. Bureau of Labor Statistics · May 2025',use:'where the jobs are, state by state',pages:'4, 13',url:'https://www.bls.gov/oes/'},
- {name:'OEWS national industry-specific estimates',by:'U.S. Bureau of Labor Statistics · May 2015 – May 2025',use:'jobs and pay in each industry, year by year',pages:'7, 13',url:'https://www.bls.gov/oes/tables.htm'},
- {name:'Employment Projections 2025–35 (incl. Table 1.10)',by:'U.S. Bureau of Labor Statistics',use:'job growth, openings, people retiring or switching jobs',pages:'10–13',url:'https://www.bls.gov/emp/data/occupational-data.htm'},
- {name:'Employment Projections 2016–26 (archived, Table 1.10)',by:'U.S. Bureau of Labor Statistics',use:'job openings in the past ten years',pages:'11',url:'https://www.bls.gov/emp/data/projections-archive.htm'},
- {name:'Occupational Outlook Handbook, “Job Outlook”',by:'U.S. Bureau of Labor Statistics · 2025',use:'why each career is growing',pages:'12',url:'https://www.bls.gov/ooh/'},
- {name:'Current Population Survey, table 11b',by:'U.S. Bureau of Labor Statistics · 2025',use:'median age of the people in each job',pages:'12',url:'https://www.bls.gov/cps/cpsaat11b.htm'},
- {name:'O*NET OnLine',by:'U.S. Department of Labor',use:'role descriptions and the closest matching occupations',pages:'3',url:'https://www.onetonline.org/'}
+ {name:'AI, ML & data salary records',by:'aijobs.net salary dataset · U.S. residents · work year 2024',use:'job titles, salaries, experience levels',pages:'3, 6–7, 9–10, 14',url:'https://aijobs.net/salaries/'},
+ {name:'Occupational Employment and Wage Statistics (OEWS), state estimates',by:'U.S. Bureau of Labor Statistics · May 2024 and May 2025',use:'where the jobs are, state by state',pages:'4, 14',url:'https://www.bls.gov/oes/'},
+ {name:'Cartographic boundary file, states (1:20,000,000)',by:'U.S. Census Bureau · 2024',use:'the state outlines on the map',pages:'4',url:'https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html'},
+ {name:'OEWS national industry-specific estimates',by:'U.S. Bureau of Labor Statistics · May 2015 – May 2025',use:'jobs and pay in each industry, year by year',pages:'8, 14',url:'https://www.bls.gov/oes/tables.htm'},
+ {name:'Employment Projections 2025–35 (incl. Table 1.10)',by:'U.S. Bureau of Labor Statistics',use:'job growth, openings, people retiring or switching jobs',pages:'5, 11–14',url:'https://www.bls.gov/emp/data/occupational-data.htm'},
+ {name:'Employment Projections 2016–26 (archived, Table 1.10)',by:'U.S. Bureau of Labor Statistics',use:'job openings in the past ten years',pages:'12',url:'https://www.bls.gov/emp/data/projections-archive.htm'},
+ {name:'Occupational Outlook Handbook, “Job Outlook”',by:'U.S. Bureau of Labor Statistics · 2025',use:'why each career is growing',pages:'13',url:'https://www.bls.gov/ooh/'},
+ {name:'Current Population Survey, table 11b',by:'U.S. Bureau of Labor Statistics · 2025',use:'median age of the people in each job',pages:'13',url:'https://www.bls.gov/cps/cpsaat11b.htm'},
+ {name:'O*NET OnLine',by:'U.S. Department of Labor',use:'role descriptions and the closest matching occupations',pages:'3',url:'https://www.onetonline.org/'},
+ {name:'O*NET 31.0 Database, Work Context',by:'U.S. Department of Labor · National Center for O*NET Development',use:'work hours, deadlines and time with people',pages:'5, 14',url:'https://www.onetcenter.org/database.html'}
 ];
 const REF_NOTES=[
  'Pay figures are medians of the salary records. Shares of people (such as “21 of 100”) describe those records, not the whole U.S. workforce.',
- 'BLS has no machine-learning-engineer occupation, so on the map AI & ML adds an estimated share of Data Science jobs.',
  'OEWS is not designed for year-to-year comparison, and job codes changed in 2019–21, so small yearly moves may be noise.',
- 'Projections are BLS estimates for 2025–35, not promises about any one person’s job or salary.'
+ 'Projections are BLS estimates for 2025–35, not promises about any one person’s job or salary.',
+ 'Page 5 comes from small O*NET surveys (17–34 workers or job experts per occupation); AI & ML uses research scientists only.'
 ];
 function renderCredits(){
  const host=u=>u.replace(/^https:\/\/(www\.)?/,'').split('/')[0];
@@ -1748,18 +2098,18 @@ function renderCredits(){
   +`<div class="cr-card"><h2>HOW TO READ THE NUMBERS</h2><ul class="cr-notes">${REF_NOTES.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div></div>${nav({restart:true})}</section>`;
 }
 function render(opts){
- if(!DATA)return; nextHook=null; const pages=[renderCover,renderWelcome,renderTree,renderMap,renderSalaryGame,renderQuartiles,renderGalaxy,renderLevel,renderLvmap,renderRace,renderFlower,renderWhy,renderUnlock,renderCredits]; stage.innerHTML=state.storyOpen===state.page&&PAGE_STORIES[state.page]?storyPageHtml(state.page):pages[state.page](); updateSidePager(); introToken++; if(!(opts&&opts.intro&&playTitleIntro())) bind();
+ if(!DATA)return; nextHook=null; const pages=[renderCover,renderWelcome,renderTree,renderMap,renderFeel,renderSalaryGame,renderQuartiles,renderGalaxy,renderLevel,renderLvmap,renderRace,renderFlower,renderWhy,renderUnlock,renderCredits]; setHtml(stage,state.storyOpen===state.page&&PAGE_STORIES[state.page]?storyPageHtml(state.page):pages[state.page]()); updateSidePager(); introToken++; if(!(opts&&opts.intro&&playTitleIntro())) bind();
 }
 function bind(){
  if(window.bindCoverV16)window.bindCoverV16({stage,state,families,meta,shortName,esc,setPage,total:TOTAL});
  stage.querySelectorAll('[data-restart]').forEach(b=>b.addEventListener('click',restartStory));
  stage.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.disabled)return;const d=btn.dataset.nav;if(d==='next'&&state.storyOpen===state.page){openStoryPage();return;}if(d==='next'&&nextHook&&nextHook())return;setPage(state.page+(d==='next'?1:-1))}));
- stage.querySelectorAll('[data-family]').forEach(btn=>btn.addEventListener('click',async()=>{const f=btn.dataset.family;state.selectedFamily=f;state.flowerFamily=f;state.waterfallFamily=f;state.futureFamily=f;state.compareFamily=null;state.selectedRole=0;btn.animate([{transform:'translateY(-8px) scale(1)'},{transform:'translateY(-14px) scale(1.035)'},{transform:'translateY(-8px) scale(1)'}],{duration:300});await wait(210);setPage(2)}));
  fitPiles();
- stage.querySelectorAll('[data-role]').forEach(btn=>{const i=+btn.dataset.role;btn.addEventListener('click',()=>{if(i===state.selectedRole)return;const st=btn.querySelector('.pile-stack');if(st)st.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:260});updateTreeRole(i)})});
+ stage.querySelectorAll('[data-role]').forEach(btn=>{const i=+btn.dataset.role;btn.addEventListener('click',()=>{if(i===state.treeRole)return;const st=btn.querySelector('.pile-stack');if(st)st.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:260});updateTreeRole(i)})});
  bindTreeFamilyButtons();
  stage.querySelectorAll('[data-state]').forEach(p=>p.addEventListener('click',()=>updateMapState(p.dataset.state)));
  bindPlaceFall();
+ bindFeel();
  bindSalaryGame();
  bindRidge();
  bindLevel();
@@ -1769,26 +2119,17 @@ function bind(){
  bindGalaxy();
  bindWhy();
  bindUnlock();
- stage.querySelectorAll('[data-place-family]').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.placeFamily;if(f===state.selectedFamily)return;state.selectedFamily=f;state.flowerFamily=f;state.waterfallFamily=f;state.futureFamily=f;state.benchmarkFamily=f;state.compareFamily=null;state.selectedRole=0;render()}));
- stage.querySelectorAll('[data-map-mode]').forEach(b=>b.addEventListener('click',()=>updateMapMode(b.dataset.mapMode)));
- bindFlower();
-}
-function bindFlower(){
- const ws=stage.querySelector('#flowerWorkspace'); if(!ws)return;
- const petals=[...stage.querySelectorAll('[data-petal]')];
- petals.forEach(p=>p.addEventListener('click',()=>{
-   const f=p.dataset.petal;
-   if(state.flowerExpanded && f===state.flowerFamily){p.classList.remove('petal-flash');void p.offsetWidth;p.classList.add('petal-flash');return;}
-   state.flowerFamily=f;
-   petals.forEach(x=>x.classList.toggle('selected',x.dataset.petal===f));
-   const hp=stage.querySelector('#histPanel');
-   if(!state.flowerExpanded){state.flowerExpanded=true;ws.classList.add('expanded');hp.innerHTML=histPanelHtml(f);hp.animate([{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.75,.2,1)'});}
-   else{hp.animate([{opacity:1},{opacity:.15},{opacity:1}],{duration:330});hp.innerHTML=histPanelHtml(f);}
-   bindCloseHist();
+ // switching career on the map: the old colours first fade back to grey (with the legend), then the page re-renders and
+ // the new career's fellows drop in and light their states up, as on arrival
+ stage.querySelectorAll('[data-place-family]').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.placeFamily;if(f===state.selectedFamily)return;
+  const canvas=stage.querySelector('#placeCanvas'), go=()=>{state.selectedFamily=f;render()};
+  if(!canvas||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){go();return;}
+  if(canvas.classList.contains('fading')) return;   // already switching
+  stage.querySelectorAll('[data-place-family]').forEach(x=>x.classList.toggle('active',x===b));
+  const layer=canvas.querySelector('#placeFellows'); if(layer) layer.innerHTML='';   // fellows still falling disappear
+  canvas.classList.add('fading'); setTimeout(()=>{ if(document.body.contains(canvas)) go(); },900);
  }));
- bindCloseHist();
 }
-function bindCloseHist(){const c=stage.querySelector('#closeHist');if(!c)return;c.onclick=()=>{const ws=stage.querySelector('#flowerWorkspace');if(ws){ws.classList.remove('expanded');state.flowerExpanded=false;const hp=stage.querySelector('#histPanel');if(hp)hp.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(60px)'}],{duration:420})}}}
 window.__CAREER_TEST__={state,render,setPage,renderFlower,renderMap,renderTree};
 if(window.__STORY__){DATA=adjustAiGeography(window.__STORY__);render();}else{fetch('data/story.json').then(r=>{if(!r.ok)throw new Error('Could not load story data');return r.json()}).then(d=>{DATA=adjustAiGeography(d);render()}).catch(err=>{stage.innerHTML=`<div style="padding:50px;background:white;color:#222"><h1>Could not load the project data.</h1><p>${esc(err.message)}</p></div>`});}
 })();

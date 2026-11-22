@@ -1,22 +1,15 @@
 {
   "meta": {
-    "salaryScope": "U.S. resident salary observations from the supplied dataset, work year 2024; salary distribution pages retain the full observed salary range.",
+    "salaryScope": "Salary records from the aijobs.net salary data: U.S. residents, work year 2024, in the six careers.",
     "blsOutlook": "BLS Employment Projections 2025–2035",
-    "stateData": "BLS May 2025 OEWS state occupational employment/wage estimates",
-    "industryData": "BLS Occupational Outlook Handbook 2025 largest-employer shares for representative occupations",
-    "industryLimitation": "The packaged verified sources do not provide a full state × industry × occupation matrix. State selections show career concentration while industry bars remain national; the interface labels this limitation rather than fabricating a state-industry breakdown.",
-    "benchmark": "Pooled median from the same six-career salary sample is used for direct paycheck gaps. The BLS all-occupations 2025 median annual wage ($50,980) is shown only as a contextual reference, not mixed into the gap calculation.",
-    "salaryPooledMedian": 148000,
-    "blsAllOccupationsMedianAnnual": 50980,
+    "stateData": "BLS OEWS state occupational employment/wage estimates: May 2025 (BLS API) for Data Engineering & Architecture and Systems, Cloud & Security; May 2024 for the other four careers",
     "sources": {
-      "salary": "Supplied ai-jobs.net-based salary files in project data/original; filtered to U.S. residents, 2024.",
+      "salary": "https://aijobs.net/salaries/",
       "blsProjections": "https://www.bls.gov/emp/data/occupational-data.htm",
       "blsState": "https://www.bls.gov/oes/current/oessrcst.htm",
-      "blsIndustry": "https://www.bls.gov/ooh/",
-      "onet": "https://www.onetcenter.org/database.html"
+      "censusBoundaries": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
     },
-    "taxonomy": "Six master job families from the original cute prototype: Data Science & Analytics; AI & Machine Learning; Data Engineering & Architecture; Software Engineering; Systems, Cloud & Security; Data & Technology Management.",
-    "geographyNote": "State geography uses BLS OEWS state employment. Data Engineering & Architecture = 15-1242 + 15-1243 and Systems, Cloud & Security = 15-1211 + 15-1212 + 15-1241 + 15-1244 (May 2025, BLS API), matching the BLS family definitions used on the Future page; previously 15-1241 and 15-1244 had been counted under Data Engineering. Codes suppressed by BLS in a state are left out of that state's sum. Data & Technology Management uses 11-3021 computer and information systems managers; AI & ML (15-1221) is adjusted at load time, see References."
+    "geographyNote": "Jobs per state (page 4): BLS OEWS state employment summed over each career's occupations, each occupation counted in one career only. Data Engineering & Architecture = 15-1242 + 15-1243 and Systems, Cloud & Security = 15-1211 + 15-1212 + 15-1241 + 15-1244 (May 2025, BLS API); Data Science & Analytics = 15-2051 + 15-2041 + 15-2031, AI & Machine Learning = 15-1221, Software Engineering = 15-1251 + 15-1252 + 15-1253 and Data & Technology Management = 11-3021 (May 2024 state file). Codes suppressed by BLS in a state are left out of that state's sum."
   },
   "families": [
     "Data Science & Analytics",
@@ -35,568 +28,6 @@
       "q3": 170275,
       "p10": 68611.1,
       "p90": 220000,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 1.7142976539050518e-7
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 3.2914254779604937e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 5.971213809725045e-7
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 0.000001015432155313052
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 0.0000016053776188589556
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 0.0000023568561526698646
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 0.0000032265804267018037
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.000004146935901914551
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.00000504400574926795
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.000005854545381677281
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.000006530911105417895
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.000007037653287711247
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.000007350033697723107
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.000007458658229131671
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.000007379651050053851
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.000007163365589117522
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.0000068880109629929315
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.00000663273440386337
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.000006443180291261172
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.000006311931385829501
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.000006189272292101528
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.000006019438870901428
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.000005777642639952241
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.000005482396421133174
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000005175250589525712
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.000004883385499070426
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.000004596567232824419
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.0000042811637069489006
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000003921620030129185
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.0000035499063497292117
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.0000032262614740998467
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.0000029838985024231258
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.00000279862658273454
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.0000026183035175631362
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.0000024129240339820505
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.0000021892741202069967
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.000001970086742290912
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.0000017728918453675127
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000016026192922099386
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.0000014527957716219478
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.0000013126394268338322
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.0000011753414314401997
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.0000010408997375587627
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 9.136648393584787e-7
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 7.988652984018523e-7
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 7.001869382717955e-7
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 6.176403125854605e-7
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 5.463998841591976e-7
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 4.801263768631036e-7
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 4.179077975554731e-7
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 3.665553448843036e-7
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 3.331137716597343e-7
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 3.1523021962438086e-7
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 3.0133357129790614e-7
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 2.799332282345051e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 2.467723774750221e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 2.0503422970499827e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 1.6230443855463217e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 1.266013857341025e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 1.0232264565759393e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 8.901080569684885e-8
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 8.356618606778837e-8
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 8.233177329888924e-8
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 8.144808124157539e-8
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 7.767082062332201e-8
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 7.007057860537366e-8
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 6.02441150280659e-8
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 5.058938912326987e-8
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 4.2730449246304535e-8
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 3.707520770528478e-8
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 3.291899551336826e-8
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 2.8984720388294863e-8
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 2.4387833288307856e-8
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 1.921826996811496e-8
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 1.4353076601227707e-8
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 1.105664767595151e-8
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 1.0574859238890782e-8
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 1.333301710812282e-8
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 1.8065780933509397e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 2.2102270993578572e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 2.3205089932958987e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 2.1404552956045844e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 1.8862781518911284e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 1.7835308510396858e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 1.8641466120146698e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 1.9373874075822814e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 1.7723713692589355e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 1.3308757193723116e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 7.949063959477839e-9
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 3.726123297332528e-9
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 1.362804044413707e-9
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 3.879023868924768e-10
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 8.58255981404763e-11
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 1.4753135011389276e-11
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 1.9697805938315066e-12
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 2.0425276099932614e-13
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 1.6447943443344858e-14
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 1.0285803018098798e-15
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 4.9950838556368926e-17
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 1.8837490474057127e-18
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 5.516681627887284e-20
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 1.2546047090474581e-21
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 2.2156975864285732e-23
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 3.0785399294657758e-25
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 3.516510701455783e-25
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 2.365613652849392e-23
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 1.2472793734818594e-21
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 5.10690774317429e-20
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 1.6237770392024129e-18
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 4.009308873829827e-17
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 7.687566867802158e-16
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 1.144691224153383e-14
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 1.3236622220377192e-13
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 1.188716559333751e-12
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 8.291789091364087e-12
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 4.493925785431115e-11
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 1.893879449964789e-10
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 6.218149546709158e-10
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 1.5979653096177243e-9
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 3.249467204583979e-9
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 5.356254322041898e-9
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 7.493357320484148e-9
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 9.484812743310917e-9
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 1.1346049006121451e-8
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 1.2614799432506626e-8
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 1.2434790986815836e-8
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 1.0838564877367322e-8
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 9.325107968951267e-9
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 9.408638706490573e-9
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 1.0791372817073891e-8
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 1.1547653316836587e-8
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 1.0181607799429881e-8
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 7.0861522242200546e-9
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 3.846325088455935e-9
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 1.623082156502961e-9
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 5.320278989861975e-10
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 1.35436127433664e-10
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 2.6774215253703776e-11
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 4.110312454286334e-12
-        },
-        {
-          "salary": 800000,
-          "density": 4.900125148488549e-13
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -846,7 +277,9 @@
           "skills": [
             "Statistics",
             "Python / SQL",
-            "Experimentation"
+            "Experimentation",
+            "Machine learning",
+            "Data storytelling"
           ]
         },
         {
@@ -861,7 +294,9 @@
           "skills": [
             "SQL",
             "Data visualization",
-            "Business analysis"
+            "Business analysis",
+            "Excel",
+            "Descriptive statistics"
           ]
         },
         {
@@ -876,7 +311,9 @@
           "skills": [
             "SQL",
             "BI tools",
-            "Metric design"
+            "Metric design",
+            "Data visualization",
+            "Stakeholder communication"
           ]
         },
         {
@@ -891,7 +328,9 @@
           "skills": [
             "Data modeling",
             "Dashboarding",
-            "Stakeholder communication"
+            "Stakeholder communication",
+            "SQL",
+            "Data governance"
           ]
         },
         {
@@ -906,7 +345,9 @@
           "skills": [
             "SQL",
             "Data warehousing",
-            "BI engineering"
+            "BI engineering",
+            "ETL / ELT",
+            "Query performance tuning"
           ]
         },
         {
@@ -921,7 +362,9 @@
           "skills": [
             "Power BI / Tableau",
             "SQL",
-            "Reporting design"
+            "Reporting design",
+            "DAX / calculated measures",
+            "Data modeling"
           ]
         },
         {
@@ -936,7 +379,9 @@
           "skills": [
             "Requirements analysis",
             "Excel / SQL",
-            "Process mapping"
+            "Process mapping",
+            "Stakeholder interviews",
+            "Documentation"
           ]
         },
         {
@@ -951,7 +396,9 @@
           "skills": [
             "BI platforms",
             "DAX / SQL",
-            "Data modeling"
+            "Data modeling",
+            "Data visualization",
+            "Performance tuning"
           ]
         },
         {
@@ -966,7 +413,9 @@
           "skills": [
             "Analytics leadership",
             "Project prioritization",
-            "Communication"
+            "Communication",
+            "Analytical methods",
+            "Team coaching"
           ]
         },
         {
@@ -981,111 +430,12 @@
           "skills": [
             "Experimentation",
             "Causal inference",
-            "Decision modeling"
+            "Decision modeling",
+            "Statistics",
+            "Python / R"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 4740,
-          "q1": 89600,
-          "median": 126490,
-          "q3": 172807.5,
-          "p10": 68359.70000000001,
-          "p90": 222482,
-          "sample": [
-            21099,
-            52700,
-            60000,
-            65600,
-            70200,
-            75145,
-            79000,
-            82783,
-            86600,
-            90000,
-            94350,
-            97870,
-            101600,
-            106200,
-            110000,
-            114557,
-            119700,
-            124080,
-            128800,
-            132889,
-            137600,
-            142500,
-            147000,
-            152620,
-            159000,
-            165300,
-            171240,
-            177320,
-            185000,
-            195500,
-            204500,
-            216000,
-            230880,
-            250200,
-            285600,
-            750000
-          ]
-        },
-        "remote": {
-          "n": 1630,
-          "q1": 90000,
-          "median": 123000,
-          "q3": 163000,
-          "p10": 69862,
-          "p90": 210000,
-          "sample": [
-            21600,
-            51000,
-            61200,
-            67300,
-            72000,
-            75624,
-            80000,
-            85000,
-            88000,
-            90600,
-            95000,
-            97722,
-            100000,
-            104800,
-            107800,
-            112000,
-            116600,
-            120000,
-            125000,
-            129700,
-            134000,
-            137900,
-            142826,
-            146875,
-            151000,
-            157400,
-            162100,
-            168000,
-            175000,
-            183000,
-            195000,
-            203500,
-            217000,
-            236000,
-            260000,
-            720000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": -3490,
-        "ci": [
-          -8093.375,
-          617.0250000000009
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -1115,9 +465,7 @@
           "share": 2.651396297458425,
           "median": 175000
         }
-      ],
-      "salaryProgression": 83100,
-      "remotePct": 25.572638845309072
+      ]
     },
     "AI & Machine Learning": {
       "color": "#f4c8de",
@@ -1127,568 +475,6 @@
       "q3": 234000,
       "p10": 96200,
       "p90": 294000,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 1.667388922284165e-7
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 2.603302297704127e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 3.8123617025034654e-7
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 5.282480157612671e-7
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 6.991392283675631e-7
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 8.921495157218539e-7
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 0.0000011065669782093238
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.0000013418656207482054
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.000001596135491298314
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.0000018654364436104225
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.000002145150805531853
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.000002432593827505292
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.000002728710640702731
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.00000303718624257826
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.0000033613637806179703
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.0000037009983381780153
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.000004050576360899138
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.000004399293276968504
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.00000473175067229985
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.0000050291627927012685
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.000005272245756745148
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.000005446563914002043
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.000005548220288104168
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.000005585343299731879
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000005572725165408487
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.000005522774716059467
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.0000054399903313088555
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.0000053234971341423955
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000005174748897865477
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.000005002583043824537
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.0000048204487616341615
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.000004638270673944685
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.000004456660087087854
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.0000042691414054694634
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.000004070825707849549
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.000003866210823675799
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.000003669363332595898
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.000003495712511602836
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000033510194152837882
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.0000032252517445886215
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.000003096073731666301
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.000002940649848371803
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.0000027490363524510734
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 0.0000025308614316133367
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 0.0000023106925799814376
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 0.000002114616304927332
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 0.000001956358644108724
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 0.0000018313981582013904
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 0.0000017218785496469616
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 0.0000016081626267781627
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 0.0000014795801558497779
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 0.0000013387663432543763
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 0.0000011985769110253966
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 0.0000010745030793756192
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 9.769675605547015e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 9.070026987443096e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 8.56668177616152e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 8.132534797579647e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 7.647541281637416e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 7.039936570779927e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 6.300423296649071e-7
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 5.472424103369091e-7
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 4.630126865646252e-7
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 3.8545475297710643e-7
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 3.213031994959076e-7
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 2.744951169634348e-7
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 2.455183029916049e-7
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 2.315543082891889e-7
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 2.2732509599301945e-7
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 2.2651204970747845e-7
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 2.2347571107915422e-7
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 2.1473251506780703e-7
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 1.9955549544119396e-7
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 1.7944577634261497e-7
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 1.5687890536581694e-7
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 1.3412231118472063e-7
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 1.1271706267531797e-7
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 9.363205594125165e-8
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 7.764936848448826e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 6.553908503306358e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 5.790167875454418e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 5.4848973800827695e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 5.5764560584126046e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 5.929580639489659e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 6.362483922120044e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 6.697868008082678e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 6.821972288607567e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 6.723513281283342e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 6.486699343937105e-8
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 6.238058021943998e-8
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 6.078670454388249e-8
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 6.041047866757121e-8
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 6.08552605494566e-8
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 6.122452237477135e-8
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 6.04300351630648e-8
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 5.756773681641378e-8
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 5.237616889206379e-8
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 4.560569432562053e-8
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 3.8974885689682664e-8
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 3.4543543671514755e-8
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 3.3726777396634076e-8
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 3.648659449833324e-8
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 4.120686271452453e-8
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 4.5383535346240565e-8
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 4.677135182541734e-8
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 4.4341067351602805e-8
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 3.8536611962496046e-8
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 3.079759913140283e-8
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 2.276121276351089e-8
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 1.5643311287467745e-8
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 1.003146741768959e-8
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 6.000686376116956e-9
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 3.3364505998347324e-9
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 1.7189917004574764e-9
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 8.372316234729954e-10
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 4.5778075270755594e-10
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 4.760170260016047e-10
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 9.596773553819335e-10
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 2.1722080473421654e-9
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 4.531104317147503e-9
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 8.439665780793664e-9
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 1.3981422179646374e-8
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 2.0602568531682277e-8
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 2.7035680159863203e-8
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 3.166533003428247e-8
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 3.323993589250944e-8
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 3.150200973561529e-8
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 2.7283746391574576e-8
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 2.1994347786090508e-8
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 1.688713086347479e-8
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 1.2609151377236952e-8
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 9.230750490380422e-9
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 6.56174868608283e-9
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 4.433188128162102e-9
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 2.782475747760035e-9
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 1.5938718134808534e-9
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 8.236010888055163e-10
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 3.8124283298969177e-10
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 1.5747116893728022e-10
-        },
-        {
-          "salary": 800000,
-          "density": 5.791332377854874e-11
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -1938,7 +724,9 @@
           "skills": [
             "Machine learning",
             "Python",
-            "ML systems"
+            "ML systems",
+            "Model deployment",
+            "Cloud / containers"
           ]
         },
         {
@@ -1953,7 +741,9 @@
           "skills": [
             "Research methods",
             "Deep learning",
-            "Experimental design"
+            "Experimental design",
+            "Mathematics",
+            "Scientific writing"
           ]
         },
         {
@@ -1968,7 +758,9 @@
           "skills": [
             "Python",
             "Distributed systems",
-            "ML experimentation"
+            "ML experimentation",
+            "PyTorch / JAX",
+            "GPU training"
           ]
         },
         {
@@ -1983,7 +775,9 @@
           "skills": [
             "LLM / ML APIs",
             "Python",
-            "Evaluation"
+            "Evaluation",
+            "Prompt engineering",
+            "Software engineering"
           ]
         },
         {
@@ -1998,7 +792,9 @@
           "skills": [
             "Applied ML",
             "Statistics",
-            "Experimentation"
+            "Experimentation",
+            "Python",
+            "Problem framing"
           ]
         },
         {
@@ -2013,7 +809,9 @@
           "skills": [
             "Research synthesis",
             "Data analysis",
-            "Technical writing"
+            "Technical writing",
+            "Literature review",
+            "Data visualization"
           ]
         },
         {
@@ -2028,7 +826,9 @@
           "skills": [
             "Machine learning",
             "Statistics",
-            "Model evaluation"
+            "Model evaluation",
+            "Python",
+            "Deep learning"
           ]
         },
         {
@@ -2043,7 +843,9 @@
           "skills": [
             "AI architecture",
             "Cloud platforms",
-            "System design"
+            "System design",
+            "MLOps",
+            "Security & governance"
           ]
         },
         {
@@ -2058,7 +860,9 @@
           "skills": [
             "Deep learning",
             "Research coding",
-            "Benchmarking"
+            "Benchmarking",
+            "Mathematics",
+            "Research writing"
           ]
         },
         {
@@ -2073,111 +877,12 @@
           "skills": [
             "MLOps",
             "Cloud / containers",
-            "Observability"
+            "Observability",
+            "CI/CD",
+            "Python"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 3128,
-          "q1": 130331.25,
-          "median": 175000,
-          "q3": 235680,
-          "p10": 96026.6,
-          "p90": 296580.0000000001,
-          "sample": [
-            25000,
-            64000,
-            79300,
-            90000,
-            99200,
-            108000,
-            114000,
-            120000,
-            126277,
-            132400,
-            137100,
-            141000,
-            145300,
-            150700,
-            157679,
-            162000,
-            168000,
-            172500,
-            177100,
-            183000,
-            189473,
-            197400,
-            202400,
-            209169,
-            215000,
-            223100,
-            234062,
-            240960,
-            250200,
-            259000,
-            273451,
-            290000,
-            303400,
-            337250,
-            372900,
-            750000
-          ]
-        },
-        "remote": {
-          "n": 697,
-          "q1": 130000,
-          "median": 170500,
-          "q3": 220900,
-          "p10": 97244.40000000001,
-          "p90": 277599.9999999999,
-          "sample": [
-            32000,
-            68405,
-            81075,
-            92000,
-            103275,
-            110000,
-            117000,
-            120000,
-            127330,
-            132400,
-            138400,
-            141500,
-            147000,
-            150000,
-            156300,
-            160000,
-            165000,
-            169000,
-            174900,
-            180000,
-            184000,
-            190000,
-            195000,
-            200000,
-            206690,
-            212200,
-            220000,
-            228800,
-            239600,
-            250000,
-            257250,
-            267700,
-            284400,
-            300000,
-            327200,
-            500000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": -4500,
-        "ci": [
-          -11240,
-          3861.1750000000025
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -2207,9 +912,7 @@
           "share": 1.9074993467467989,
           "median": 218860
         }
-      ],
-      "salaryProgression": 94055,
-      "remotePct": 18.21269924222629
+      ]
     },
     "Data Engineering & Architecture": {
       "color": "#bfe4f6",
@@ -2219,568 +922,6 @@
       "q3": 196900,
       "p10": 84533,
       "p90": 245090,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 1.2663936099183178e-7
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 1.937097456704831e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 2.915054763630217e-7
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 4.394919796691316e-7
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 6.611451937092587e-7
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 9.768109892873058e-7
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 0.0000013963073557339576
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.000001913601698168332
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.000002505459323437539
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.000003135544895255087
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.0000037624029516260293
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.000004346571867431208
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.000004854744732129867
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.000005264667632571495
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.000005572714618348879
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.000005797038627024058
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.000005968059182045021
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.0000061104195352655484
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.000006230170955486464
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.000006314818791104162
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.000006342541137237051
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.000006294963212108664
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.00000617084679657511
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.000005994926204602569
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000005811521665087421
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.00000565976121888334
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.000005545323766995212
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.0000054335429213175305
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000005274280665916116
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.000005039733563750936
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.000004742826599342838
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.000004422557475610023
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.000004113454383024578
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.000003826868562146694
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.0000035557335145057756
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.0000032922392112292525
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.000003039541087666901
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.0000028075748407361367
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000025995118449000128
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.000002404493078051954
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.000002205082745954359
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.0000019919981449222116
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.000001771761856575503
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 0.0000015614959094935787
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 0.0000013774034734135803
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 0.0000012264650185109527
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 0.0000011052145586858005
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 0.0000010038141277730566
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 9.117995774970882e-7
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 8.221528427479687e-7
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 7.319530556156763e-7
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 6.407315938150164e-7
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 5.493902966590824e-7
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 4.6083186357486375e-7
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 3.8034495055296363e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 3.13644433450953e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 2.6366210120673186e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 2.2913717339988406e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 2.0603196984573166e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 1.8993268599741836e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 1.7752868051831053e-7
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 1.6691482774400406e-7
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 1.57193952951226e-7
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 1.4771417854039453e-7
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 1.3739076957103928e-7
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 1.2470629837636842e-7
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 1.0851943240443485e-7
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 8.904210755402555e-8
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 6.809072001302975e-8
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 4.8327148813122805e-8
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 3.208780734296013e-8
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 2.0610618399002598e-8
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 1.3903632130093574e-8
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 1.0990187508725627e-8
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 1.0333890213795223e-8
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 1.0443116077058444e-8
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 1.0468705203806294e-8
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 1.035553005736748e-8
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 1.0392868941445526e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 1.0652918767415634e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 1.0953501120176803e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 1.1313907827915382e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 1.2188726245497198e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 1.398595575256229e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 1.6309573499876796e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 1.7868118936721437e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 1.7354937499047403e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 1.4506190306921216e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 1.0300305597514553e-8
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 6.180655667153114e-9
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 3.127579096778889e-9
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 1.3335860921235897e-9
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 4.790014194406256e-10
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 1.4491148455033319e-10
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 3.692314182313934e-11
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 7.923488252175841e-12
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 1.4320330855258243e-12
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 2.1797533963313462e-13
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 2.7943377128947838e-14
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 3.016945475496351e-15
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 2.7432980962944353e-16
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 2.100852701053855e-17
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 1.3551516786554226e-18
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 7.769149516115377e-20
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 8.852796024836664e-20
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 1.4938311900515925e-18
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 2.20657664270813e-17
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 2.7454718327340476e-16
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 2.8772653597799882e-15
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 2.5400843260781746e-14
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 1.8892789622686656e-13
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 1.184297173220969e-12
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 6.260271439650572e-12
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 2.7935244393460905e-11
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 1.054315457357149e-10
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 3.3770218964865407e-10
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 9.234840569815888e-10
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 2.1774713536376065e-9
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 4.4943219571290136e-9
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 8.283882710350942e-9
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 1.3917007505967824e-8
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 2.157785000034401e-8
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 3.080221848100335e-8
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 3.986582449978978e-8
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 4.5890287264035176e-8
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 4.632996134310883e-8
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 4.0928572222935185e-8
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 3.2158782275102345e-8
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 2.3462577528024253e-8
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 1.695475818214087e-8
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 1.2665476548957658e-8
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 9.541998025698756e-9
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 6.781884997868893e-9
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 4.296550763957173e-9
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 2.350596585759621e-9
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 1.0944065581644905e-9
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 4.3095695216563716e-10
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 1.4316759581411974e-10
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 4.008374004669299e-11
-        },
-        {
-          "salary": 800000,
-          "density": 9.454245454748694e-12
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -3030,7 +1171,9 @@
           "skills": [
             "SQL",
             "ETL / ELT",
-            "Cloud data platforms"
+            "Cloud data platforms",
+            "Python",
+            "Spark"
           ]
         },
         {
@@ -3045,7 +1188,9 @@
           "skills": [
             "Data architecture",
             "Modeling",
-            "Governance"
+            "Governance",
+            "Cloud data platforms",
+            "Data security"
           ]
         },
         {
@@ -3060,7 +1205,9 @@
           "skills": [
             "SQL",
             "dbt / transformation tooling",
-            "Data modeling"
+            "Data modeling",
+            "Git / version control",
+            "Data testing"
           ]
         },
         {
@@ -3075,7 +1222,9 @@
           "skills": [
             "Data modeling",
             "Schema design",
-            "Metadata"
+            "Metadata",
+            "SQL",
+            "Requirements analysis"
           ]
         },
         {
@@ -3090,7 +1239,9 @@
           "skills": [
             "SQL",
             "Database programming",
-            "ETL"
+            "ETL",
+            "Query tuning",
+            "Python"
           ]
         },
         {
@@ -3105,7 +1256,9 @@
           "skills": [
             "Cloud infrastructure",
             "Distributed systems",
-            "Automation"
+            "Automation",
+            "Kubernetes / containers",
+            "Infrastructure as code"
           ]
         },
         {
@@ -3120,7 +1273,9 @@
           "skills": [
             "APIs / messaging",
             "ETL",
-            "Schema mapping"
+            "Schema mapping",
+            "Streaming (Kafka)",
+            "SQL"
           ]
         },
         {
@@ -3135,7 +1290,9 @@
           "skills": [
             "Data operations",
             "Monitoring",
-            "Incident response"
+            "Incident response",
+            "SQL",
+            "Scripting / automation"
           ]
         },
         {
@@ -3150,7 +1307,9 @@
           "skills": [
             "Integration tools",
             "Data mapping",
-            "Troubleshooting"
+            "Troubleshooting",
+            "SQL",
+            "Vendor coordination"
           ]
         },
         {
@@ -3165,111 +1324,12 @@
           "skills": [
             "ETL tools",
             "SQL",
-            "Data quality"
+            "Data quality",
+            "Job scheduling",
+            "Performance tuning"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 2521,
-          "q1": 110000,
-          "median": 149900,
-          "q3": 199600,
-          "p10": 84000,
-          "p90": 248094,
-          "sample": [
-            25000,
-            64000,
-            74000,
-            80000,
-            86520,
-            92200,
-            96600,
-            100802,
-            106500,
-            111000,
-            116200,
-            120470,
-            124500,
-            130000,
-            134000,
-            138000,
-            142600,
-            147000,
-            152000,
-            157250,
-            163654,
-            170000,
-            174800,
-            178500,
-            184600,
-            190000,
-            197000,
-            204662,
-            212500,
-            220000,
-            231500,
-            242000,
-            255475,
-            275000,
-            304000,
-            750000
-          ]
-        },
-        "remote": {
-          "n": 891,
-          "q1": 110300,
-          "median": 148614,
-          "q3": 190450,
-          "p10": 85000,
-          "p90": 238000,
-          "sample": [
-            25000,
-            66379,
-            74240,
-            82000,
-            88000,
-            93329,
-            97200,
-            102200,
-            107440,
-            112350,
-            118000,
-            121900,
-            126800,
-            131000,
-            135000,
-            139360,
-            143706,
-            146000,
-            150000,
-            155000,
-            160284,
-            164850,
-            170000,
-            174271,
-            178500,
-            183552,
-            189600,
-            196052,
-            202730,
-            209369,
-            220000,
-            230800,
-            244000,
-            259000,
-            292500,
-            720000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": -1286,
-        "ci": [
-          -6934.525,
-          4164.300000000001
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -3299,9 +1359,7 @@
           "share": 4.572098475967175,
           "median": 205750
         }
-      ],
-      "salaryProgression": 109750,
-      "remotePct": 26.113716295427903
+      ]
     },
     "Software Engineering": {
       "color": "#ccebdc",
@@ -3311,568 +1369,6 @@
       "q3": 220000,
       "p10": 94380,
       "p90": 278840.00000000006,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 1.593388935968425e-7
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 2.3038437036073945e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 3.2125803021556836e-7
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 4.3686436987767397e-7
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 5.835687985269496e-7
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 7.682169103946582e-7
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 9.967620855993888e-7
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.0000012728411996202358
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.0000015962823353304748
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.0000019614982653219675
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.0000023564082778574543
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.0000027633766130375403
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.0000031633193295449712
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.0000035419544046129502
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.0000038946373338842945
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.0000042261625080737285
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.000004545255456361487
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.000004857352329326651
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.000005159828100362149
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.0000054410981334322945
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.0000056827494060676395
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.000005864158818973953
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.000005969469599221881
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.000005994636847499687
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000005949700271687615
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.000005853216204237244
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.000005722078623745425
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.000005564661952120645
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000005382597507260421
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.000005178396583630467
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.000004960673713221169
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.000004741573026548518
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.0000045291130003016845
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.000004322136393974555
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.000004112697954671529
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.000003893575348478432
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.0000036643571541242515
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.0000034315615808385536
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000032036108373681073
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.000002985212660768121
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.000002775351985824768
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.000002569864313231176
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.0000023662350428732276
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 0.000002166993736486127
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 0.0000019793567915908073
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 0.0000018115187298030923
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 0.000001668224459931653
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 0.0000015484271849730738
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 0.0000014460648224878839
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 0.000001352940380617744
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 0.000001261916461765768
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 0.0000011691149080934284
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 0.0000010745145287541742
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 9.808153837140365e-7
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 8.911033122960307e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 8.067114628942394e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 7.267829818798352e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 6.497678141296436e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 5.754090364521033e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 5.054067863145335e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 4.422944714487146e-7
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 3.87683965825477e-7
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 3.4135639651583055e-7
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 3.016704831676815e-7
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 2.6665641561063023e-7
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 2.348962046674123e-7
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 2.0575604496624294e-7
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 1.7911064258905177e-7
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 1.549664698079128e-7
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 1.3329780579469736e-7
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 1.1411675002625906e-7
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 9.756166774838895e-8
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 8.38080861674088e-8
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 7.283892797924532e-8
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 6.429354126159256e-8
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 5.75483533499531e-8
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 5.195575004677419e-8
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 4.704742132057446e-8
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 4.26162400275699e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 3.875792925999189e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 3.5934269586607406e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 3.4924751883903914e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 3.645792692819276e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 4.056955003686899e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 4.612501762473804e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 5.101346949003031e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 5.3070312334420914e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 5.116562249838616e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 4.5705385541409886e-8
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 3.824654902275379e-8
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 3.060345486936611e-8
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 2.4099457175644964e-8
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 1.931991443179099e-8
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 1.62503363612962e-8
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 1.450481778764011e-8
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 1.3510778707954834e-8
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 1.2702361614736298e-8
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 1.1752200575259383e-8
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 1.072859153182366e-8
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 1.0032998213608905e-8
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 1.0119980669112572e-8
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 1.1177647245475618e-8
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 1.2976562513510872e-8
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 1.4960294310487035e-8
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 1.648294553858929e-8
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 1.703718481557805e-8
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 1.638142300850579e-8
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 1.4569892905655748e-8
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 1.1919044408454183e-8
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 8.918436895154117e-9
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 6.0920988194530035e-9
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 3.8595125054634324e-9
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 2.4707417426205748e-9
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 2.045280606396019e-9
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 2.661814328663264e-9
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 4.403678178940183e-9
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 7.302621839497195e-9
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 1.121562836874409e-8
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 1.574575690378982e-8
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 2.0305655007104594e-8
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 2.4307525242622466e-8
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 2.7336358382083757e-8
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 2.916399737836287e-8
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 2.9622946199011777e-8
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 2.8522632779964404e-8
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 2.5756676805384403e-8
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 2.1527426880334747e-8
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 1.6448767866309795e-8
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 1.1377546328907382e-8
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 7.074019672950545e-9
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 3.934620449499158e-9
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 1.9516117798513334e-9
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 8.615105540977415e-10
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 3.3802240186068967e-10
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 1.1778589820504157e-10
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 3.643165065017246e-11
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 9.99905473289525e-12
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 2.434682377757054e-12
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 5.258605619111294e-13
-        },
-        {
-          "salary": 800000,
-          "density": 1.0074103543567014e-13
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -4122,7 +1618,9 @@
           "skills": [
             "Programming",
             "Testing",
-            "System design"
+            "System design",
+            "Git / version control",
+            "Code review"
           ]
         },
         {
@@ -4137,7 +1635,9 @@
           "skills": [
             "Programming",
             "Debugging",
-            "Version control"
+            "Version control",
+            "Unit testing",
+            "Documentation"
           ]
         },
         {
@@ -4152,7 +1652,9 @@
           "skills": [
             "Software design",
             "Cloud services",
-            "Testing"
+            "Testing",
+            "Data structures & algorithms",
+            "CI/CD"
           ]
         },
         {
@@ -4167,7 +1669,9 @@
           "skills": [
             "Backend frameworks",
             "APIs",
-            "Databases"
+            "Databases",
+            "Message queues",
+            "Performance tuning"
           ]
         },
         {
@@ -4182,7 +1686,9 @@
           "skills": [
             "JavaScript / TypeScript",
             "Backend development",
-            "Web architecture"
+            "Web architecture",
+            "React / frontend frameworks",
+            "Databases"
           ]
         },
         {
@@ -4197,7 +1703,9 @@
           "skills": [
             "Frontend development",
             "Backend development",
-            "Databases"
+            "Databases",
+            "JavaScript / TypeScript",
+            "APIs"
           ]
         },
         {
@@ -4212,7 +1720,9 @@
           "skills": [
             "Python",
             "Testing",
-            "APIs"
+            "APIs",
+            "Scripting / automation",
+            "Databases"
           ]
         },
         {
@@ -4227,7 +1737,9 @@
           "skills": [
             "Test automation",
             "Quality engineering",
-            "Debugging"
+            "Debugging",
+            "Test planning",
+            "CI/CD"
           ]
         },
         {
@@ -4242,7 +1754,9 @@
           "skills": [
             "Web development",
             "API design",
-            "CI/CD"
+            "CI/CD",
+            "JavaScript / TypeScript",
+            "Databases"
           ]
         },
         {
@@ -4257,111 +1771,12 @@
           "skills": [
             "Architecture",
             "Distributed systems",
-            "Technical leadership"
+            "Technical leadership",
+            "Cloud platforms",
+            "Trade-off analysis"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 1916,
-          "q1": 124075,
-          "median": 168075,
-          "q3": 220000,
-          "p10": 94000,
-          "p90": 280000,
-          "sample": [
-            23000,
-            67700,
-            81075,
-            90490,
-            96350,
-            102400,
-            110600,
-            116000,
-            120715,
-            125400,
-            130900,
-            136300,
-            141000,
-            144900,
-            149400,
-            154000,
-            158400,
-            165000,
-            170200,
-            175600,
-            178360,
-            184300,
-            190000,
-            196800,
-            203520,
-            210000,
-            217600,
-            224087,
-            234200,
-            244950,
-            256000,
-            269000,
-            288000,
-            310919,
-            342000,
-            690000
-          ]
-        },
-        "remote": {
-          "n": 533,
-          "q1": 134000,
-          "median": 170000,
-          "q3": 220000,
-          "p10": 96273.4,
-          "p90": 270320,
-          "sample": [
-            25000,
-            67700,
-            84000,
-            94200,
-            102350,
-            109500,
-            118000,
-            123000,
-            130000,
-            135000,
-            140000,
-            143500,
-            146232,
-            149500,
-            154500,
-            159500,
-            163000,
-            166600,
-            173000,
-            179400,
-            183000,
-            190000,
-            195800,
-            203010,
-            207993,
-            211000,
-            218500,
-            227299,
-            236800,
-            244700,
-            251000,
-            265000,
-            280000,
-            304000,
-            331320,
-            720000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": 1925,
-        "ci": [
-          -6116.25,
-          12559.325000000003
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -4391,9 +1806,7 @@
           "share": 1.9599836668027768,
           "median": 217250
         }
-      ],
-      "salaryProgression": 102150,
-      "remotePct": 21.7639853001225
+      ]
     },
     "Systems, Cloud & Security": {
       "color": "#cbdcff",
@@ -4403,568 +1816,6 @@
       "q3": 212750,
       "p10": 95000,
       "p90": 267500,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 9.24278519591642e-8
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 1.4962900630508133e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 2.3035627833596763e-7
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 3.4105167561327656e-7
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 4.901436709020469e-7
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 6.877218726303416e-7
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 9.436115412539688e-7
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.000001264012267481213
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.0000016479679886754758
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.0000020856114614729992
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.0000025596885784914118
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.000003050188717201688
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.00000353985521408007
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.0000040174520639319306
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.000004476877509108452
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.000004912884132435456
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.000005316362472640542
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.000005672274987567431
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.0000059614990482582895
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.0000061656775734793825
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.000006273162113618066
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.000006284157422376422
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.000006213125093418676
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.0000060863131922613606
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000005933523943778619
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.000005776759392045474
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.000005621892833698609
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.000005459051439072223
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000005271941919464319
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.0000050499615221890085
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.000004795195883184036
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.000004520756514532136
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.000004243257107952742
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.000003975310567683923
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.0000037223142431106196
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.000003484095589161095
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.000003259206391043792
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.0000030487002857290012
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000028568397509263346
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.000002688196449597971
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.000002543297150260655
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.0000024163282908161607
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.000002296897215121414
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 0.000002174588755463185
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 0.000002043072177126208
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 0.0000019014317853224543
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 0.0000017528357210516966
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 0.0000016021761367538641
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 0.0000014541017929194718
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 0.0000013119648987519874
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 0.0000011776808633272428
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 0.0000010523145583486664
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 9.369021396825203e-7
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 8.327280434949142e-7
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 7.405759475529091e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 6.594226697590196e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 5.85829901293742e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 5.149948379394274e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 4.4310860520318406e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 3.6948796269450934e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 2.970150341175645e-7
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 2.306822713432832e-7
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 1.7533952191046313e-7
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 1.340246890272678e-7
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 1.075210276761138e-7
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 9.483585587475248e-8
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 9.387730796741687e-8
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 1.0183423962875792e-7
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 1.1526742900202083e-7
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 1.302615673180284e-7
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 1.429521786360903e-7
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 1.5039623176919373e-7
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 1.5137264899310543e-7
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 1.4659160685608081e-7
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 1.3808857406117503e-7
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 1.2809160184181696e-7
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 1.1799429836129452e-7
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 1.0798365896470913e-7
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 9.744074869532013e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 8.57685412681633e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 7.308897996332842e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 6.038145032508183e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 4.9008518211633615e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 3.996850877579262e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 3.337927214518496e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 2.8515811636420516e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 2.4327337779192125e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 2.0047955487284612e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 1.5513037951823264e-8
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 1.10602423032727e-8
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 7.185922351317324e-9
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 4.229037793780658e-9
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 2.247339067524273e-9
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 1.076594399284604e-9
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 4.645429023201886e-10
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 1.8046856724914854e-10
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 6.310774733865828e-11
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 1.9861839039504513e-11
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 5.6258265264950454e-12
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 1.4340693000234359e-12
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 3.289758904921927e-13
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 6.791483156223727e-14
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 1.2617403689373158e-14
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 2.1094986266995266e-15
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 3.173890139624843e-16
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 4.2974187819510375e-17
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 5.236323628450103e-18
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 5.741802242579879e-19
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 5.665952045158436e-20
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 5.031534487384009e-21
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 4.020970614677894e-22
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 2.8917731840599364e-23
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 1.871545680523242e-24
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 1.090032671076313e-25
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 5.713226937650039e-27
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 2.694798592922181e-28
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 1.1438630334385184e-29
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 4.369428271411445e-31
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 1.5020281775105896e-32
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 4.646590730980638e-34
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 1.293581034815825e-35
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 3.240826145988233e-37
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 7.30669037580975e-39
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 1.4824790026486872e-40
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 2.7068193574049612e-42
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 4.4476732335862825e-44
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 6.5767199275857464e-46
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 8.751624973794772e-48
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 1.048023271660668e-49
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 1.1294214459103078e-51
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 1.0953275463658276e-53
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 9.55949313997123e-56
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 7.508074927875744e-58
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 5.306708184306035e-60
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 3.3753956860631393e-62
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 1.9320886610215374e-64
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 9.952502346786155e-67
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 4.613604922378538e-69
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 1.924648347050899e-71
-        },
-        {
-          "salary": 800000,
-          "density": 7.225455930194065e-74
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -5214,7 +2065,9 @@
           "skills": [
             "Linux / Windows systems",
             "Automation",
-            "Networking"
+            "Networking",
+            "Scripting (Bash / PowerShell)",
+            "Virtualization"
           ]
         },
         {
@@ -5229,7 +2082,9 @@
           "skills": [
             "Solution design",
             "Cloud architecture",
-            "Communication"
+            "Communication",
+            "Security & compliance",
+            "Cost estimation"
           ]
         },
         {
@@ -5244,7 +2099,9 @@
           "skills": [
             "CI/CD",
             "Infrastructure as code",
-            "Containers"
+            "Containers",
+            "Cloud platforms",
+            "Monitoring"
           ]
         },
         {
@@ -5259,7 +2116,9 @@
           "skills": [
             "Kubernetes / cloud",
             "Platform engineering",
-            "Automation"
+            "Automation",
+            "Infrastructure as code",
+            "Developer tooling"
           ]
         },
         {
@@ -5274,7 +2133,9 @@
           "skills": [
             "SRE practices",
             "Observability",
-            "Distributed systems"
+            "Distributed systems",
+            "Incident response",
+            "Programming"
           ]
         },
         {
@@ -5289,7 +2150,9 @@
           "skills": [
             "Technical consulting",
             "APIs",
-            "Presentation"
+            "Presentation",
+            "Prototyping",
+            "Customer discovery"
           ]
         },
         {
@@ -5304,7 +2167,9 @@
           "skills": [
             "Architecture",
             "Integration design",
-            "Cloud services"
+            "Cloud services",
+            "Security design",
+            "Stakeholder communication"
           ]
         },
         {
@@ -5319,7 +2184,9 @@
           "skills": [
             "AWS / Azure / GCP",
             "Infrastructure as code",
-            "Networking"
+            "Networking",
+            "Security & IAM",
+            "Cost management"
           ]
         },
         {
@@ -5334,7 +2201,9 @@
           "skills": [
             "Security engineering",
             "Threat detection",
-            "Cloud security"
+            "Cloud security",
+            "Networking",
+            "Scripting / automation"
           ]
         },
         {
@@ -5349,111 +2218,12 @@
           "skills": [
             "Cloud databases",
             "SQL",
-            "Reliability"
+            "Reliability",
+            "Backup & recovery",
+            "Performance tuning"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 879,
-          "q1": 121950,
-          "median": 162240,
-          "q3": 216000,
-          "p10": 95000,
-          "p90": 276300.00000000006,
-          "sample": [
-            36000,
-            75600,
-            82400,
-            91000,
-            97097,
-            104000,
-            110000,
-            115000,
-            119000,
-            122200,
-            125760,
-            130000,
-            137000,
-            140000,
-            143091,
-            148000,
-            152500,
-            160000,
-            165500,
-            171600,
-            175800,
-            180000,
-            185600,
-            192250,
-            200000,
-            205100,
-            213000,
-            222480,
-            228800,
-            243800,
-            255000,
-            266000,
-            282000,
-            302400,
-            339250,
-            500000
-          ]
-        },
-        "remote": {
-          "n": 262,
-          "q1": 123050,
-          "median": 160000,
-          "q3": 200000,
-          "p10": 91088.6,
-          "p90": 254500.00000000003,
-          "sample": [
-            61000,
-            75216,
-            82000,
-            88125,
-            100000,
-            102500,
-            110000,
-            115700,
-            119200,
-            125000,
-            130000,
-            133238,
-            138000,
-            140000,
-            145000,
-            149750,
-            152320,
-            157000,
-            160400,
-            165000,
-            170000,
-            175000,
-            178900,
-            183300,
-            189750,
-            195000,
-            200000,
-            209440,
-            220900,
-            230000,
-            244000,
-            250000,
-            260830,
-            267500,
-            286830,
-            345000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": -2240,
-        "ci": [
-          -13065.1,
-          9797.500000000005
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -5483,9 +2253,7 @@
           "share": 1.5775635407537247,
           "median": 189320
         }
-      ],
-      "salaryProgression": 73720,
-      "remotePct": 22.96231375985977
+      ]
     },
     "Data & Technology Management": {
       "color": "#ffe4a8",
@@ -5495,568 +2263,6 @@
       "q3": 200400,
       "p10": 68000,
       "p90": 265008,
-      "kde": [
-        {
-          "salary": 20000,
-          "density": 4.422539280659997e-7
-        },
-        {
-          "salary": 25611.510791366905,
-          "density": 6.904221568533874e-7
-        },
-        {
-          "salary": 31223.02158273381,
-          "density": 0.00000102617712349459
-        },
-        {
-          "salary": 36834.532374100716,
-          "density": 0.0000014527866955269381
-        },
-        {
-          "salary": 42446.04316546762,
-          "density": 0.0000019607434009152403
-        },
-        {
-          "salary": 48057.55395683453,
-          "density": 0.0000025263367921897056
-        },
-        {
-          "salary": 53669.06474820144,
-          "density": 0.0000031140496376494804
-        },
-        {
-          "salary": 59280.575539568345,
-          "density": 0.0000036827016394781006
-        },
-        {
-          "salary": 64892.08633093525,
-          "density": 0.000004193636450291773
-        },
-        {
-          "salary": 70503.59712230216,
-          "density": 0.000004618234161261182
-        },
-        {
-          "salary": 76115.10791366905,
-          "density": 0.000004942326548392655
-        },
-        {
-          "salary": 81726.61870503597,
-          "density": 0.000005166576942626639
-        },
-        {
-          "salary": 87338.12949640288,
-          "density": 0.000005303560191116173
-        },
-        {
-          "salary": 92949.64028776978,
-          "density": 0.000005373071748547008
-        },
-        {
-          "salary": 98561.15107913669,
-          "density": 0.000005396968293505177
-        },
-        {
-          "salary": 104172.6618705036,
-          "density": 0.000005394389986993225
-        },
-        {
-          "salary": 109784.1726618705,
-          "density": 0.000005378183202835751
-        },
-        {
-          "salary": 115395.6834532374,
-          "density": 0.000005353425491368663
-        },
-        {
-          "salary": 121007.19424460431,
-          "density": 0.00000531844599259027
-        },
-        {
-          "salary": 126618.70503597122,
-          "density": 0.000005267667712972751
-        },
-        {
-          "salary": 132230.2158273381,
-          "density": 0.000005194855313911951
-        },
-        {
-          "salary": 137841.72661870503,
-          "density": 0.0000050955861658951
-        },
-        {
-          "salary": 143453.23741007195,
-          "density": 0.000004968616582141377
-        },
-        {
-          "salary": 149064.74820143884,
-          "density": 0.000004816423602437721
-        },
-        {
-          "salary": 154676.25899280576,
-          "density": 0.000004645176043339046
-        },
-        {
-          "salary": 160287.76978417265,
-          "density": 0.000004464040222710669
-        },
-        {
-          "salary": 165899.28057553957,
-          "density": 0.0000042835440277037254
-        },
-        {
-          "salary": 171510.79136690646,
-          "density": 0.00000411295125597823
-        },
-        {
-          "salary": 177122.30215827338,
-          "density": 0.000003957212744938125
-        },
-        {
-          "salary": 182733.81294964027,
-          "density": 0.000003814763756260794
-        },
-        {
-          "salary": 188345.3237410072,
-          "density": 0.0000036776329008319084
-        },
-        {
-          "salary": 193956.83453237408,
-          "density": 0.0000035345012356792846
-        },
-        {
-          "salary": 199568.345323741,
-          "density": 0.0000033757239384725486
-        },
-        {
-          "salary": 205179.85611510792,
-          "density": 0.000003197963615396558
-        },
-        {
-          "salary": 210791.3669064748,
-          "density": 0.000003006050816170605
-        },
-        {
-          "salary": 216402.87769784173,
-          "density": 0.0000028110853825199365
-        },
-        {
-          "salary": 222014.38848920862,
-          "density": 0.0000026256998141245944
-        },
-        {
-          "salary": 227625.89928057554,
-          "density": 0.0000024587160971884277
-        },
-        {
-          "salary": 233237.41007194243,
-          "density": 0.0000023116188177295884
-        },
-        {
-          "salary": 238848.92086330935,
-          "density": 0.000002178444454766745
-        },
-        {
-          "salary": 244460.43165467624,
-          "density": 0.0000020492110179343564
-        },
-        {
-          "salary": 250071.94244604316,
-          "density": 0.0000019153572802202315
-        },
-        {
-          "salary": 255683.45323741005,
-          "density": 0.0000017745158326680483
-        },
-        {
-          "salary": 261294.96402877697,
-          "density": 0.0000016320588350120243
-        },
-        {
-          "salary": 266906.4748201439,
-          "density": 0.000001498457798315831
-        },
-        {
-          "salary": 272517.9856115108,
-          "density": 0.0000013838351269758463
-        },
-        {
-          "salary": 278129.4964028777,
-          "density": 0.0000012927225943011267
-        },
-        {
-          "salary": 283741.0071942446,
-          "density": 0.0000012218638689301478
-        },
-        {
-          "salary": 289352.5179856115,
-          "density": 0.0000011619957511959816
-        },
-        {
-          "salary": 294964.02877697843,
-          "density": 0.000001102214367633822
-        },
-        {
-          "salary": 300575.5395683453,
-          "density": 0.0000010343260780067696
-        },
-        {
-          "salary": 306187.0503597122,
-          "density": 9.551319464951096e-7
-        },
-        {
-          "salary": 311798.56115107914,
-          "density": 8.662201715877912e-7
-        },
-        {
-          "salary": 317410.07194244605,
-          "density": 7.722389051385567e-7
-        },
-        {
-          "salary": 323021.5827338129,
-          "density": 6.789662479484119e-7
-        },
-        {
-          "salary": 328633.09352517984,
-          "density": 5.919409043719218e-7
-        },
-        {
-          "salary": 334244.60431654676,
-          "density": 5.15690392438709e-7
-        },
-        {
-          "salary": 339856.1151079137,
-          "density": 4.53252851403638e-7
-        },
-        {
-          "salary": 345467.62589928054,
-          "density": 4.057931049416826e-7
-        },
-        {
-          "salary": 351079.13669064746,
-          "density": 3.72391722219935e-7
-        },
-        {
-          "salary": 356690.6474820144,
-          "density": 3.502394156283348e-7
-        },
-        {
-          "salary": 362302.1582733813,
-          "density": 3.3535894741106233e-7
-        },
-        {
-          "salary": 367913.66906474816,
-          "density": 3.236776698603805e-7
-        },
-        {
-          "salary": 373525.1798561151,
-          "density": 3.1201950017377436e-7
-        },
-        {
-          "salary": 379136.690647482,
-          "density": 2.9859343075185744e-7
-        },
-        {
-          "salary": 384748.2014388489,
-          "density": 2.82842765565279e-7
-        },
-        {
-          "salary": 390359.71223021584,
-          "density": 2.648813166024465e-7
-        },
-        {
-          "salary": 395971.2230215827,
-          "density": 2.4493072824719884e-7
-        },
-        {
-          "salary": 401582.7338129496,
-          "density": 2.230855982059762e-7
-        },
-        {
-          "salary": 407194.24460431654,
-          "density": 1.9946221410625435e-7
-        },
-        {
-          "salary": 412805.75539568346,
-          "density": 1.7452189694848738e-7
-        },
-        {
-          "salary": 418417.2661870503,
-          "density": 1.4926048145477077e-7
-        },
-        {
-          "salary": 424028.77697841724,
-          "density": 1.250690303359844e-7
-        },
-        {
-          "salary": 429640.28776978416,
-          "density": 1.033134392206511e-7
-        },
-        {
-          "salary": 435251.7985611511,
-          "density": 8.488367805316196e-8
-        },
-        {
-          "salary": 440863.30935251794,
-          "density": 6.998422989754655e-8
-        },
-        {
-          "salary": 446474.82014388486,
-          "density": 5.826846162791309e-8
-        },
-        {
-          "salary": 452086.3309352518,
-          "density": 4.919763314239637e-8
-        },
-        {
-          "salary": 457697.8417266187,
-          "density": 4.239240102692868e-8
-        },
-        {
-          "salary": 463309.35251798556,
-          "density": 3.779458616284022e-8
-        },
-        {
-          "salary": 468920.8633093525,
-          "density": 3.559518106172632e-8
-        },
-        {
-          "salary": 474532.3741007194,
-          "density": 3.600477060177294e-8
-        },
-        {
-          "salary": 480143.8848920863,
-          "density": 3.899612498429324e-8
-        },
-        {
-          "salary": 485755.39568345324,
-          "density": 4.4143326079789986e-8
-        },
-        {
-          "salary": 491366.9064748201,
-          "density": 5.0631910715369396e-8
-        },
-        {
-          "salary": 496978.417266187,
-          "density": 5.7428904996491335e-8
-        },
-        {
-          "salary": 502589.92805755395,
-          "density": 6.351336023611384e-8
-        },
-        {
-          "salary": 508201.43884892086,
-          "density": 6.804023769735674e-8
-        },
-        {
-          "salary": 513812.9496402877,
-          "density": 7.038116169433095e-8
-        },
-        {
-          "salary": 519424.46043165465,
-          "density": 7.010523646108928e-8
-        },
-        {
-          "salary": 525035.9712230216,
-          "density": 6.701585735224313e-8
-        },
-        {
-          "salary": 530647.4820143885,
-          "density": 6.127686056987938e-8
-        },
-        {
-          "salary": 536258.9928057553,
-          "density": 5.351609664935806e-8
-        },
-        {
-          "salary": 541870.5035971223,
-          "density": 4.474637827700217e-8
-        },
-        {
-          "salary": 547482.0143884892,
-          "density": 3.606849045579975e-8
-        },
-        {
-          "salary": 553093.5251798561,
-          "density": 2.831126226449697e-8
-        },
-        {
-          "salary": 558705.035971223,
-          "density": 2.183248855752751e-8
-        },
-        {
-          "salary": 564316.54676259,
-          "density": 1.6583348496013304e-8
-        },
-        {
-          "salary": 569928.0575539569,
-          "density": 1.2345729593662248e-8
-        },
-        {
-          "salary": 575539.5683453237,
-          "density": 8.958061646911106e-9
-        },
-        {
-          "salary": 581151.0791366906,
-          "density": 6.405381497129139e-9
-        },
-        {
-          "salary": 586762.5899280575,
-          "density": 4.7746774783186725e-9
-        },
-        {
-          "salary": 592374.1007194244,
-          "density": 4.1512637941036225e-9
-        },
-        {
-          "salary": 597985.6115107914,
-          "density": 4.5234566108909265e-9
-        },
-        {
-          "salary": 603597.1223021583,
-          "density": 5.72179136506535e-9
-        },
-        {
-          "salary": 609208.6330935252,
-          "density": 7.40101049265209e-9
-        },
-        {
-          "salary": 614820.1438848921,
-          "density": 9.080566604400506e-9
-        },
-        {
-          "salary": 620431.6546762589,
-          "density": 1.0255398693221589e-8
-        },
-        {
-          "salary": 626043.1654676258,
-          "density": 1.0551617244710081e-8
-        },
-        {
-          "salary": 631654.6762589928,
-          "density": 9.856947837810515e-9
-        },
-        {
-          "salary": 637266.1870503597,
-          "density": 8.351236793298713e-9
-        },
-        {
-          "salary": 642877.6978417266,
-          "density": 6.415091942636935e-9
-        },
-        {
-          "salary": 648489.2086330935,
-          "density": 4.467997221015609e-9
-        },
-        {
-          "salary": 654100.7194244604,
-          "density": 2.823754402242366e-9
-        },
-        {
-          "salary": 659712.2302158274,
-          "density": 1.6270810649992649e-9
-        },
-        {
-          "salary": 665323.7410071943,
-          "density": 8.777805565915207e-10
-        },
-        {
-          "salary": 670935.2517985611,
-          "density": 5.042388008034521e-10
-        },
-        {
-          "salary": 676546.762589928,
-          "density": 4.393246654319688e-10
-        },
-        {
-          "salary": 682158.2733812949,
-          "density": 6.685254208170613e-10
-        },
-        {
-          "salary": 687769.7841726618,
-          "density": 1.2390903782481013e-9
-        },
-        {
-          "salary": 693381.2949640288,
-          "density": 2.2287949726178084e-9
-        },
-        {
-          "salary": 698992.8057553957,
-          "density": 3.6800645864095115e-9
-        },
-        {
-          "salary": 704604.3165467626,
-          "density": 5.520247241747479e-9
-        },
-        {
-          "salary": 710215.8273381295,
-          "density": 7.509090867791248e-9
-        },
-        {
-          "salary": 715827.3381294963,
-          "density": 9.259850183805842e-9
-        },
-        {
-          "salary": 721438.8489208632,
-          "density": 1.0351048392017459e-8
-        },
-        {
-          "salary": 727050.3597122302,
-          "density": 1.048876427768893e-8
-        },
-        {
-          "salary": 732661.8705035971,
-          "density": 9.634367187589318e-9
-        },
-        {
-          "salary": 738273.381294964,
-          "density": 8.021966053154398e-9
-        },
-        {
-          "salary": 743884.8920863309,
-          "density": 6.054763443336258e-9
-        },
-        {
-          "salary": 749496.4028776978,
-          "density": 4.142593041673813e-9
-        },
-        {
-          "salary": 755107.9136690648,
-          "density": 2.5692483886257296e-9
-        },
-        {
-          "salary": 760719.4244604317,
-          "density": 1.4444371325250928e-9
-        },
-        {
-          "salary": 766330.9352517985,
-          "density": 7.361222181996706e-10
-        },
-        {
-          "salary": 771942.4460431654,
-          "density": 3.4006343548676297e-10
-        },
-        {
-          "salary": 777553.9568345323,
-          "density": 1.4240612855570174e-10
-        },
-        {
-          "salary": 783165.4676258992,
-          "density": 5.405752426611619e-11
-        },
-        {
-          "salary": 788776.9784172662,
-          "density": 1.8601259611287548e-11
-        },
-        {
-          "salary": 794388.4892086331,
-          "density": 5.802127744453731e-12
-        },
-        {
-          "salary": 800000,
-          "density": 1.6405555815134155e-12
-        }
-      ],
       "hist": [
         {
           "lo": 20000,
@@ -6306,7 +2512,9 @@
           "skills": [
             "Product strategy",
             "Prioritization",
-            "Stakeholder communication"
+            "Stakeholder communication",
+            "User research",
+            "Metrics & analytics"
           ]
         },
         {
@@ -6321,7 +2529,9 @@
           "skills": [
             "Data governance",
             "Operations",
-            "People management"
+            "People management",
+            "Data quality",
+            "Project management"
           ]
         },
         {
@@ -6336,7 +2546,9 @@
           "skills": [
             "Data quality",
             "Excel / SQL",
-            "Documentation"
+            "Documentation",
+            "Data validation",
+            "Attention to detail"
           ]
         },
         {
@@ -6351,7 +2563,9 @@
           "skills": [
             "People leadership",
             "Technical planning",
-            "Execution"
+            "Execution",
+            "Hiring & coaching",
+            "Software engineering"
           ]
         },
         {
@@ -6366,7 +2580,9 @@
           "skills": [
             "Data product strategy",
             "Metrics",
-            "Stakeholder management"
+            "Stakeholder management",
+            "Data fluency",
+            "User research"
           ]
         },
         {
@@ -6381,7 +2597,9 @@
           "skills": [
             "Data governance",
             "Metadata",
-            "Analysis"
+            "Analysis",
+            "Data quality",
+            "Process improvement"
           ]
         },
         {
@@ -6396,7 +2614,9 @@
           "skills": [
             "Data leadership",
             "Strategy",
-            "Organizational design"
+            "Organizational design",
+            "Budgeting",
+            "Executive communication"
           ]
         },
         {
@@ -6411,7 +2631,9 @@
           "skills": [
             "Leadership",
             "Data fluency",
-            "Project coordination"
+            "Project coordination",
+            "SQL / analytics",
+            "Mentoring"
           ]
         },
         {
@@ -6426,7 +2648,9 @@
           "skills": [
             "Metadata management",
             "Governance",
-            "Data quality"
+            "Data quality",
+            "Documentation",
+            "Data catalog tools"
           ]
         },
         {
@@ -6441,111 +2665,12 @@
           "skills": [
             "Data profiling",
             "SQL",
-            "Quality controls"
+            "Quality controls",
+            "Root-cause analysis",
+            "Documentation"
           ]
         }
       ],
-      "work": {
-        "onsite": {
-          "n": 1632,
-          "q1": 95000,
-          "median": 143100,
-          "q3": 203365,
-          "p10": 67700,
-          "p90": 270000,
-          "sample": [
-            21099,
-            51000,
-            59837,
-            65325,
-            70000,
-            75300,
-            81563,
-            86000,
-            91400,
-            96250,
-            101098,
-            109000,
-            113840,
-            119000,
-            124000,
-            130000,
-            135860,
-            140000,
-            145620,
-            150000,
-            158000,
-            165000,
-            170185,
-            179000,
-            187000,
-            192900,
-            200400,
-            210000,
-            220000,
-            233998,
-            246400,
-            260000,
-            286000,
-            310000,
-            364100,
-            725000
-          ]
-        },
-        "remote": {
-          "n": 478,
-          "q1": 95000,
-          "median": 135250,
-          "q3": 196750,
-          "p10": 68470,
-          "p90": 250000,
-          "sample": [
-            30000,
-            53950,
-            61000,
-            66380,
-            70800,
-            76000,
-            80000,
-            85000,
-            90480,
-            95776,
-            99000,
-            103700,
-            110000,
-            115000,
-            120000,
-            124000,
-            130000,
-            134000,
-            137972,
-            144660,
-            150000,
-            158000,
-            163000,
-            169000,
-            177500,
-            187000,
-            195500,
-            200000,
-            207530,
-            215000,
-            234850,
-            243500,
-            255600,
-            284280,
-            307407,
-            530000
-          ]
-        }
-      },
-      "remoteGap": {
-        "diff": -7850,
-        "ci": [
-          -15564.875,
-          2872.2500000000023
-        ]
-      },
       "experience": [
         {
           "code": "EN",
@@ -6575,9 +2700,7 @@
           "share": 5.781990521327014,
           "median": 205000
         }
-      ],
-      "salaryProgression": 120000,
-      "remotePct": 22.654028436018958
+      ]
     }
   },
   "blsFamily": {
@@ -6858,7 +2981,7 @@
         "name": "Florida",
         "employment": 18330,
         "wageIndicator": 93124.76268412439,
-        "locationQuotient": 0.8806110201854883
+        "locationQuotient": 0.8806110201854882
       },
       {
         "state": "GA",
@@ -6928,7 +3051,7 @@
         "name": "Massachusetts",
         "employment": 16840,
         "wageIndicator": 116163.36104513064,
-        "locationQuotient": 1.9593942992874112
+        "locationQuotient": 1.9593942992874107
       },
       {
         "state": "MD",
@@ -7040,7 +3163,7 @@
         "name": "Ohio",
         "employment": 8840,
         "wageIndicator": 100042.38687782806,
-        "locationQuotient": 0.6835180995475113
+        "locationQuotient": 0.6835180995475114
       },
       {
         "state": "OK",
@@ -7061,7 +3184,7 @@
         "name": "Pennsylvania",
         "employment": 15650,
         "wageIndicator": 93233.59744408945,
-        "locationQuotient": 1.1689009584664536
+        "locationQuotient": 1.1689009584664534
       },
       {
         "state": "RI",
@@ -7967,184 +4090,184 @@
       {
         "state": "AK",
         "name": "Alaska",
-        "employment": 1160,
-        "wageIndicator": 102695.94827586207,
-        "locationQuotient": 1.1716379310344827
+        "employment": 950,
+        "wageIndicator": 102812.21052631579,
+        "locationQuotient": 1.3068421052631578
       },
       {
         "state": "AL",
         "name": "Alabama",
-        "employment": 24580,
-        "wageIndicator": 110288.376729048,
-        "locationQuotient": 0.8727095199349064
+        "employment": 21290,
+        "wageIndicator": 110161.40911225928,
+        "locationQuotient": 0.7989525598872711
       },
       {
         "state": "AR",
         "name": "Arkansas",
-        "employment": 8540,
-        "wageIndicator": 96948.38407494145,
-        "locationQuotient": 0.5889578454332552
+        "employment": 7530,
+        "wageIndicator": 97402.86852589641,
+        "locationQuotient": 0.5780876494023904
       },
       {
         "state": "AZ",
         "name": "Arizona",
-        "employment": 47670,
-        "wageIndicator": 121491.61736941473,
-        "locationQuotient": 1.1045248584015104
+        "employment": 43500,
+        "wageIndicator": 121124.62068965517,
+        "locationQuotient": 1.1030413793103446
       },
       {
         "state": "CA",
         "name": "California",
-        "employment": 354680,
-        "wageIndicator": 163390.11221382653,
-        "locationQuotient": 1.4465647907973385
+        "employment": 338880,
+        "wageIndicator": 164449.88491501418,
+        "locationQuotient": 1.4790415486307837
       },
       {
         "state": "CO",
         "name": "Colorado",
-        "employment": 61490,
-        "wageIndicator": 132182.2280045536,
-        "locationQuotient": 1.5684160026020493
+        "employment": 55650,
+        "wageIndicator": 132351.41778975743,
+        "locationQuotient": 1.5504097035040432
       },
       {
         "state": "CT",
         "name": "Connecticut",
-        "employment": 20310,
-        "wageIndicator": 126917.52338749384,
-        "locationQuotient": 0.8920187099950763
+        "employment": 19150,
+        "wageIndicator": 126700.51697127937,
+        "locationQuotient": 0.9103133159268929
       },
       {
         "state": "DC",
         "name": "District of Columbia",
-        "employment": 12010,
-        "wageIndicator": 128584.93755203996,
-        "locationQuotient": 1.3648542880932557
+        "employment": 10000,
+        "wageIndicator": 128750.75,
+        "locationQuotient": 1.14875
       },
       {
         "state": "DE",
         "name": "Delaware",
-        "employment": 5550,
-        "wageIndicator": 129061.35135135135,
-        "locationQuotient": 0.863063063063063
+        "employment": 4920,
+        "wageIndicator": 128422.56097560975,
+        "locationQuotient": 0.8288821138211382
       },
       {
         "state": "FL",
         "name": "Florida",
-        "employment": 113160,
-        "wageIndicator": 119701.96889360198,
-        "locationQuotient": 0.8459040296924708
+        "employment": 99390,
+        "wageIndicator": 121601.69534158366,
+        "locationQuotient": 0.7954603078780562
       },
       {
         "state": "GA",
         "name": "Georgia",
-        "employment": 63990,
-        "wageIndicator": 122988.07157368338,
-        "locationQuotient": 0.9659446788560713
+        "employment": 57510,
+        "wageIndicator": 122843.62893409842,
+        "locationQuotient": 0.9452060511215441
       },
       {
         "state": "HI",
         "name": "Hawaii",
-        "employment": 2730,
-        "wageIndicator": 119573.2967032967,
-        "locationQuotient": 0.39816849816849814
+        "employment": 2150,
+        "wageIndicator": 117896.23255813954,
+        "locationQuotient": 0.2870697674418604
       },
       {
         "state": "IA",
         "name": "Iowa",
-        "employment": 13120,
-        "wageIndicator": 106175.57926829268,
-        "locationQuotient": 0.6161585365853659
+        "employment": 11940,
+        "wageIndicator": 105506.08040201005,
+        "locationQuotient": 0.6128140703517587
       },
       {
         "state": "ID",
         "name": "Idaho",
-        "employment": 6490,
-        "wageIndicator": 106421.47919876734,
-        "locationQuotient": 0.5798767334360555
+        "employment": 5620,
+        "wageIndicator": 104014.50177935943,
+        "locationQuotient": 0.5334163701067616
       },
       {
         "state": "IL",
         "name": "Illinois",
-        "employment": 67320,
-        "wageIndicator": 123115.2926322044,
-        "locationQuotient": 0.8182323232323232
+        "employment": 62760,
+        "wageIndicator": 123755.7919056724,
+        "locationQuotient": 0.8304557042702359
       },
       {
         "state": "IN",
         "name": "Indiana",
-        "employment": 18980,
-        "wageIndicator": 96701.70706006323,
-        "locationQuotient": 0.47772918861959957
+        "employment": 16440,
+        "wageIndicator": 99546.33819951338,
+        "locationQuotient": 0.44647810218978107
       },
       {
         "state": "KS",
         "name": "Kansas",
-        "employment": 19150,
-        "wageIndicator": 104040.36553524804,
-        "locationQuotient": 0.9797441253263707
+        "employment": 17770,
+        "wageIndicator": 104399.17839054586,
+        "locationQuotient": 0.9913731007315701
       },
       {
         "state": "KY",
         "name": "Kentucky",
-        "employment": 11640,
-        "wageIndicator": 102153.96048109965,
-        "locationQuotient": 0.5239690721649485
+        "employment": 9850,
+        "wageIndicator": 102870.68020304569,
+        "locationQuotient": 0.47925888324873095
       },
       {
         "state": "LA",
         "name": "Louisiana",
-        "employment": 6630,
-        "wageIndicator": 92278.26546003016,
-        "locationQuotient": 0.4484012066365008
+        "employment": 6050,
+        "wageIndicator": 92669.23966942148,
+        "locationQuotient": 0.46646280991735545
       },
       {
         "state": "MA",
         "name": "Massachusetts",
-        "employment": 70730,
-        "wageIndicator": 142324.29662095293,
-        "locationQuotient": 1.402969037183656
+        "employment": 64950,
+        "wageIndicator": 143633.74441878367,
+        "locationQuotient": 1.4067929176289453
       },
       {
         "state": "MD",
         "name": "Maryland",
-        "employment": 49410,
-        "wageIndicator": 134684.10443230116,
-        "locationQuotient": 1.4701922687715039
+        "employment": 40640,
+        "wageIndicator": 133433.3661417323,
+        "locationQuotient": 1.1961712598425198
       },
       {
         "state": "ME",
         "name": "Maine",
-        "employment": 3820,
-        "wageIndicator": 107655.89005235602,
-        "locationQuotient": 0.4625130890052356
+        "employment": 3550,
+        "wageIndicator": 108716.56338028169,
+        "locationQuotient": 0.4703098591549296
       },
       {
         "state": "MI",
         "name": "Michigan",
-        "employment": 53460,
-        "wageIndicator": 103100.03928170595,
-        "locationQuotient": 0.9302824541713429
+        "employment": 50340,
+        "wageIndicator": 103010.7926102503,
+        "locationQuotient": 0.9501330949543106
       },
       {
         "state": "MN",
         "name": "Minnesota",
-        "employment": 47020,
-        "wageIndicator": 122878.73245427478,
-        "locationQuotient": 1.188468736707784
+        "employment": 44470,
+        "wageIndicator": 122537.47470204633,
+        "locationQuotient": 1.213611423431527
       },
       {
         "state": "MO",
         "name": "Missouri",
-        "employment": 23430,
-        "wageIndicator": 108033.7558685446,
-        "locationQuotient": 0.5816133162612036
+        "employment": 20870,
+        "wageIndicator": 108719.90896023,
+        "locationQuotient": 0.5609583133684716
       },
       {
         "state": "MS",
         "name": "Mississippi",
-        "employment": 4820,
-        "wageIndicator": 82580.49792531121,
-        "locationQuotient": 0.3409128630705394
+        "employment": 4260,
+        "wageIndicator": 82309.76525821596,
+        "locationQuotient": 0.3305164319248826
       },
       {
         "state": "MT",
@@ -8156,164 +4279,164 @@
       {
         "state": "NC",
         "name": "North Carolina",
-        "employment": 75600,
-        "wageIndicator": 125563.12037037036,
-        "locationQuotient": 1.1143888888888889
+        "employment": 68750,
+        "wageIndicator": 126010.79854545454,
+        "locationQuotient": 1.1058589090909092
       },
       {
         "state": "ND",
         "name": "North Dakota",
-        "employment": 2550,
-        "wageIndicator": 96421.37254901961,
-        "locationQuotient": 0.5117254901960785
+        "employment": 2210,
+        "wageIndicator": 93973.89140271493,
+        "locationQuotient": 0.4842986425339366
       },
       {
         "state": "NE",
         "name": "Nebraska",
-        "employment": 13130,
-        "wageIndicator": 108880.9900990099,
-        "locationQuotient": 1.0063975628332065
+        "employment": 12010,
+        "wageIndicator": 110131.6402997502,
+        "locationQuotient": 1.0116569525395502
       },
       {
         "state": "NH",
         "name": "New Hampshire",
-        "employment": 9940,
-        "wageIndicator": 127785.64386317908,
-        "locationQuotient": 1.0587625754527166
+        "employment": 9210,
+        "wageIndicator": 127634.70141150923,
+        "locationQuotient": 1.070553745928339
       },
       {
         "state": "NJ",
         "name": "New Jersey",
-        "employment": 72780,
-        "wageIndicator": 129003.399285518,
-        "locationQuotient": 1.2359521846661172
+        "employment": 68050,
+        "wageIndicator": 128559.48126377663,
+        "locationQuotient": 1.2551329904481998
       },
       {
         "state": "NM",
         "name": "New Mexico",
-        "employment": 7460,
-        "wageIndicator": 120617.72117962467,
-        "locationQuotient": 0.8223592493297588
+        "employment": 5700,
+        "wageIndicator": 116553.57894736843,
+        "locationQuotient": 0.5328421052631579
       },
       {
         "state": "NV",
         "name": "Nevada",
-        "employment": 7310,
-        "wageIndicator": 118676.64842681258,
-        "locationQuotient": 0.4207660738714091
+        "employment": 5740,
+        "wageIndicator": 121998.98954703833,
+        "locationQuotient": 0.29515679442508713
       },
       {
         "state": "NY",
         "name": "New York",
-        "employment": 131220,
-        "wageIndicator": 151482.15744551134,
-        "locationQuotient": 0.9960387136107302
+        "employment": 122360,
+        "wageIndicator": 152958.01487414187,
+        "locationQuotient": 1.0102337365152012
       },
       {
         "state": "OH",
         "name": "Ohio",
-        "employment": 55380,
-        "wageIndicator": 105665.55976886963,
-        "locationQuotient": 0.7315077645359336
+        "employment": 50310,
+        "wageIndicator": 105473.6394354999,
+        "locationQuotient": 0.7256131981713376
       },
       {
         "state": "OK",
         "name": "Oklahoma",
-        "employment": 11560,
-        "wageIndicator": 98565.38062283737,
-        "locationQuotient": 0.5727941176470588
+        "employment": 10290,
+        "wageIndicator": 100054.49951409135,
+        "locationQuotient": 0.5644995140913508
       },
       {
         "state": "OR",
         "name": "Oregon",
-        "employment": 26660,
-        "wageIndicator": 130415.69392348087,
-        "locationQuotient": 0.9931282820705176
+        "employment": 25290,
+        "wageIndicator": 131034.10043495453,
+        "locationQuotient": 1.0144246737841043
       },
       {
         "state": "PA",
         "name": "Pennsylvania",
-        "employment": 61590,
-        "wageIndicator": 117372.78291930509,
-        "locationQuotient": 0.738246468582562
+        "employment": 57170,
+        "wageIndicator": 117925.01486793773,
+        "locationQuotient": 0.7466153577050901
       },
       {
         "state": "RI",
         "name": "Rhode Island",
-        "employment": 7690,
-        "wageIndicator": 122949.72691807542,
-        "locationQuotient": 1.1449804941482444
+        "employment": 6810,
+        "wageIndicator": 124699.35389133627,
+        "locationQuotient": 1.0952276064610866
       },
       {
         "state": "SC",
         "name": "South Carolina",
-        "employment": 15900,
+        "employment": 14430,
         "wageIndicator": 106775.4054054054,
-        "locationQuotient": 0.5036100628930817
+        "locationQuotient": 0.49786555786555786
       },
       {
         "state": "SD",
         "name": "South Dakota",
-        "employment": 3040,
-        "wageIndicator": 86257.40131578948,
-        "locationQuotient": 0.5119736842105264
+        "employment": 2610,
+        "wageIndicator": 83447.969348659,
+        "locationQuotient": 0.4628735632183908
       },
       {
         "state": "TN",
         "name": "Tennessee",
-        "employment": 25070,
-        "wageIndicator": 112140.72596729158,
-        "locationQuotient": 0.5531591543677703
+        "employment": 22340,
+        "wageIndicator": 113503.37063563116,
+        "locationQuotient": 0.5327708146821845
       },
       {
         "state": "TX",
         "name": "Texas",
-        "employment": 196710,
-        "wageIndicator": 124436.37079965431,
-        "locationQuotient": 1.0244944334299224
+        "employment": 181980,
+        "wageIndicator": 124393.17727222772,
+        "locationQuotient": 1.033761951862842
       },
       {
         "state": "UT",
         "name": "Utah",
-        "employment": 36380,
-        "wageIndicator": 122286.00879604179,
-        "locationQuotient": 1.577064321055525
+        "employment": 34660,
+        "wageIndicator": 123531.89267166762,
+        "locationQuotient": 1.6126485862665898
       },
       {
         "state": "VA",
         "name": "Virginia",
-        "employment": 116050,
-        "wageIndicator": 132372.87979319258,
-        "locationQuotient": 2.219314088754847
+        "employment": 97380,
+        "wageIndicator": 132356.17683302527,
+        "locationQuotient": 1.887501540357363
       },
       {
         "state": "VT",
         "name": "Vermont",
-        "employment": 2100,
-        "wageIndicator": 79714.16666666667,
-        "locationQuotient": 0.4513888888888889,
+        "employment": 2020,
+        "wageIndicator": 77686.78571428571,
+        "locationQuotient": 0.5175000000000001,
         "note": "Original series omitted 15-1252 Software Developers for Vermont; added 1,740 from BLS OEWS May 2025 (API)."
       },
       {
         "state": "WA",
         "name": "Washington",
-        "employment": 110740,
-        "wageIndicator": 161978.06664258623,
-        "locationQuotient": 2.2975826259707426
+        "employment": 103910,
+        "wageIndicator": 163230.75257434318,
+        "locationQuotient": 2.339490905591377
       },
       {
         "state": "WI",
         "name": "Wisconsin",
-        "employment": 30770,
-        "wageIndicator": 101062.7039324017,
-        "locationQuotient": 0.8090055248618784
+        "employment": 29010,
+        "wageIndicator": 101175.10513615994,
+        "locationQuotient": 0.8265391244398482
       },
       {
         "state": "WV",
         "name": "West Virginia",
-        "employment": 3000,
-        "wageIndicator": 97850.4,
-        "locationQuotient": 0.3069
+        "employment": 2730,
+        "wageIndicator": 96864.3956043956,
+        "locationQuotient": 0.3046153846153846
       },
       {
         "state": "WY",
@@ -9351,359 +5474,257 @@
     {
       "abbr": "AL",
       "fips": "01",
-      "name": "Alabama",
-      "rpp": 88.823,
-      "rentRpp": 61.785
+      "name": "Alabama"
     },
     {
       "abbr": "AK",
       "fips": "02",
-      "name": "Alaska",
-      "rpp": 102.359,
-      "rentRpp": 93.784
+      "name": "Alaska"
     },
     {
       "abbr": "AZ",
       "fips": "04",
-      "name": "Arizona",
-      "rpp": 100.677,
-      "rentRpp": 106.804
+      "name": "Arizona"
     },
     {
       "abbr": "AR",
       "fips": "05",
-      "name": "Arkansas",
-      "rpp": 86.937,
-      "rentRpp": 58.203
+      "name": "Arkansas"
     },
     {
       "abbr": "CA",
       "fips": "06",
-      "name": "California",
-      "rpp": 110.72,
-      "rentRpp": 154.346
+      "name": "California"
     },
     {
       "abbr": "CO",
       "fips": "08",
-      "name": "Colorado",
-      "rpp": 103.052,
-      "rentRpp": 127.359
+      "name": "Colorado"
     },
     {
       "abbr": "CT",
       "fips": "09",
-      "name": "Connecticut",
-      "rpp": 103.61,
-      "rentRpp": 117.048
+      "name": "Connecticut"
     },
     {
       "abbr": "DE",
       "fips": "10",
-      "name": "Delaware",
-      "rpp": 99.808,
-      "rentRpp": 102.015
+      "name": "Delaware"
     },
     {
       "abbr": "DC",
       "fips": "11",
-      "name": "District of Columbia",
-      "rpp": 109.901,
-      "rentRpp": 154.984
+      "name": "District of Columbia"
     },
     {
       "abbr": "FL",
       "fips": "12",
-      "name": "Florida",
-      "rpp": 103.414,
-      "rentRpp": 122.107
+      "name": "Florida"
     },
     {
       "abbr": "GA",
       "fips": "13",
-      "name": "Georgia",
-      "rpp": 96.293,
-      "rentRpp": 88.694
+      "name": "Georgia"
     },
     {
       "abbr": "HI",
       "fips": "15",
-      "name": "Hawaii",
-      "rpp": 109.951,
-      "rentRpp": 125.304
+      "name": "Hawaii"
     },
     {
       "abbr": "ID",
       "fips": "16",
-      "name": "Idaho",
-      "rpp": 95.494,
-      "rentRpp": 90.027
+      "name": "Idaho"
     },
     {
       "abbr": "IL",
       "fips": "17",
-      "name": "Illinois",
-      "rpp": 99.958,
-      "rentRpp": 93.944
+      "name": "Illinois"
     },
     {
       "abbr": "IN",
       "fips": "18",
-      "name": "Indiana",
-      "rpp": 93.329,
-      "rentRpp": 73.926
+      "name": "Indiana"
     },
     {
       "abbr": "IA",
       "fips": "19",
-      "name": "Iowa",
-      "rpp": 87.762,
-      "rentRpp": 65.322
+      "name": "Iowa"
     },
     {
       "abbr": "KS",
       "fips": "20",
-      "name": "Kansas",
-      "rpp": 90.068,
-      "rentRpp": 71.156
+      "name": "Kansas"
     },
     {
       "abbr": "KY",
       "fips": "21",
-      "name": "Kentucky",
-      "rpp": 90.159,
-      "rentRpp": 64.313
+      "name": "Kentucky"
     },
     {
       "abbr": "LA",
       "fips": "22",
-      "name": "Louisiana",
-      "rpp": 88.207,
-      "rentRpp": 63.104
+      "name": "Louisiana"
     },
     {
       "abbr": "ME",
       "fips": "23",
-      "name": "Maine",
-      "rpp": 97.05,
-      "rentRpp": 78.94
+      "name": "Maine"
     },
     {
       "abbr": "MD",
       "fips": "24",
-      "name": "Maryland",
-      "rpp": 104.959,
-      "rentRpp": 121.079
+      "name": "Maryland"
     },
     {
       "abbr": "MA",
       "fips": "25",
-      "name": "Massachusetts",
-      "rpp": 105.757,
-      "rentRpp": 128.068
+      "name": "Massachusetts"
     },
     {
       "abbr": "MI",
       "fips": "26",
-      "name": "Michigan",
-      "rpp": 96.217,
-      "rentRpp": 82.332
+      "name": "Michigan"
     },
     {
       "abbr": "MN",
       "fips": "27",
-      "name": "Minnesota",
-      "rpp": 98.621,
-      "rentRpp": 91.281
+      "name": "Minnesota"
     },
     {
       "abbr": "MS",
       "fips": "28",
-      "name": "Mississippi",
-      "rpp": 86.953,
-      "rentRpp": 56.456
+      "name": "Mississippi"
     },
     {
       "abbr": "MO",
       "fips": "29",
-      "name": "Missouri",
-      "rpp": 90.817,
-      "rentRpp": 69.88
+      "name": "Missouri"
     },
     {
       "abbr": "MT",
       "fips": "30",
-      "name": "Montana",
-      "rpp": 94.645,
-      "rentRpp": 84.648
+      "name": "Montana"
     },
     {
       "abbr": "NE",
       "fips": "31",
-      "name": "Nebraska",
-      "rpp": 90.103,
-      "rentRpp": 75.174
+      "name": "Nebraska"
     },
     {
       "abbr": "NV",
       "fips": "32",
-      "name": "Nevada",
-      "rpp": 99.979,
-      "rentRpp": 114.135
+      "name": "Nevada"
     },
     {
       "abbr": "NH",
       "fips": "33",
-      "name": "New Hampshire",
-      "rpp": 104.165,
-      "rentRpp": 114.947
+      "name": "New Hampshire"
     },
     {
       "abbr": "NJ",
       "fips": "34",
-      "name": "New Jersey",
-      "rpp": 108.805,
-      "rentRpp": 134.292
+      "name": "New Jersey"
     },
     {
       "abbr": "NM",
       "fips": "35",
-      "name": "New Mexico",
-      "rpp": 92.212,
-      "rentRpp": 73.611
+      "name": "New Mexico"
     },
     {
       "abbr": "NY",
       "fips": "36",
-      "name": "New York",
-      "rpp": 107.921,
-      "rentRpp": 122.168
+      "name": "New York"
     },
     {
       "abbr": "NC",
       "fips": "37",
-      "name": "North Carolina",
-      "rpp": 94.326,
-      "rentRpp": 81.364
+      "name": "North Carolina"
     },
     {
       "abbr": "ND",
       "fips": "38",
-      "name": "North Dakota",
-      "rpp": 88.959,
-      "rentRpp": 71.421
+      "name": "North Dakota"
     },
     {
       "abbr": "OH",
       "fips": "39",
-      "name": "Ohio",
-      "rpp": 92.774,
-      "rentRpp": 73.012
+      "name": "Ohio"
     },
     {
       "abbr": "OK",
       "fips": "40",
-      "name": "Oklahoma",
-      "rpp": 87.843,
-      "rentRpp": 62.763
+      "name": "Oklahoma"
     },
     {
       "abbr": "OR",
       "fips": "41",
-      "name": "Oregon",
-      "rpp": 103.361,
-      "rentRpp": 108.628
+      "name": "Oregon"
     },
     {
       "abbr": "PA",
       "fips": "42",
-      "name": "Pennsylvania",
-      "rpp": 97.572,
-      "rentRpp": 85.068
+      "name": "Pennsylvania"
     },
     {
       "abbr": "RI",
       "fips": "44",
-      "name": "Rhode Island",
-      "rpp": 102.28,
-      "rentRpp": 105.62
+      "name": "Rhode Island"
     },
     {
       "abbr": "SC",
       "fips": "45",
-      "name": "South Carolina",
-      "rpp": 93.749,
-      "rentRpp": 80.49
+      "name": "South Carolina"
     },
     {
       "abbr": "SD",
       "fips": "46",
-      "name": "South Dakota",
-      "rpp": 88.586,
-      "rentRpp": 67.642
+      "name": "South Dakota"
     },
     {
       "abbr": "TN",
       "fips": "47",
-      "name": "Tennessee",
-      "rpp": 91.87,
-      "rentRpp": 79.07
+      "name": "Tennessee"
     },
     {
       "abbr": "TX",
       "fips": "48",
-      "name": "Texas",
-      "rpp": 97.057,
-      "rentRpp": 96.503
+      "name": "Texas"
     },
     {
       "abbr": "UT",
       "fips": "49",
-      "name": "Utah",
-      "rpp": 98.864,
-      "rentRpp": 107.814
+      "name": "Utah"
     },
     {
       "abbr": "VT",
       "fips": "50",
-      "name": "Vermont",
-      "rpp": 97.958,
-      "rentRpp": 86.502
+      "name": "Vermont"
     },
     {
       "abbr": "VA",
       "fips": "51",
-      "name": "Virginia",
-      "rpp": 101.104,
-      "rentRpp": 106.799
+      "name": "Virginia"
     },
     {
       "abbr": "WA",
       "fips": "53",
-      "name": "Washington",
-      "rpp": 107.013,
-      "rentRpp": 125.979
+      "name": "Washington"
     },
     {
       "abbr": "WV",
       "fips": "54",
-      "name": "West Virginia",
-      "rpp": 89.497,
-      "rentRpp": 54.241
+      "name": "West Virginia"
     },
     {
       "abbr": "WI",
       "fips": "55",
-      "name": "Wisconsin",
-      "rpp": 94.095,
-      "rentRpp": 79.312
+      "name": "Wisconsin"
     },
     {
       "abbr": "WY",
       "fips": "56",
-      "name": "Wyoming",
-      "rpp": 92.691,
-      "rentRpp": 71.127
+      "name": "Wyoming"
     }
   ],
   "statePaths": {
@@ -9759,632 +5780,6 @@
       "WI": "M456.7,91.7 L457.7,91.2 L458.0,91.6 L457.5,92.6 L457.2,93.4 L456.6,92.7 L456.7,91.7 Z M417.2,71.9 L417.5,71.7 L418.4,71.4 L419.3,71.6 L419.4,71.8 L419.8,72.6 L419.7,73.0 L419.5,73.3 L418.6,73.4 L418.2,72.8 L417.8,72.4 L417.3,72.2 L417.2,71.9 Z M397.3,92.3 L397.4,91.3 L397.7,91.1 L397.8,91.0 L398.3,90.2 L398.4,89.5 L398.8,88.8 L399.4,88.2 L400.2,87.9 L400.5,87.6 L401.2,87.5 L401.4,87.1 L402.0,86.8 L402.4,86.8 L402.5,86.3 L402.9,86.0 L402.9,84.8 L402.8,83.6 L402.7,81.1 L402.7,80.0 L402.6,77.7 L403.5,77.6 L403.7,77.2 L404.0,76.6 L404.5,76.6 L405.0,76.9 L405.3,76.9 L405.8,77.3 L406.6,77.1 L407.2,77.1 L408.9,76.4 L409.6,76.0 L409.8,76.0 L410.2,76.0 L411.2,75.5 L411.6,75.4 L412.1,74.9 L412.6,74.8 L413.1,74.3 L413.5,74.6 L413.8,74.2 L414.3,74.1 L414.8,73.7 L415.2,73.4 L415.1,72.6 L415.8,72.3 L416.5,72.8 L417.0,73.1 L417.6,73.7 L417.1,74.7 L416.6,75.6 L416.4,75.9 L416.7,76.5 L416.1,77.1 L416.0,77.7 L415.8,78.1 L416.1,78.1 L416.3,78.2 L417.0,77.7 L417.3,77.5 L417.7,77.2 L417.8,76.5 L418.6,77.2 L419.6,78.0 L419.8,77.9 L420.2,77.9 L420.9,78.2 L421.1,78.1 L421.4,78.6 L421.9,78.3 L422.4,78.7 L423.1,78.9 L423.7,80.0 L424.2,81.2 L426.1,81.6 L429.0,82.2 L434.5,83.3 L435.5,83.8 L436.1,84.1 L437.4,84.8 L438.1,84.6 L438.7,84.8 L438.7,84.8 L438.9,85.1 L439.4,85.1 L439.5,84.7 L440.2,84.6 L441.4,85.0 L441.7,84.9 L442.4,85.3 L443.0,85.2 L443.7,85.3 L444.4,85.6 L444.4,85.6 L444.8,86.2 L444.3,87.1 L444.6,87.4 L445.1,87.5 L445.2,87.5 L445.7,87.3 L446.0,87.7 L446.9,87.8 L447.4,88.2 L447.7,88.5 L448.0,88.8 L447.6,89.2 L448.1,89.8 L448.0,90.3 L447.9,91.0 L448.0,91.7 L447.6,92.2 L447.6,92.9 L447.6,93.5 L448.2,93.4 L448.7,93.3 L449.1,92.9 L449.6,93.1 L449.6,93.8 L449.2,94.9 L449.0,95.6 L449.5,96.2 L450.0,96.8 L450.6,96.9 L450.3,97.6 L450.3,98.6 L449.7,98.7 L449.0,98.9 L448.5,99.1 L448.3,99.5 L448.4,100.2 L448.2,100.5 L447.8,101.1 L447.5,102.0 L447.1,102.5 L447.0,103.1 L447.0,103.3 L447.1,104.1 L446.7,104.7 L447.1,105.1 L447.7,105.2 L448.1,104.5 L448.4,104.0 L449.3,103.5 L449.4,103.3 L449.5,103.1 L449.6,102.9 L449.8,102.7 L449.8,102.2 L450.4,101.1 L451.0,100.3 L451.5,100.2 L451.6,100.0 L452.3,99.7 L452.8,99.0 L453.2,97.8 L453.9,96.8 L454.0,95.5 L454.6,95.4 L455.1,94.8 L455.2,94.1 L455.7,93.6 L456.1,93.5 L456.5,93.5 L456.5,94.4 L455.9,95.1 L456.0,95.8 L455.9,96.6 L455.2,97.6 L454.8,98.6 L454.7,99.5 L454.1,100.3 L453.7,101.2 L453.3,102.6 L453.1,103.3 L452.7,103.9 L452.3,105.8 L452.0,107.7 L452.0,107.8 L452.3,108.6 L452.6,109.3 L452.3,110.1 L451.7,110.5 L451.2,111.3 L450.9,113.0 L450.7,114.0 L450.7,114.3 L450.8,115.2 L451.1,115.8 L451.1,116.4 L451.2,117.0 L450.5,118.8 L450.5,119.1 L450.5,119.8 L450.1,120.8 L449.8,122.5 L449.8,124.1 L449.8,124.1 L449.9,125.1 L450.3,125.9 L450.1,126.6 L450.3,127.0 L450.7,127.6 L450.9,128.8 L451.0,129.0 L451.7,129.8 L451.6,131.0 L451.5,131.5 L451.4,131.9 L451.5,132.8 L451.7,134.0 L447.5,134.3 L447.4,134.3 L446.4,134.4 L444.7,134.5 L444.3,134.6 L442.3,134.7 L442.3,134.7 L441.5,134.8 L439.8,134.9 L438.8,135.0 L438.5,135.0 L435.4,135.2 L435.0,135.2 L434.1,135.2 L430.5,135.4 L429.6,135.5 L429.6,135.5 L426.5,135.6 L424.4,135.8 L424.2,135.8 L422.1,135.9 L421.7,134.9 L421.4,134.2 L420.9,134.0 L419.8,133.8 L419.3,133.7 L418.9,133.5 L418.0,133.1 L417.4,132.3 L417.1,131.1 L416.7,130.5 L416.4,129.5 L416.4,129.3 L416.2,128.6 L416.1,128.0 L416.1,127.3 L416.5,126.7 L416.9,126.0 L417.2,125.5 L416.7,124.7 L416.2,124.4 L415.6,123.9 L415.7,123.4 L415.5,123.2 L415.3,122.8 L415.4,122.1 L415.2,121.2 L415.0,120.7 L414.7,119.7 L414.8,118.9 L414.9,118.2 L414.4,117.2 L414.4,117.1 L413.7,116.2 L413.0,115.3 L412.8,115.0 L411.5,114.8 L411.4,114.7 L410.6,114.3 L409.9,113.4 L408.8,112.9 L408.4,112.5 L408.0,112.0 L407.7,110.8 L407.2,110.2 L406.0,109.6 L405.7,109.5 L404.4,109.1 L404.3,109.0 L403.8,108.5 L403.6,107.8 L403.5,107.8 L403.1,107.5 L402.7,107.5 L401.2,107.3 L400.5,106.9 L399.6,105.8 L399.3,105.4 L398.6,104.8 L398.5,104.7 L398.8,103.5 L398.8,103.4 L398.8,103.4 L399.0,102.2 L398.8,101.1 L398.4,100.5 L398.5,100.3 L399.0,99.8 L398.7,98.6 L398.7,98.4 L398.7,97.4 L398.8,97.2 L399.3,96.6 L399.7,95.7 L399.8,95.1 L399.3,94.7 L398.9,93.9 L398.6,93.5 L398.1,93.4 L397.3,93.3 L397.2,92.4 L397.3,92.3 Z",
       "WV": "M514.2,188.6 L514.3,188.0 L514.3,187.9 L514.3,186.9 L513.9,186.6 L513.8,185.5 L514.2,185.7 L514.8,185.4 L515.4,185.2 L516.1,185.0 L516.7,184.7 L516.9,184.0 L516.8,183.0 L516.9,182.7 L517.0,182.5 L517.6,182.5 L518.0,182.2 L517.8,181.5 L517.4,180.1 L517.3,179.5 L517.7,179.1 L517.9,177.9 L518.1,177.1 L518.2,176.8 L518.6,176.2 L519.0,175.9 L519.8,176.3 L520.4,177.2 L521.1,176.8 L521.6,176.3 L521.3,175.4 L521.0,174.8 L521.6,174.5 L521.7,174.4 L521.4,173.4 L521.4,173.3 L521.7,172.9 L521.8,172.8 L522.0,172.0 L522.7,171.8 L523.2,171.7 L523.2,170.9 L523.7,170.3 L524.1,169.7 L524.6,169.8 L524.9,170.4 L525.2,170.4 L525.4,170.4 L526.4,169.6 L527.0,168.9 L527.6,168.5 L527.6,168.4 L528.0,167.6 L528.3,167.1 L529.2,166.0 L529.9,165.1 L530.2,164.3 L530.1,164.2 L529.6,163.7 L530.0,163.1 L529.9,162.4 L529.9,162.4 L530.0,161.4 L530.3,160.8 L530.5,160.5 L530.4,159.6 L530.3,159.0 L530.5,157.9 L530.5,157.8 L530.6,157.4 L530.9,156.4 L531.2,155.6 L530.7,154.5 L530.8,154.3 L530.9,153.6 L530.5,152.5 L529.9,151.8 L530.2,151.2 L530.7,151.1 L531.3,150.7 L531.7,153.0 L531.9,154.1 L532.0,154.9 L532.5,157.5 L532.8,159.5 L532.9,160.3 L533.5,163.7 L534.5,163.5 L538.2,162.9 L539.9,162.6 L541.6,162.3 L544.6,161.8 L545.0,164.4 L545.5,167.1 L545.8,169.0 L546.4,168.6 L547.0,167.8 L547.7,167.2 L547.9,166.9 L548.7,165.7 L549.4,164.5 L549.6,164.5 L550.0,164.4 L550.9,164.7 L550.9,164.1 L551.7,162.9 L552.4,161.6 L552.8,161.9 L553.3,162.6 L553.9,162.7 L554.6,162.7 L555.9,162.6 L556.0,162.5 L556.1,162.0 L556.6,161.0 L557.1,160.8 L557.3,160.8 L558.1,160.2 L559.6,159.7 L560.4,160.3 L560.6,160.6 L561.5,160.3 L562.6,160.4 L562.8,161.2 L563.0,161.6 L563.2,161.9 L564.0,162.8 L564.1,163.5 L564.5,163.9 L564.1,165.3 L563.9,166.2 L563.8,166.8 L563.8,166.8 L561.3,165.4 L561.3,165.4 L561.3,165.4 L559.3,164.3 L558.8,164.0 L557.4,163.2 L557.6,163.9 L557.7,164.7 L557.3,165.9 L557.3,166.5 L557.2,167.2 L557.5,167.6 L556.6,168.8 L556.5,169.3 L556.3,170.0 L555.7,170.5 L555.2,171.4 L554.3,172.1 L553.9,173.0 L553.6,174.1 L552.0,173.3 L551.8,173.9 L551.5,174.5 L551.4,175.5 L551.4,176.0 L550.9,176.9 L550.6,178.1 L550.4,178.8 L550.4,178.9 L549.8,179.8 L549.7,179.8 L549.0,179.8 L547.8,179.6 L546.8,178.4 L545.6,178.0 L545.5,179.2 L545.4,179.9 L545.5,180.3 L545.2,181.5 L544.5,182.2 L544.8,182.8 L544.7,182.9 L544.2,183.4 L543.6,184.3 L543.6,185.3 L543.4,186.0 L543.4,186.3 L542.8,187.5 L542.7,187.8 L542.0,188.8 L541.4,189.8 L541.3,190.5 L541.0,191.4 L540.7,192.0 L540.7,192.0 L541.6,192.7 L541.6,192.7 L541.0,193.4 L541.1,194.1 L540.0,195.3 L539.4,196.0 L539.3,195.9 L538.4,195.4 L537.2,196.5 L536.2,197.3 L535.3,196.7 L535.1,196.8 L535.1,196.8 L535.0,196.8 L534.9,197.3 L535.5,197.9 L534.7,198.5 L534.0,198.7 L533.8,198.7 L532.6,199.2 L531.4,200.0 L529.7,198.8 L529.1,199.9 L528.5,200.3 L528.0,200.7 L527.8,201.0 L526.5,201.3 L525.7,200.8 L525.7,200.8 L525.2,200.4 L524.4,200.4 L523.8,199.8 L523.2,199.0 L523.1,198.6 L522.5,198.2 L523.0,197.3 L522.5,197.0 L521.5,197.1 L520.5,196.5 L519.4,195.8 L518.6,195.4 L518.2,194.6 L518.1,194.4 L517.6,193.9 L517.2,193.4 L516.9,193.0 L516.0,192.5 L516.1,192.1 L516.2,191.6 L515.1,190.5 L514.1,189.6 L514.2,188.6 Z",
       "WY": "M215.2,91.9 L215.6,90.0 L215.6,90.0 L218.2,90.4 L218.9,90.6 L222.7,91.1 L226.0,91.6 L228.0,91.9 L230.2,92.2 L234.9,92.8 L235.3,92.9 L239.7,93.5 L240.9,93.7 L243.4,94.0 L245.9,94.3 L246.8,94.4 L252.4,95.1 L257.0,95.7 L263.2,96.5 L263.2,96.5 L265.6,96.7 L267.4,96.8 L275.1,97.6 L275.5,97.6 L275.6,97.6 L285.3,98.6 L285.0,102.9 L284.8,104.6 L284.4,109.2 L284.4,110.1 L284.3,110.7 L284.0,114.8 L283.6,119.0 L283.5,119.8 L283.5,120.1 L283.3,122.8 L283.0,126.9 L282.5,132.2 L282.5,132.4 L282.3,134.0 L282.1,137.6 L281.8,140.9 L281.8,141.1 L281.6,142.8 L281.4,145.4 L281.3,146.6 L281.2,147.3 L281.0,149.8 L281.0,149.8 L280.9,151.4 L280.7,153.7 L280.5,155.4 L275.8,154.9 L272.0,154.6 L271.1,154.6 L267.5,154.2 L267.5,154.2 L257.9,153.2 L257.6,153.2 L256.5,153.1 L250.8,152.4 L245.9,151.8 L245.4,151.7 L239.6,151.0 L236.1,150.6 L227.6,149.5 L225.5,149.2 L220.6,148.5 L217.6,148.1 L217.1,148.0 L216.3,147.9 L211.9,147.2 L208.4,146.7 L206.6,146.4 L207.1,142.8 L207.4,141.2 L207.9,138.4 L207.9,138.2 L208.8,132.2 L209.6,127.3 L210.0,125.0 L210.5,122.0 L211.0,118.6 L211.1,117.9 L211.3,117.1 L211.8,113.7 L212.2,111.1 L212.6,108.4 L213.1,105.3 L213.3,104.3 L213.6,102.4 L214.1,98.8 L214.4,97.4 L214.6,95.3 L214.7,94.7 L214.9,93.8 L215.2,91.9 Z"
-    }
-  },
-  "industryMix": {
-    "Data Science & Analytics": [
-      {
-        "industry": "Publishing / content",
-        "share": 12
-      },
-      {
-        "industry": "Insurance",
-        "share": 10
-      },
-      {
-        "industry": "Computer systems design",
-        "share": 10
-      },
-      {
-        "industry": "Management companies",
-        "share": 10
-      },
-      {
-        "industry": "Credit intermediation",
-        "share": 6
-      }
-    ],
-    "AI & Machine Learning": [
-      {
-        "industry": "Federal government",
-        "share": 31
-      },
-      {
-        "industry": "Computer systems design",
-        "share": 16
-      },
-      {
-        "industry": "Scientific R&D",
-        "share": 14
-      },
-      {
-        "industry": "Colleges & universities",
-        "share": 7
-      },
-      {
-        "industry": "Information services",
-        "share": 5
-      }
-    ],
-    "Data Engineering & Architecture": [
-      {
-        "industry": "Computer systems design",
-        "share": 23
-      },
-      {
-        "industry": "Finance & insurance",
-        "share": 15
-      },
-      {
-        "industry": "Publishing / content",
-        "share": 15
-      },
-      {
-        "industry": "Management companies",
-        "share": 9
-      },
-      {
-        "industry": "Technical consulting",
-        "share": 6
-      }
-    ],
-    "Software Engineering": [
-      {
-        "industry": "Computer systems design",
-        "share": 29
-      },
-      {
-        "industry": "Finance & insurance",
-        "share": 11
-      },
-      {
-        "industry": "Software publishers",
-        "share": 10
-      },
-      {
-        "industry": "Manufacturing",
-        "share": 8
-      },
-      {
-        "industry": "Management companies",
-        "share": 6
-      }
-    ],
-    "Systems, Cloud & Security": [
-      {
-        "industry": "Computer systems design",
-        "share": 23
-      },
-      {
-        "industry": "Finance & insurance",
-        "share": 13
-      },
-      {
-        "industry": "Management companies",
-        "share": 10
-      },
-      {
-        "industry": "Government",
-        "share": 7
-      },
-      {
-        "industry": "Healthcare & social assistance",
-        "share": 7
-      }
-    ],
-    "Data & Technology Management": [
-      {
-        "industry": "Computer systems design",
-        "share": 19
-      },
-      {
-        "industry": "Finance & insurance",
-        "share": 13
-      },
-      {
-        "industry": "Information",
-        "share": 13
-      },
-      {
-        "industry": "Management companies",
-        "share": 10
-      },
-      {
-        "industry": "Manufacturing",
-        "share": 6
-      }
-    ]
-  },
-  "industrySources": {
-    "Data Science & Analytics": "https://www.bls.gov/ooh/math/data-scientists.htm",
-    "AI & Machine Learning": "https://www.bls.gov/ooh/computer-and-information-technology/computer-and-information-research-scientists.htm",
-    "Data Engineering & Architecture": "https://www.bls.gov/ooh/computer-and-information-technology/database-administrators.htm",
-    "Software Engineering": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
-    "Systems, Cloud & Security": "https://www.bls.gov/ooh/computer-and-information-technology/computer-systems-analysts.htm",
-    "Data & Technology Management": "https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm"
-  },
-  "onetSkills": {
-    "Data Science & Analytics": [
-      {
-        "id": "2.A.1.e",
-        "name": "Mathematics",
-        "description": "Using mathematics to solve problems.",
-        "practice": "Work through one quantitative model and check its assumptions with a small example.",
-        "value": 4.38
-      },
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 4.25
-      },
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.2.i",
-        "name": "Complex Problem Solving",
-        "description": "Identifying complex problems and reviewing related information to develop and evaluate options and implement solutions.",
-        "practice": "Break an ambiguous problem into causes, constraints, and one testable next step.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.3.e",
-        "name": "Programming",
-        "description": "Writing computer programs for various purposes.",
-        "practice": "Build a small reproducible script with meaningful tests and a clear README.",
-        "value": 3.75
-      },
-      {
-        "id": "2.A.1.d",
-        "name": "Speaking",
-        "description": "Talking to others to convey information effectively.",
-        "practice": "Record a two-minute explanation of a project for someone outside your field.",
-        "value": 3.62
-      },
-      {
-        "id": "2.A.2.b",
-        "name": "Active Learning",
-        "description": "Understanding the implications of new information for both current and future problem-solving and decision-making.",
-        "practice": "Learn one unfamiliar method, apply it, and note when it would be useful.",
-        "value": 3.62
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 3.5
-      }
-    ],
-    "AI & Machine Learning": [
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 4
-      },
-      {
-        "id": "2.B.2.i",
-        "name": "Complex Problem Solving",
-        "description": "Identifying complex problems and reviewing related information to develop and evaluate options and implement solutions.",
-        "practice": "Break an ambiguous problem into causes, constraints, and one testable next step.",
-        "value": 4
-      },
-      {
-        "id": "2.B.4.e",
-        "name": "Judgment and Decision Making",
-        "description": "Considering the relative costs and benefits of potential actions to choose the most appropriate one.",
-        "practice": "Compare two options using explicit costs, benefits, and uncertainty.",
-        "value": 4
-      },
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 3.75
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.4.g",
-        "name": "Systems Analysis",
-        "description": "Determining how a system should work and how changes in conditions, operations, and the environment will affect outcomes.",
-        "practice": "Map how changing one part of a system affects the other parts.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.3.e",
-        "name": "Programming",
-        "description": "Writing computer programs for various purposes.",
-        "practice": "Build a small reproducible script with meaningful tests and a clear README.",
-        "value": 3.62
-      },
-      {
-        "id": "2.B.4.h",
-        "name": "Systems Evaluation",
-        "description": "Identifying measures or indicators of system performance and the actions needed to improve or correct performance, relative to the goals of the system.",
-        "practice": "Choose a system metric, measure a baseline, and evaluate one improvement.",
-        "value": 3.62
-      }
-    ],
-    "Data Engineering & Architecture": [
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 3.88
-      },
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.2.i",
-        "name": "Complex Problem Solving",
-        "description": "Identifying complex problems and reviewing related information to develop and evaluate options and implement solutions.",
-        "practice": "Break an ambiguous problem into causes, constraints, and one testable next step.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.4.e",
-        "name": "Judgment and Decision Making",
-        "description": "Considering the relative costs and benefits of potential actions to choose the most appropriate one.",
-        "practice": "Compare two options using explicit costs, benefits, and uncertainty.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.4.g",
-        "name": "Systems Analysis",
-        "description": "Determining how a system should work and how changes in conditions, operations, and the environment will affect outcomes.",
-        "practice": "Map how changing one part of a system affects the other parts.",
-        "value": 3.75
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 3.5
-      },
-      {
-        "id": "2.A.1.d",
-        "name": "Speaking",
-        "description": "Talking to others to convey information effectively.",
-        "practice": "Record a two-minute explanation of a project for someone outside your field.",
-        "value": 3.5
-      },
-      {
-        "id": "2.B.3.e",
-        "name": "Programming",
-        "description": "Writing computer programs for various purposes.",
-        "practice": "Build a small reproducible script with meaningful tests and a clear README.",
-        "value": 3.38
-      }
-    ],
-    "Software Engineering": [
-      {
-        "id": "2.B.3.e",
-        "name": "Programming",
-        "description": "Writing computer programs for various purposes.",
-        "practice": "Build a small reproducible script with meaningful tests and a clear README.",
-        "value": 4
-      },
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.4.e",
-        "name": "Judgment and Decision Making",
-        "description": "Considering the relative costs and benefits of potential actions to choose the most appropriate one.",
-        "practice": "Compare two options using explicit costs, benefits, and uncertainty.",
-        "value": 3.62
-      },
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 3.5
-      },
-      {
-        "id": "2.A.2.b",
-        "name": "Active Learning",
-        "description": "Understanding the implications of new information for both current and future problem-solving and decision-making.",
-        "practice": "Learn one unfamiliar method, apply it, and note when it would be useful.",
-        "value": 3.5
-      },
-      {
-        "id": "2.B.4.g",
-        "name": "Systems Analysis",
-        "description": "Determining how a system should work and how changes in conditions, operations, and the environment will affect outcomes.",
-        "practice": "Map how changing one part of a system affects the other parts.",
-        "value": 3.5
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 3.38
-      },
-      {
-        "id": "2.B.2.i",
-        "name": "Complex Problem Solving",
-        "description": "Identifying complex problems and reviewing related information to develop and evaluate options and implement solutions.",
-        "practice": "Break an ambiguous problem into causes, constraints, and one testable next step.",
-        "value": 3.38
-      }
-    ],
-    "Systems, Cloud & Security": [
-      {
-        "id": "2.A.1.d",
-        "name": "Speaking",
-        "description": "Talking to others to convey information effectively.",
-        "practice": "Record a two-minute explanation of a project for someone outside your field.",
-        "value": 4
-      },
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 3.88
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 3.75
-      },
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.4.g",
-        "name": "Systems Analysis",
-        "description": "Determining how a system should work and how changes in conditions, operations, and the environment will affect outcomes.",
-        "practice": "Map how changing one part of a system affects the other parts.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.4.h",
-        "name": "Systems Evaluation",
-        "description": "Identifying measures or indicators of system performance and the actions needed to improve or correct performance, relative to the goals of the system.",
-        "practice": "Choose a system metric, measure a baseline, and evaluate one improvement.",
-        "value": 3.75
-      },
-      {
-        "id": "2.A.2.b",
-        "name": "Active Learning",
-        "description": "Understanding the implications of new information for both current and future problem-solving and decision-making.",
-        "practice": "Learn one unfamiliar method, apply it, and note when it would be useful.",
-        "value": 3.62
-      },
-      {
-        "id": "2.B.4.e",
-        "name": "Judgment and Decision Making",
-        "description": "Considering the relative costs and benefits of potential actions to choose the most appropriate one.",
-        "practice": "Compare two options using explicit costs, benefits, and uncertainty.",
-        "value": 3.62
-      }
-    ],
-    "Data & Technology Management": [
-      {
-        "id": "2.A.2.a",
-        "name": "Critical Thinking",
-        "description": "Using logic and reasoning to identify the strengths and weaknesses of alternative solutions, conclusions, or approaches to problems.",
-        "practice": "Compare two explanations for a result and write the evidence that would distinguish them.",
-        "value": 4.12
-      },
-      {
-        "id": "2.A.1.a",
-        "name": "Reading Comprehension",
-        "description": "Understanding written sentences and paragraphs in work-related documents.",
-        "practice": "Read one technical specification and write a five-line summary of the requirements.",
-        "value": 4
-      },
-      {
-        "id": "2.A.1.b",
-        "name": "Active Listening",
-        "description": "Giving full attention to what other people are saying, taking time to understand the points being made, asking questions as appropriate, and not interrupting at inappropriate times.",
-        "practice": "Interview a teammate about a problem and repeat their requirements before proposing a solution.",
-        "value": 4
-      },
-      {
-        "id": "2.A.1.d",
-        "name": "Speaking",
-        "description": "Talking to others to convey information effectively.",
-        "practice": "Record a two-minute explanation of a project for someone outside your field.",
-        "value": 3.88
-      },
-      {
-        "id": "2.A.2.d",
-        "name": "Monitoring",
-        "description": "Monitoring/Assessing performance of yourself, other individuals, or organizations to make improvements or take corrective action.",
-        "practice": "Add a measurable quality check to a project and document what triggers an investigation.",
-        "value": 3.88
-      },
-      {
-        "id": "2.B.4.e",
-        "name": "Judgment and Decision Making",
-        "description": "Considering the relative costs and benefits of potential actions to choose the most appropriate one.",
-        "practice": "Compare two options using explicit costs, benefits, and uncertainty.",
-        "value": 3.88
-      },
-      {
-        "id": "2.A.1.c",
-        "name": "Writing",
-        "description": "Communicating effectively in writing as appropriate for the needs of the audience.",
-        "practice": "Write a one-page explanation of your analysis, assumptions, and recommendation.",
-        "value": 3.75
-      },
-      {
-        "id": "2.B.1.b",
-        "name": "Coordination",
-        "description": "Adjusting actions in relation to others' actions.",
-        "practice": "Break a shared project into tasks with an owner and a clear handoff for each.",
-        "value": 3.75
-      }
-    ]
-  },
-  "radar": {
-    "Data Science & Analytics": {
-      "Salary": {
-        "raw": 125200,
-        "score": 71.54285714285714
-      },
-      "Remote Work": {
-        "raw": 25.572638845309072,
-        "score": 97.92799521907357
-      },
-      "Salary Progression": {
-        "raw": 83100,
-        "score": 69.25
-      },
-      "Future Growth": {
-        "raw": 26.738095238095237,
-        "score": 100
-      },
-      "Job Opportunities": {
-        "raw": 81.42857142857143,
-        "score": 100
-      }
-    },
-    "AI & Machine Learning": {
-      "Salary": {
-        "raw": 175000,
-        "score": 100
-      },
-      "Remote Work": {
-        "raw": 18.21269924222629,
-        "score": 69.74380450558485
-      },
-      "Salary Progression": {
-        "raw": 94055,
-        "score": 78.37916666666666
-      },
-      "Future Growth": {
-        "raw": 21.761658031088082,
-        "score": 81.38821347334813
-      },
-      "Job Opportunities": {
-        "raw": 75.12953367875647,
-        "score": 92.2643396054904
-      }
-    },
-    "Data Engineering & Architecture": {
-      "Salary": {
-        "raw": 149500,
-        "score": 85.42857142857143
-      },
-      "Remote Work": {
-        "raw": 26.113716295427903,
-        "score": 100
-      },
-      "Salary Progression": {
-        "raw": 109750,
-        "score": 91.45833333333333
-      },
-      "Future Growth": {
-        "raw": 4.429065743944636,
-        "score": 16.564627003176735
-      },
-      "Job Opportunities": {
-        "raw": 49.826989619377166,
-        "score": 61.19103988344564
-      }
-    },
-    "Software Engineering": {
-      "Salary": {
-        "raw": 168700,
-        "score": 96.4
-      },
-      "Remote Work": {
-        "raw": 21.7639853001225,
-        "score": 83.34311767005383
-      },
-      "Salary Progression": {
-        "raw": 102150,
-        "score": 85.125
-      },
-      "Future Growth": {
-        "raw": 8.793770459279832,
-        "score": 32.88854490558798
-      },
-      "Job Opportunities": {
-        "raw": 54.756472572165464,
-        "score": 67.24479087809794
-      }
-    },
-    "Systems, Cloud & Security": {
-      "Salary": {
-        "raw": 160470,
-        "score": 91.69714285714285
-      },
-      "Remote Work": {
-        "raw": 22.96231375985977,
-        "score": 87.93200286042821
-      },
-      "Salary Progression": {
-        "raw": 73720,
-        "score": 61.43333333333333
-      },
-      "Future Growth": {
-        "raw": 6.767522330409593,
-        "score": 25.310412989955733
-      },
-      "Job Opportunities": {
-        "raw": 56.32896113301682,
-        "score": 69.17591718089784
-      }
-    },
-    "Data & Technology Management": {
-      "Salary": {
-        "raw": 142000,
-        "score": 81.14285714285714
-      },
-      "Remote Work": {
-        "raw": 22.654028436018958,
-        "score": 86.75145344971568
-      },
-      "Salary Progression": {
-        "raw": 120000,
-        "score": 100
-      },
-      "Future Growth": {
-        "raw": 15.762613006707497,
-        "score": 58.95189192179117
-      },
-      "Job Opportunities": {
-        "raw": 78.01108194808982,
-        "score": 95.80308309414539
-      }
     }
   },
   "levels": [

@@ -1,0 +1,915 @@
+{
+  "_about": "Text shown on page 3 for the 10 most common job titles of each career: a short description, 3 duties and 5 key skills. The descriptions, duties and first 3 skills come from the earlier data build (the References page credits O*NET OnLine for the role descriptions); the source text and code of that build were not saved. The 4th and 5th skill of every title were added on 2026-11-14, written with Claude, not taken from a dataset. The titles and their record counts are computed from the salary data by build_story.py.",
+  "Data Science & Analytics": {
+    "Data Scientist": {
+      "description": "Builds statistical and machine-learning analyses that turn messy data into decisions.",
+      "responsibilities": [
+        "Frame analytical questions and define metrics",
+        "Train, validate, and interpret models",
+        "Communicate findings through clear narratives and visuals"
+      ],
+      "skills": [
+        "Statistics",
+        "Python / SQL",
+        "Experimentation",
+        "Machine learning",
+        "Data storytelling"
+      ]
+    },
+    "Data Analyst": {
+      "description": "Investigates business questions with queries, dashboards, and exploratory analysis.",
+      "responsibilities": [
+        "Query and clean operational data",
+        "Track KPIs and investigate changes",
+        "Translate analysis into recommendations"
+      ],
+      "skills": [
+        "SQL",
+        "Data visualization",
+        "Business analysis",
+        "Excel",
+        "Descriptive statistics"
+      ]
+    },
+    "Business Intelligence Analyst": {
+      "description": "Turns operational data into recurring reporting and decision-support dashboards.",
+      "responsibilities": [
+        "Define reporting metrics with stakeholders",
+        "Build dashboards and recurring analyses",
+        "Monitor performance and explain variance"
+      ],
+      "skills": [
+        "SQL",
+        "BI tools",
+        "Metric design",
+        "Data visualization",
+        "Stakeholder communication"
+      ]
+    },
+    "Business Intelligence": {
+      "description": "Supports organization-wide reporting by connecting business questions to governed data.",
+      "responsibilities": [
+        "Maintain core business metrics",
+        "Create recurring reporting workflows",
+        "Partner with teams on decision support"
+      ],
+      "skills": [
+        "Data modeling",
+        "Dashboarding",
+        "Stakeholder communication",
+        "SQL",
+        "Data governance"
+      ]
+    },
+    "Business Intelligence Engineer": {
+      "description": "Builds the technical data models and reporting layers that power BI products.",
+      "responsibilities": [
+        "Model warehouse tables for analytics",
+        "Optimize reporting queries and pipelines",
+        "Maintain reliable semantic layers"
+      ],
+      "skills": [
+        "SQL",
+        "Data warehousing",
+        "BI engineering",
+        "ETL / ELT",
+        "Query performance tuning"
+      ]
+    },
+    "Business Intelligence Developer": {
+      "description": "Develops dashboards, reports, and reusable BI applications for business users.",
+      "responsibilities": [
+        "Build interactive reports and dashboards",
+        "Create reusable measures and calculations",
+        "Test and document reporting logic"
+      ],
+      "skills": [
+        "Power BI / Tableau",
+        "SQL",
+        "Reporting design",
+        "DAX / calculated measures",
+        "Data modeling"
+      ]
+    },
+    "Business Analyst": {
+      "description": "Connects business needs with data, processes, and measurable requirements.",
+      "responsibilities": [
+        "Gather and clarify business requirements",
+        "Analyze process and performance gaps",
+        "Document recommendations and acceptance criteria"
+      ],
+      "skills": [
+        "Requirements analysis",
+        "Excel / SQL",
+        "Process mapping",
+        "Stakeholder interviews",
+        "Documentation"
+      ]
+    },
+    "BI Developer": {
+      "description": "Implements business-intelligence reports and data models for self-service analytics.",
+      "responsibilities": [
+        "Create dashboards and drill-down reports",
+        "Develop calculated measures and data models",
+        "Troubleshoot refresh and performance issues"
+      ],
+      "skills": [
+        "BI platforms",
+        "DAX / SQL",
+        "Data modeling",
+        "Data visualization",
+        "Performance tuning"
+      ]
+    },
+    "Data Analytics Manager": {
+      "description": "Leads analysts and sets priorities for an organization’s analytics work.",
+      "responsibilities": [
+        "Prioritize analytical projects",
+        "Review methods and communicate results",
+        "Coach analysts and manage stakeholder expectations"
+      ],
+      "skills": [
+        "Analytics leadership",
+        "Project prioritization",
+        "Communication",
+        "Analytical methods",
+        "Team coaching"
+      ]
+    },
+    "Decision Scientist": {
+      "description": "Combines causal reasoning, experimentation, and modeling to improve product or business decisions.",
+      "responsibilities": [
+        "Design experiments and decision frameworks",
+        "Estimate trade-offs and causal effects",
+        "Recommend actions under uncertainty"
+      ],
+      "skills": [
+        "Experimentation",
+        "Causal inference",
+        "Decision modeling",
+        "Statistics",
+        "Python / R"
+      ]
+    }
+  },
+  "AI & Machine Learning": {
+    "Machine Learning Engineer": {
+      "description": "Turns trained models into reliable production systems and services.",
+      "responsibilities": [
+        "Build training and inference pipelines",
+        "Deploy and monitor models",
+        "Optimize model latency, reliability, and cost"
+      ],
+      "skills": [
+        "Machine learning",
+        "Python",
+        "ML systems",
+        "Model deployment",
+        "Cloud / containers"
+      ]
+    },
+    "Research Scientist": {
+      "description": "Develops and evaluates novel algorithms, models, or scientific methods.",
+      "responsibilities": [
+        "Form research hypotheses",
+        "Run rigorous experiments",
+        "Publish or communicate new findings"
+      ],
+      "skills": [
+        "Research methods",
+        "Deep learning",
+        "Experimental design",
+        "Mathematics",
+        "Scientific writing"
+      ]
+    },
+    "Research Engineer": {
+      "description": "Builds the software and experimental infrastructure needed to test new AI ideas quickly.",
+      "responsibilities": [
+        "Implement research prototypes",
+        "Scale experiments and training jobs",
+        "Bridge research code and production systems"
+      ],
+      "skills": [
+        "Python",
+        "Distributed systems",
+        "ML experimentation",
+        "PyTorch / JAX",
+        "GPU training"
+      ]
+    },
+    "AI Engineer": {
+      "description": "Integrates AI models into usable applications, workflows, and products.",
+      "responsibilities": [
+        "Prototype AI-powered features",
+        "Connect models to product systems",
+        "Evaluate quality, safety, and reliability"
+      ],
+      "skills": [
+        "LLM / ML APIs",
+        "Python",
+        "Evaluation",
+        "Prompt engineering",
+        "Software engineering"
+      ]
+    },
+    "Applied Scientist": {
+      "description": "Applies advanced modeling methods to concrete product and business problems.",
+      "responsibilities": [
+        "Translate problems into modeling objectives",
+        "Develop and compare candidate models",
+        "Partner with engineering on deployment"
+      ],
+      "skills": [
+        "Applied ML",
+        "Statistics",
+        "Experimentation",
+        "Python",
+        "Problem framing"
+      ]
+    },
+    "Research Analyst": {
+      "description": "Synthesizes technical evidence, experiments, and datasets to support research decisions.",
+      "responsibilities": [
+        "Review literature and prior results",
+        "Analyze experimental or benchmark data",
+        "Prepare research summaries and recommendations"
+      ],
+      "skills": [
+        "Research synthesis",
+        "Data analysis",
+        "Technical writing",
+        "Literature review",
+        "Data visualization"
+      ]
+    },
+    "Machine Learning Scientist": {
+      "description": "Designs machine-learning approaches and evaluates their statistical performance.",
+      "responsibilities": [
+        "Develop modeling strategies",
+        "Run ablation and validation studies",
+        "Interpret model behavior and limitations"
+      ],
+      "skills": [
+        "Machine learning",
+        "Statistics",
+        "Model evaluation",
+        "Python",
+        "Deep learning"
+      ]
+    },
+    "AI Architect": {
+      "description": "Designs the overall architecture for AI platforms, model services, and integration patterns.",
+      "responsibilities": [
+        "Choose model and platform architecture",
+        "Define integration and governance standards",
+        "Guide scalable AI system design"
+      ],
+      "skills": [
+        "AI architecture",
+        "Cloud platforms",
+        "System design",
+        "MLOps",
+        "Security & governance"
+      ]
+    },
+    "Machine Learning Researcher": {
+      "description": "Explores new learning methods through experiments, benchmarks, and prototypes.",
+      "responsibilities": [
+        "Develop research ideas",
+        "Build and test prototypes",
+        "Compare methods on reproducible benchmarks"
+      ],
+      "skills": [
+        "Deep learning",
+        "Research coding",
+        "Benchmarking",
+        "Mathematics",
+        "Research writing"
+      ]
+    },
+    "MLOps Engineer": {
+      "description": "Builds the infrastructure that makes model training, deployment, and monitoring repeatable.",
+      "responsibilities": [
+        "Automate model CI/CD",
+        "Manage feature and model pipelines",
+        "Monitor drift, quality, and infrastructure"
+      ],
+      "skills": [
+        "MLOps",
+        "Cloud / containers",
+        "Observability",
+        "CI/CD",
+        "Python"
+      ]
+    }
+  },
+  "Data Engineering & Architecture": {
+    "Data Engineer": {
+      "description": "Builds reliable pipelines and platforms that make data available for analytics and products.",
+      "responsibilities": [
+        "Ingest and transform data",
+        "Orchestrate production pipelines",
+        "Monitor quality, reliability, and cost"
+      ],
+      "skills": [
+        "SQL",
+        "ETL / ELT",
+        "Cloud data platforms",
+        "Python",
+        "Spark"
+      ]
+    },
+    "Data Architect": {
+      "description": "Defines how enterprise data is structured, integrated, governed, and accessed.",
+      "responsibilities": [
+        "Design enterprise data models",
+        "Set architecture and integration standards",
+        "Review platform and governance decisions"
+      ],
+      "skills": [
+        "Data architecture",
+        "Modeling",
+        "Governance",
+        "Cloud data platforms",
+        "Data security"
+      ]
+    },
+    "Analytics Engineer": {
+      "description": "Transforms raw warehouse data into tested, documented models for analysts and BI users.",
+      "responsibilities": [
+        "Build reusable transformation models",
+        "Test and document analytical data",
+        "Partner with analysts on metric definitions"
+      ],
+      "skills": [
+        "SQL",
+        "dbt / transformation tooling",
+        "Data modeling",
+        "Git / version control",
+        "Data testing"
+      ]
+    },
+    "Data Modeler": {
+      "description": "Designs logical and physical data models that represent business entities and relationships.",
+      "responsibilities": [
+        "Define entities and relationships",
+        "Create normalized or dimensional models",
+        "Maintain modeling standards and documentation"
+      ],
+      "skills": [
+        "Data modeling",
+        "Schema design",
+        "Metadata",
+        "SQL",
+        "Requirements analysis"
+      ]
+    },
+    "Data Developer": {
+      "description": "Develops database, transformation, and data-access code for applications and analytics.",
+      "responsibilities": [
+        "Write transformation and database code",
+        "Build stored procedures or data services",
+        "Optimize queries and troubleshoot data issues"
+      ],
+      "skills": [
+        "SQL",
+        "Database programming",
+        "ETL",
+        "Query tuning",
+        "Python"
+      ]
+    },
+    "Data Infrastructure Engineer": {
+      "description": "Builds the compute, storage, and orchestration foundation for large-scale data workloads.",
+      "responsibilities": [
+        "Provision scalable data infrastructure",
+        "Improve reliability and observability",
+        "Automate deployment and operations"
+      ],
+      "skills": [
+        "Cloud infrastructure",
+        "Distributed systems",
+        "Automation",
+        "Kubernetes / containers",
+        "Infrastructure as code"
+      ]
+    },
+    "Data Integration Engineer": {
+      "description": "Connects applications and data platforms so information flows consistently between systems.",
+      "responsibilities": [
+        "Build batch and streaming integrations",
+        "Map source and target schemas",
+        "Handle errors, retries, and reconciliation"
+      ],
+      "skills": [
+        "APIs / messaging",
+        "ETL",
+        "Schema mapping",
+        "Streaming (Kafka)",
+        "SQL"
+      ]
+    },
+    "Data Operations Engineer": {
+      "description": "Keeps production data pipelines and platforms healthy, observable, and recoverable.",
+      "responsibilities": [
+        "Monitor pipeline operations",
+        "Resolve incidents and data failures",
+        "Improve runbooks and operational automation"
+      ],
+      "skills": [
+        "Data operations",
+        "Monitoring",
+        "Incident response",
+        "SQL",
+        "Scripting / automation"
+      ]
+    },
+    "Data Integration Specialist": {
+      "description": "Implements and supports data exchanges across applications, vendors, and enterprise systems.",
+      "responsibilities": [
+        "Configure integration workflows",
+        "Validate mappings and transfers",
+        "Coordinate testing across source systems"
+      ],
+      "skills": [
+        "Integration tools",
+        "Data mapping",
+        "Troubleshooting",
+        "SQL",
+        "Vendor coordination"
+      ]
+    },
+    "ETL Developer": {
+      "description": "Builds extraction, transformation, and loading workflows that populate analytical databases.",
+      "responsibilities": [
+        "Develop ETL jobs",
+        "Apply transformation and validation rules",
+        "Tune job performance and scheduling"
+      ],
+      "skills": [
+        "ETL tools",
+        "SQL",
+        "Data quality",
+        "Job scheduling",
+        "Performance tuning"
+      ]
+    }
+  },
+  "Software Engineering": {
+    "Software Engineer": {
+      "description": "Designs, builds, tests, and maintains software systems with an emphasis on reliability and maintainability.",
+      "responsibilities": [
+        "Implement features and services",
+        "Review and test code",
+        "Design maintainable software components"
+      ],
+      "skills": [
+        "Programming",
+        "Testing",
+        "System design",
+        "Git / version control",
+        "Code review"
+      ]
+    },
+    "Software Developer": {
+      "description": "Creates application functionality and fixes defects across the software lifecycle.",
+      "responsibilities": [
+        "Translate requirements into code",
+        "Debug and improve existing features",
+        "Write tests and technical documentation"
+      ],
+      "skills": [
+        "Programming",
+        "Debugging",
+        "Version control",
+        "Unit testing",
+        "Documentation"
+      ]
+    },
+    "Software Development Engineer": {
+      "description": "Builds scalable product features and services while owning engineering quality end to end.",
+      "responsibilities": [
+        "Design and implement services",
+        "Automate tests and deployments",
+        "Improve performance and reliability"
+      ],
+      "skills": [
+        "Software design",
+        "Cloud services",
+        "Testing",
+        "Data structures & algorithms",
+        "CI/CD"
+      ]
+    },
+    "Backend Engineer": {
+      "description": "Builds server-side APIs, services, and data access layers that power applications.",
+      "responsibilities": [
+        "Design APIs and service logic",
+        "Integrate databases and queues",
+        "Optimize backend performance and reliability"
+      ],
+      "skills": [
+        "Backend frameworks",
+        "APIs",
+        "Databases",
+        "Message queues",
+        "Performance tuning"
+      ]
+    },
+    "Full Stack Engineer": {
+      "description": "Works across frontend and backend layers to deliver complete product experiences.",
+      "responsibilities": [
+        "Build user-facing interfaces",
+        "Implement APIs and services",
+        "Integrate end-to-end application flows"
+      ],
+      "skills": [
+        "JavaScript / TypeScript",
+        "Backend development",
+        "Web architecture",
+        "React / frontend frameworks",
+        "Databases"
+      ]
+    },
+    "Full Stack Developer": {
+      "description": "Develops both browser-facing and server-side application features.",
+      "responsibilities": [
+        "Create UI components",
+        "Build backend endpoints",
+        "Test and deploy full application changes"
+      ],
+      "skills": [
+        "Frontend development",
+        "Backend development",
+        "Databases",
+        "JavaScript / TypeScript",
+        "APIs"
+      ]
+    },
+    "Python Developer": {
+      "description": "Builds applications, services, automation, or tooling primarily with Python.",
+      "responsibilities": [
+        "Implement Python services or scripts",
+        "Write tests and package reusable code",
+        "Integrate APIs, databases, or workflows"
+      ],
+      "skills": [
+        "Python",
+        "Testing",
+        "APIs",
+        "Scripting / automation",
+        "Databases"
+      ]
+    },
+    "QA Engineer": {
+      "description": "Designs and automates testing strategies that protect software quality before release.",
+      "responsibilities": [
+        "Create test plans and automated tests",
+        "Investigate defects and regressions",
+        "Improve release-quality signals"
+      ],
+      "skills": [
+        "Test automation",
+        "Quality engineering",
+        "Debugging",
+        "Test planning",
+        "CI/CD"
+      ]
+    },
+    "Fullstack Engineer": {
+      "description": "Delivers features across web interfaces, application services, and persistence layers.",
+      "responsibilities": [
+        "Implement end-to-end product features",
+        "Coordinate frontend/backend interfaces",
+        "Maintain tests and deployment workflows"
+      ],
+      "skills": [
+        "Web development",
+        "API design",
+        "CI/CD",
+        "JavaScript / TypeScript",
+        "Databases"
+      ]
+    },
+    "Software Architect": {
+      "description": "Defines high-level software structure, technology choices, and engineering standards.",
+      "responsibilities": [
+        "Design system architecture",
+        "Evaluate technology trade-offs",
+        "Guide teams on patterns and technical direction"
+      ],
+      "skills": [
+        "Architecture",
+        "Distributed systems",
+        "Technical leadership",
+        "Cloud platforms",
+        "Trade-off analysis"
+      ]
+    }
+  },
+  "Systems, Cloud & Security": {
+    "Systems Engineer": {
+      "description": "Designs and maintains the infrastructure and operating systems that support applications and users.",
+      "responsibilities": [
+        "Configure compute and operating systems",
+        "Automate routine administration",
+        "Troubleshoot capacity and reliability issues"
+      ],
+      "skills": [
+        "Linux / Windows systems",
+        "Automation",
+        "Networking",
+        "Scripting (Bash / PowerShell)",
+        "Virtualization"
+      ]
+    },
+    "Solutions Architect": {
+      "description": "Designs customer or enterprise technology solutions across applications, cloud, and data services.",
+      "responsibilities": [
+        "Translate requirements into architecture",
+        "Select services and integration patterns",
+        "Communicate designs to technical stakeholders"
+      ],
+      "skills": [
+        "Solution design",
+        "Cloud architecture",
+        "Communication",
+        "Security & compliance",
+        "Cost estimation"
+      ]
+    },
+    "DevOps Engineer": {
+      "description": "Automates software delivery and infrastructure operations to improve speed and reliability.",
+      "responsibilities": [
+        "Build CI/CD pipelines",
+        "Automate infrastructure provisioning",
+        "Improve monitoring and deployment reliability"
+      ],
+      "skills": [
+        "CI/CD",
+        "Infrastructure as code",
+        "Containers",
+        "Cloud platforms",
+        "Monitoring"
+      ]
+    },
+    "Platform Engineer": {
+      "description": "Builds internal platforms that give developers standardized ways to deploy and operate software.",
+      "responsibilities": [
+        "Create self-service platform capabilities",
+        "Standardize runtime and deployment patterns",
+        "Improve developer experience and reliability"
+      ],
+      "skills": [
+        "Kubernetes / cloud",
+        "Platform engineering",
+        "Automation",
+        "Infrastructure as code",
+        "Developer tooling"
+      ]
+    },
+    "Site Reliability Engineer": {
+      "description": "Applies software engineering to production reliability, scalability, and incident management.",
+      "responsibilities": [
+        "Define service-level objectives",
+        "Automate operational work",
+        "Lead incident response and reliability improvements"
+      ],
+      "skills": [
+        "SRE practices",
+        "Observability",
+        "Distributed systems",
+        "Incident response",
+        "Programming"
+      ]
+    },
+    "Solutions Engineer": {
+      "description": "Combines technical implementation with customer-facing problem solving and solution validation.",
+      "responsibilities": [
+        "Build demos and proofs of concept",
+        "Integrate products with customer systems",
+        "Explain technical trade-offs"
+      ],
+      "skills": [
+        "Technical consulting",
+        "APIs",
+        "Presentation",
+        "Prototyping",
+        "Customer discovery"
+      ]
+    },
+    "Solution Architect": {
+      "description": "Creates end-to-end technical designs that align systems, integrations, and business requirements.",
+      "responsibilities": [
+        "Map requirements to architecture",
+        "Define interfaces and deployment topology",
+        "Review feasibility, security, and scalability"
+      ],
+      "skills": [
+        "Architecture",
+        "Integration design",
+        "Cloud services",
+        "Security design",
+        "Stakeholder communication"
+      ]
+    },
+    "Cloud Engineer": {
+      "description": "Builds and operates cloud infrastructure, automation, and platform services.",
+      "responsibilities": [
+        "Provision cloud resources",
+        "Automate deployments and configuration",
+        "Monitor availability, security, and cost"
+      ],
+      "skills": [
+        "AWS / Azure / GCP",
+        "Infrastructure as code",
+        "Networking",
+        "Security & IAM",
+        "Cost management"
+      ]
+    },
+    "Security Engineer": {
+      "description": "Protects systems and data by designing, implementing, and monitoring security controls.",
+      "responsibilities": [
+        "Harden systems and applications",
+        "Investigate vulnerabilities and incidents",
+        "Automate security monitoring and response"
+      ],
+      "skills": [
+        "Security engineering",
+        "Threat detection",
+        "Cloud security",
+        "Networking",
+        "Scripting / automation"
+      ]
+    },
+    "Cloud Database Engineer": {
+      "description": "Runs and optimizes managed database platforms in cloud environments.",
+      "responsibilities": [
+        "Provision and tune cloud databases",
+        "Automate backup and recovery",
+        "Monitor performance, resilience, and access"
+      ],
+      "skills": [
+        "Cloud databases",
+        "SQL",
+        "Reliability",
+        "Backup & recovery",
+        "Performance tuning"
+      ]
+    }
+  },
+  "Data & Technology Management": {
+    "Product Manager": {
+      "description": "Defines product direction and coordinates teams around customer problems and measurable outcomes.",
+      "responsibilities": [
+        "Prioritize product roadmap",
+        "Write requirements and success metrics",
+        "Coordinate design, engineering, and stakeholders"
+      ],
+      "skills": [
+        "Product strategy",
+        "Prioritization",
+        "Stakeholder communication",
+        "User research",
+        "Metrics & analytics"
+      ]
+    },
+    "Data Manager": {
+      "description": "Coordinates data operations, governance, quality, and team priorities across an organization.",
+      "responsibilities": [
+        "Set data-management processes",
+        "Coordinate ownership and quality controls",
+        "Manage delivery and stakeholder expectations"
+      ],
+      "skills": [
+        "Data governance",
+        "Operations",
+        "People management",
+        "Data quality",
+        "Project management"
+      ]
+    },
+    "Data Specialist": {
+      "description": "Maintains, validates, and supports structured data used by business or technical teams.",
+      "responsibilities": [
+        "Prepare and validate datasets",
+        "Resolve data-quality issues",
+        "Support reporting and operational workflows"
+      ],
+      "skills": [
+        "Data quality",
+        "Excel / SQL",
+        "Documentation",
+        "Data validation",
+        "Attention to detail"
+      ]
+    },
+    "Engineering Manager": {
+      "description": "Leads engineers, delivery, and technical execution while supporting team growth.",
+      "responsibilities": [
+        "Set engineering priorities",
+        "Coach and manage engineers",
+        "Coordinate delivery and technical trade-offs"
+      ],
+      "skills": [
+        "People leadership",
+        "Technical planning",
+        "Execution",
+        "Hiring & coaching",
+        "Software engineering"
+      ]
+    },
+    "Data Product Manager": {
+      "description": "Owns data products such as datasets, metrics, APIs, or analytics capabilities as products.",
+      "responsibilities": [
+        "Define users and product outcomes",
+        "Prioritize data-product roadmap",
+        "Coordinate data, engineering, and governance teams"
+      ],
+      "skills": [
+        "Data product strategy",
+        "Metrics",
+        "Stakeholder management",
+        "Data fluency",
+        "User research"
+      ]
+    },
+    "Data Management Analyst": {
+      "description": "Analyzes data-governance, quality, metadata, and operational processes to improve data management.",
+      "responsibilities": [
+        "Assess data quality and controls",
+        "Document lineage and ownership",
+        "Recommend process and governance improvements"
+      ],
+      "skills": [
+        "Data governance",
+        "Metadata",
+        "Analysis",
+        "Data quality",
+        "Process improvement"
+      ]
+    },
+    "Head of Data": {
+      "description": "Sets organization-wide data strategy and leads analytics, engineering, governance, or data-product teams.",
+      "responsibilities": [
+        "Define data strategy and operating model",
+        "Set investment and staffing priorities",
+        "Align data work with executive goals"
+      ],
+      "skills": [
+        "Data leadership",
+        "Strategy",
+        "Organizational design",
+        "Budgeting",
+        "Executive communication"
+      ]
+    },
+    "Data Lead": {
+      "description": "Leads a data workstream or team while remaining close to delivery and technical decisions.",
+      "responsibilities": [
+        "Coordinate team priorities",
+        "Review analytical or technical work",
+        "Partner with stakeholders on delivery"
+      ],
+      "skills": [
+        "Leadership",
+        "Data fluency",
+        "Project coordination",
+        "SQL / analytics",
+        "Mentoring"
+      ]
+    },
+    "Data Management Specialist": {
+      "description": "Implements governance, metadata, quality, and lifecycle practices for enterprise data.",
+      "responsibilities": [
+        "Maintain metadata and standards",
+        "Support stewardship and quality controls",
+        "Document data policies and processes"
+      ],
+      "skills": [
+        "Metadata management",
+        "Governance",
+        "Data quality",
+        "Documentation",
+        "Data catalog tools"
+      ]
+    },
+    "Data Quality Analyst": {
+      "description": "Measures, investigates, and improves the accuracy, completeness, and consistency of data.",
+      "responsibilities": [
+        "Define data-quality rules",
+        "Profile and monitor datasets",
+        "Investigate root causes and coordinate fixes"
+      ],
+      "skills": [
+        "Data profiling",
+        "SQL",
+        "Quality controls",
+        "Root-cause analysis",
+        "Documentation"
+      ]
+    }
+  }
+}

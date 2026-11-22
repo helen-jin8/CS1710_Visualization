@@ -4,19 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>U.S. Data Career Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Gloria+Hallelujah&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261109p7p8f" />
-  <link rel="stylesheet" href="cover.css?v=20261109p7p8f" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261115b" />
+  <link rel="stylesheet" href="cover.css?v=20261115d" />
 </head>
 <body>
   <div id="viewport">
     <main id="stage" aria-live="polite"></main>
   </div>
-  <script src="data/story-data.js?v=20261109p7p8f"></script>
-  <script src="data/ext-data.js?v=20261109p7p8f"></script>
-  <script src="data/oews-industry.js?v=20261109p7p8f"></script>
-  <script src="cover.js?v=20261109p7p8f"></script>
-  <script src="app.js?v=20261109p7p8f"></script>
+  <!-- the story data as a script (window.__STORY__), so the site also works when this file is opened straight from disk -->
+  <script src="data/story-data.js?v=20261115e"></script>
+  <script src="data/oews-industry.js?v=20261114a"></script>
+  <script src="data/work-feel.js?v=20261114a"></script>
+  <!-- D3 v7.9.0 (d3js.org): every chart and picture on the site is drawn with it -->
+  <script src="lib/d3.v7.min.js?v=7.9.0"></script>
+  <script src="cover.js?v=20261115c"></script>
+  <script src="app.js?v=20261115k"></script>
 </body>
 </html>

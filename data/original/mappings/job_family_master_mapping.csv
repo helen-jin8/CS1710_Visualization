@@ -1,0 +1,31 @@
+job_family,job_family_id,source,key,label,n_or_employment,note
+Data Science & Analytics,1,salaries_grouped.csv,Data Science,Data Science,2598,records_us_2024
+Data Science & Analytics,1,salaries_grouped.csv,Analytics & Business Intelligence,Analytics & Business Intelligence,3622,records_us_2024
+Data Science & Analytics,1,salaries_grouped.csv,Statistics,Statistics,80,records_us_2024
+Data Science & Analytics,1,salaries_grouped.csv,Quantitative & Operations Research,Quantitative & Operations Research,74,records_us_2024
+Data Science & Analytics,1,bls_career_outlook_combined.csv,15-2051,Data scientists,275600,employment_2025
+Data Science & Analytics,1,bls_career_outlook_combined.csv,15-2041,Statisticians,31300,employment_2025
+Data Science & Analytics,1,bls_career_outlook_combined.csv,15-2031,Operations research analysts,113100,employment_2025
+AI & Machine Learning,2,salaries_grouped.csv,AI & Machine Learning,AI & Machine Learning,2180,records_us_2024
+AI & Machine Learning,2,salaries_grouped.csv,Research & Applied Science,Research & Applied Science,1547,records_us_2024
+AI & Machine Learning,2,salaries_grouped.csv,Robotics & Computer Vision,Robotics & Computer Vision,100,records_us_2024
+AI & Machine Learning,2,bls_career_outlook_combined.csv,15-1221,Computer and information research scientists,38600,employment_2025
+Data Engineering & Architecture,3,salaries_grouped.csv,Data Engineering & Platforms,Data Engineering & Platforms,2922,records_us_2024
+Data Engineering & Architecture,3,salaries_grouped.csv,Data Architecture & Modeling,Data Architecture & Modeling,490,records_us_2024
+Data Engineering & Architecture,3,bls_career_outlook_combined.csv,15-1243,Database architects,69500,employment_2025
+Software Engineering,4,salaries_grouped.csv,Software Development,Software Development,2424,records_us_2024
+Software Engineering,4,salaries_grouped.csv,Computer Programming,Computer Programming,25,records_us_2024
+Software Engineering,4,bls_career_outlook_combined.csv,15-1252,Software developers,1717800,employment_2025
+Software Engineering,4,bls_career_outlook_combined.csv,15-1251,Computer programmers,110800,employment_2025
+Software Engineering,4,bls_career_outlook_combined.csv,15-1253,Software quality assurance analysts and testers,187600,employment_2025 (NEW)
+"Systems, Cloud & Security",5,salaries_grouped.csv,"Systems, Cloud & DevOps","Systems, Cloud & DevOps",1054,records_us_2024
+"Systems, Cloud & Security",5,salaries_grouped.csv,Cybersecurity,Cybersecurity,45,records_us_2024
+"Systems, Cloud & Security",5,salaries_grouped.csv,Database Administration,Database Administration,42,records_us_2024
+"Systems, Cloud & Security",5,bls_career_outlook_combined.csv,15-1211,Computer systems analysts,544400,employment_2025
+"Systems, Cloud & Security",5,bls_career_outlook_combined.csv,15-1212,Information security analysts,192900,employment_2025
+Data Engineering & Architecture,3,bls_career_outlook_combined.csv,15-1242,Database administrators,75000,employment_2025
+"Systems, Cloud & Security",5,bls_career_outlook_combined.csv,15-1241,Computer network architects,181800,employment_2025 (NEW)
+"Systems, Cloud & Security",5,bls_career_outlook_combined.csv,15-1244,Network and computer systems administrators,323600,employment_2025 (NEW)
+Data & Technology Management,6,salaries_grouped.csv,Product & Technical Management,Product & Technical Management,932,records_us_2024
+Data & Technology Management,6,salaries_grouped.csv,Data Governance & Management,Data Governance & Management,1178,records_us_2024
+Data & Technology Management,6,bls_career_outlook_combined.csv,11-3021,Computer and information systems managers,685800,employment_2025 (NEW)

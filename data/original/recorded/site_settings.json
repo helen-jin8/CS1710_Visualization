@@ -1,0 +1,49 @@
+{
+  "_about": "Fixed settings of the dataset: the six careers in order, each career's colour (kept in story.json; the site draws with its own colours in app.js), the four experience levels, and the 'meta' notes on where story.json's numbers come from.",
+  "families": [
+    "Data Science & Analytics",
+    "AI & Machine Learning",
+    "Data Engineering & Architecture",
+    "Software Engineering",
+    "Systems, Cloud & Security",
+    "Data & Technology Management"
+  ],
+  "colors": {
+    "Data Science & Analytics": "#d8c7ff",
+    "AI & Machine Learning": "#f4c8de",
+    "Data Engineering & Architecture": "#bfe4f6",
+    "Software Engineering": "#ccebdc",
+    "Systems, Cloud & Security": "#cbdcff",
+    "Data & Technology Management": "#ffe4a8"
+  },
+  "levels": [
+    {
+      "code": "EN",
+      "label": "Entry"
+    },
+    {
+      "code": "MI",
+      "label": "Mid"
+    },
+    {
+      "code": "SE",
+      "label": "Senior"
+    },
+    {
+      "code": "EX",
+      "label": "Executive"
+    }
+  ],
+  "meta": {
+    "salaryScope": "Salary records from the aijobs.net salary data: U.S. residents, work year 2024, in the six careers.",
+    "blsOutlook": "BLS Employment Projections 2025–2035",
+    "stateData": "BLS OEWS state occupational employment/wage estimates: May 2025 (BLS API) for Data Engineering & Architecture and Systems, Cloud & Security; May 2024 for the other four careers",
+    "sources": {
+      "salary": "https://aijobs.net/salaries/",
+      "blsProjections": "https://www.bls.gov/emp/data/occupational-data.htm",
+      "blsState": "https://www.bls.gov/oes/current/oessrcst.htm",
+      "censusBoundaries": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+    },
+    "geographyNote": "Jobs per state (page 4): BLS OEWS state employment summed over each career's occupations, each occupation counted in one career only. Data Engineering & Architecture = 15-1242 + 15-1243 and Systems, Cloud & Security = 15-1211 + 15-1212 + 15-1241 + 15-1244 (May 2025, BLS API); Data Science & Analytics = 15-2051 + 15-2041 + 15-2031, AI & Machine Learning = 15-1221, Software Engineering = 15-1251 + 15-1252 + 15-1253 and Data & Technology Management = 11-3021 (May 2024 state file). Codes suppressed by BLS in a state are left out of that state's sum."
+  }
+}
