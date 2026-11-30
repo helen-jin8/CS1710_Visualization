@@ -15,13 +15,15 @@ the site uses:
 Check everything at once (writes nothing): `python data/build_all.py` from the project folder.
 Python 3.10+ with pandas, numpy and openpyxl.
 
+What each field in these files means: `data/DATA_FIELDS.md`.
+
 ## Files
 
 | Folder / file | What it is | Source |
 |---|---|---|
 | `salaries/salaries1.csv`, `salaries2.csv` | Salary records (job title, experience level, salary in USD, residence, remote ratio, …), two overlapping exports of the same dataset | aijobs.net salary data, https://aijobs.net/salaries/ (downloaded Sept 2026) |
-| `mappings/job_title_to_career_category_mapping.csv` | Each of the 289 job titles → a career category | Made by the team for the earlier prototypes |
-| `mappings/job_family_master_mapping.csv` | Each career category and BLS occupation code → one of the six careers | Made by the team for the earlier prototypes |
+| `mappings/job_title_to_career_category_mapping.csv` | Each of the 289 job titles → a career category | Made by the team |
+| `mappings/job_family_master_mapping.csv` | Each career category and BLS occupation code → one of the six careers | Made by the team |
 | `projections/2025-35/occupation.xlsx` | BLS Employment Projections 2025–35 (Tables 1.2 and 1.10 are used) | https://www.bls.gov/emp/data/occupational-data.htm |
 | `projections/2016-26/occupation.xlsx` | BLS Employment Projections 2016–26, archived release (Table 1.2) | https://www.bls.gov/emp/data/projections-archive.htm |
 | `bls-api/oews_state_employment_may2025.json` | Jobs per state, May 2025, for 15-1211, 15-1212, 15-1241, 15-1242, 15-1243, 15-1244 (the answers of the BLS Public Data API, series `OEUS{state FIPS}00000000000{code}01`) | https://api.bls.gov/publicAPI/v1/timeseries/data/ (fetched Nov 2026) |
@@ -55,7 +57,7 @@ job titles it describes and their record counts are computed from the salary dat
   Data Engineering and Systems, Cloud & Security from the May 2025 BLS API answers; the other four careers from the
   May 2024 state file (with a job-weighted median wage and location quotient). Each occupation is counted in one
   career only, as in `mappings/job_family_master_mapping.csv`: 15-1212 information security analysts are in Systems,
-  Cloud & Security (an earlier build also counted them under Software, which counted those jobs twice). Vermont's
+  Cloud & Security. Vermont's
   software developers (suppressed in May 2024) are filled in from May 2025.
 - **State list and map**: the 50 states and DC, codes and names from the Census file. The outlines are the
   Census 2024 1:20m state boundaries with longitude/latitude rounded to 5 decimals, projected with the EPSG:5070

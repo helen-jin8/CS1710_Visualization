@@ -1,5 +1,5 @@
 {
-  "_about": "Text shown on page 3 for the 10 most common job titles of each career: a short description, 3 duties and 5 key skills. The descriptions, duties and first 3 skills come from the earlier data build (the References page credits O*NET OnLine for the role descriptions); the source text and code of that build were not saved. The 4th and 5th skill of every title were added on 2026-11-14, written with Claude, not taken from a dataset. The titles and their record counts are computed from the salary data by build_story.py.",
+  "_about": "Text shown on page 3 for the 10 most common job titles of each career: a short description, 3 duties and 5 key skills. The descriptions, duties and first 3 skills come from the earlier data build (the References page credits O*NET OnLine for the role descriptions); the source text and code of that build were not saved. The titles and their record counts are computed from the salary data by build_story.py.",
   "Data Science & Analytics": {
     "Data Scientist": {
       "description": "Builds statistical and machine-learning analyses that turn messy data into decisions.",
