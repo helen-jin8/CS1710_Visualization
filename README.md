@@ -1,109 +1,108 @@
 # U.S. Data Career Explorer
 
-A scroll-free, page-by-page story site about six data/tech career families.
+A page-by-page data story about six U.S. data/tech career families: where the jobs are, what they pay, how the
+workday feels, which industries pay most, and which careers are projected to grow to 2035. The reader picks a
+character on the cover and follows it through 15 pages of games and charts.
+
+**Live site:** https://helen-jin8.github.io/CS1710_Visualization/
+
+CS 171 (Harvard) final project.
+
+## Requirements
+
+| Package | Version | Used for |
+|---|---|---|
+| Python | ≥ 3.8 (3.10+ to rebuild data) | local web server; data build scripts |
+| [D3](https://d3js.org) | 7.9.0 | all charts (bundled in `lib/d3.v7.min.js`, nothing to install) |
+| pandas | ≥ 2.0 | data build scripts only |
+| numpy | ≥ 1.24 | data build scripts only |
+| openpyxl | ≥ 3.1 | data build scripts only |
+
+The site is plain HTML / CSS / JavaScript: no npm, no build step.
 
 ## Run
 
-Every way below shows exactly the same site. The pixel fonts come from Google Fonts, so the computer needs an internet
-connection to show them.
+```bash
+git clone https://github.com/helen-jin8/CS1710_Visualization.git
+cd CS1710_Visualization
+python -m http.server 8000        # macOS: python3 -m http.server 8000
+```
 
-**Quickest, on Windows or Mac:** double-click `index.html`. It opens in your default browser straight from the disk,
-no server needed.
+Open http://localhost:8000/ in your browser. (`sh START_SITE.sh` runs the same command. Double-clicking
+`index.html` also works, since the data is loaded as a script rather than fetched.)
 
-**With a small local web server** (needs Python 3):
+### Rebuilding the data (optional, prebuilt files are in the repo)
 
-- **Windows:** double-click `START_SITE.cmd`. A window opens and starts the server at http://127.0.0.1:8000/ (or at the
-  next free port, 8001-8010, if another program uses 8000), and your browser opens the site as soon as the server
-  answers. Close that window to stop the server. It finds Python as `python` or as the `py` launcher.
-- **Mac:** open Terminal, type `cd ` (with a space), drag the project folder onto the Terminal window and press Return.
-  Then run `sh START_SITE.sh` and open http://localhost:8000/ in your browser. Press Control-C in Terminal to stop the
-  server. If macOS offers to install the command line developer tools (which include Python 3), accept and run the
-  command again. Double-clicking `START_SITE.sh` in Finder usually opens it as text instead of running it.
-- **Any system, by hand:** in the project folder run `python -m http.server 8000` (`python3 -m http.server 8000` on a
-  Mac), then open http://localhost:8000/.
+```bash
+pip install pandas numpy openpyxl
+python data/build_all.py            # rebuilds everything from data/original/ and checks it against the site's files
+python data/build_story.py --write  # writes data/story.json and data/story-data.js
+```
 
-Why opening `index.html` from disk works: it loads the story data as a script, `data/story-data.js`, which sets
-`window.__STORY__`, and `app.js` uses that. Browsers block a page opened from disk from reading `data/story.json`, which
-`app.js` only fetches if `story-data.js` is missing.
-
-## Story (current state)
-
-Page order (the `pages` array in `render()` in `app.js`), 15 pages:
-
-1. Cover
-2. Welcome (the journey ahead: Jobs, Places, Workday, Pay, Industries, Levels, 2035, Summary)
-3. What responsibility to land on? (career tree)
-4. What place to land on? (map)
-5. What kind of workday to land on? (a dashed line splits 100 bubbles, 1 bubble = 1 person: left = yes to the picked
-   question (overtime, always with people: O*NET's "constant contact with others", weekly deadlines, talking in person
-   every day: O*NET's "face-to-face discussions"), right = no; O*NET 31.0 Work Context)
-6. What salary to land on? (salary game)
-7. Which mountain do you land on? (pay quartiles)
-8. Which industry pays the most, year by year? (industry galaxy)
-9. Level up: from Entry to Executive (potion shop, a teaser for page 10)
-10. Where is the pay, and where are the people? (one ring of 100 people by experience level; each block reaches out to its level's median pay)
-11. Race to 2035: which career opens the most doors?
-12. Which door stays open in 2035?
-13. Why do some careers open more doors?
-14. You made it! Unlock your summary (radar with 8 spokes, one per journey stop; Workday = "No overtime", the share working 40 hours or less)
-15. References, data and team (last page: data sources with links, reading notes, team names in `TEAM` in `app.js`)
-
-Page 5 was added on 2026-11-14; every later page moved up by one (the page constants `LEVEL_PAGE`, `LVMAP_PAGE`,
-`WHY_PAGE`, `UNLOCK_PAGE`, the `PAGE_STORIES` keys, `NO_TITLE_INTRO`, `NO_NEXT_BUTTON` and the page numbers in `REFS`).
-
-The old draft pages 14-22 (remote vs. on-site, experience, waterfall, future, Career Passport, references) were removed on 2026-11-09.
-
-Code and files that no page used were removed on 2026-11-14: leftover functions of earlier chart drafts in `app.js`
-and `cover.js`, CSS rules whose selectors match nothing, the unused data files `ext-data.js`, `ext-data.json`,
-`company-size.json` and `h1b_raw.md`, and six cover images that no code loads. The site looks and works exactly as
-before. `data/story-data.js` was kept and fixed instead: it set `window.STORY_DATA`, a name `app.js` never reads, and
-now sets `window.__STORY__` (same data), which lets the site open straight from disk.
-
-## Charts are drawn with D3
-
-Every chart and picture on the site is drawn with D3 v7.9.0 (`lib/d3.v7.min.js`, loaded by `index.html` before
-`cover.js` and `app.js`). D3 builds each SVG (`d3.create`, data joins), and D3 scales and shape tools (`d3.pie`,
-`d3.line`, `d3.path`, `d3.pointRadial`) give the positions and shapes. The chart animations run on `d3.timer`, and the
-salary line on page 7 is dragged with `d3.drag`. A page's HTML is still a template string: where a chart belongs, it
-holds a placeholder from `d3Slot()`, and `setHtml()` / `mountD3()` in `app.js` put the D3-built node there. The switch
-to D3 (2026-11-14) left every page looking exactly as before.
-
-## Six career families
-
-- Data Science & Analytics: Dot
-- AI & Machine Learning: Nova
-- Data Engineering & Architecture: Pip
-- Software Engineering: Pixel
-- Systems, Cloud & Security: Nimbus
-- Data & Technology Management: Kit
-
-## Folder layout
+## Project structure
 
 ```
-index.html, app.js, cover.js,      the site itself
-styles.css, cover.css
-START_SITE.cmd / .sh               local server launchers for Windows / Mac (see Run)
-lib/d3.v7.min.js                   D3 v7.9.0 (d3js.org), draws every chart
+index.html                  the page; loads lib/d3, cover.js, app.js and the data scripts
+app.js                      the whole story: all 15 pages, charts, games and navigation (section map below)
+cover.js                    the cover page (character picker), called from app.js
+styles.css, cover.css       styles for the story pages / for the cover
+START_SITE.sh               runs python3 -m http.server 8000
+lib/d3.v7.min.js            D3 7.9.0
 
-assets/cover/                      cover-page character art
-assets/fellows/                    character sprite frames, coins, dust, sparks
-assets/favicon.svg                 the browser-tab icon (linked from index.html)
+assets/cover/               cover-page character art
+assets/fellows/             character sprite frames, coins, dust, sparks
+assets/favicon.svg          browser-tab icon
 
-data/story-data.js                 main story data (salaries, jobs, map, careers) as a script that sets window.__STORY__;
-                                   index.html loads it, so the site also works opened straight from disk
-data/story.json                    exactly the same data as plain JSON; app.js fetches it only if story-data.js is missing
-data/oews-industry.js              OEWS by industry for page 8 (window.OEWS_IND), built by data/build_oews_industry.py
-data/oews-industry.json            the same data as JSON (written by the same script; the site loads the .js)
-data/work-feel.js                  O*NET 31.0 Work Context for page 5 (window.WORK_FEEL), built by data/build_work_feel.py
-data/original/                     the original data (aijobs.net salaries, BLS projections, OEWS and CPS, O*NET, Census
-                                   state boundaries, the team's title mappings and role texts);
-                                   what each file is: data/original/README.md
-data/build_story.py                builds story.json and story-data.js from data/original/, and checks that the two hold
-                                   the same data (--sync-js remakes story-data.js from story.json)
-data/build_work_feel.py            builds work-feel.js from O*NET's Work Context.txt (build_all.py passes it in from
-                                   data/original/onet/)
-data/build_oews_industry.py        builds oews-industry.json and .js from data/original/oews/
-data/build_bls_2016_26.py          page 12's BLS 2016–26 numbers (BLS_2016_26 in app.js) from data/original/
-data/build_text_facts.py           checks the facts written in the page texts (pages 6, 13, 15) against data/original/
-data/build_all.py                  rebuilds every data file from data/original/ and checks it against the site's files
+data/story-data.js          main dataset (salaries, jobs, map, careers); sets window.__STORY__
+data/story.json             the same data as plain JSON (fetched only if story-data.js is missing)
+data/oews-industry.js       employment and wages by industry, May 2015-2025, for page 8 (window.OEWS_IND)
+data/oews-industry.json     the same data as JSON
+data/work-feel.js           O*NET 31.0 Work Context shares for page 5 (window.WORK_FEEL)
+data/build_story.py         builds story.json and story-data.js
+data/build_work_feel.py     builds work-feel.js
+data/build_oews_industry.py builds oews-industry.json / .js
+data/build_bls_2016_26.py   the BLS 2016-26 numbers hard-coded as BLS_2016_26 in app.js (page 12)
+data/build_text_facts.py    checks the facts written into the page texts against the source data
+data/build_all.py           runs every build script and checks the output against what the site uses
+data/original/              unchanged source data; data/original/README.md describes every file and field
 ```
+
+### Section map of `app.js`
+
+`app.js` is split into sections by `/* ---------- Page ... ---------- */` comment headers. Page order is the `pages`
+array in `render()` at the bottom of the file; each page is one `render…()` function that returns the page's HTML,
+with D3-built charts inserted through `d3Slot()` / `mountD3()`.
+
+| Page | Title | Function | Section header |
+|---|---|---|---|
+| — | shared code: stage scaling, career names and colours, D3 helpers, side pager, page transitions | `fitStage`, `setPage`, `nav` | top of file, `D3` |
+| 1 | Cover: pick your character | `renderCover` (→ `cover.js`) | — |
+| 2 | Welcome: the journey ahead | `renderWelcome` | `Page 2: Welcome` |
+| 3 | What responsibility to land on? (career tree) | `renderTree` | `What responsibility to land on?` |
+| — | the story text shown under each page title | `PAGE_STORIES` | `Page stories (PAGE_STORIES)` |
+| 4 | What place to land on? (choropleth map) | `renderMap` | `What place to land on?` |
+| 5 | What kind of workday to land on? (100-person bubbles) | `renderFeel` | `Page 5: What kind of workday` |
+| 6 | What salary to land on? (coin game) | `renderSalaryGame` | `What salary to land on?` |
+| 7 | Which mountain do you land on? (pay quartiles) | `renderQuartiles` | `Which mountain do you land on?` |
+| 8 | Which industry pays the most, year by year? (industry galaxy) | `renderGalaxy` | `Which industry pays the most` |
+| 9 | Level up: Entry to Executive (potion shop) | `renderLevel` | `Page 9: Level up!` |
+| 10 | Where is the pay, and where are the people? | `renderLvmap` | `Where is the pay, and where are the people?` |
+| 11 | Race to 2035: which career opens the most doors? | `renderRace` | `Who reaches 2035 first?` |
+| 12 | Which door stays open in 2035? (slope chart + flow) | `renderFlower` | `Which door stays open in 2035?` |
+| 13 | Why do some careers open more doors? | `renderWhy` | `Page 13: Why do some careers` |
+| 14 | You made it! Unlock your summary (radar) | `renderUnlock` | `Page 14: You made it!` |
+| 15 | References, data and team | `renderCredits` | `Page 15: References, data and team` |
+
+Sections are not all in page order in the file (page 8, the galaxy, sits after page 12); search by function name or
+section header.
+
+## Data
+
+Source data and field descriptions: [`data/original/README.md`](data/original/README.md). Sources: aijobs.net
+salaries, BLS Employment Projections 2025-35 and 2016-26, BLS OEWS (state and industry), O*NET 31.0 Work Context,
+Census 2024 state boundaries, plus the team's job-title mappings and role texts.
+
+## Career families and their characters
+
+Data Science & Analytics (Dot) · AI & Machine Learning (Nova) · Data Engineering & Architecture (Pip) ·
+Software Engineering (Pixel) · Systems, Cloud & Security (Nimbus) · Data & Technology Management (Kit)
